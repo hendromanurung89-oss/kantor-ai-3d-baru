@@ -379,7 +379,65 @@
   // Lounge
   addBox(3.2, 0.03, 2.6, -0.3, 0.125, -3.8, matRug, root, 0, 0, 0, false);
   // Former lounge green wall and foliage removed; wall area left clear.
-  // Lounge sofa removed as requested; keep the floor rug and holographic display.
+
+  // Curved three-module blue-grey lounge sofa, facing the holographic display.
+  const loungeSofa = new THREE.Group();
+  loungeSofa.position.set(-0.3, 0.12, -4.28);
+  const loungeSofaBaseMat = new THREE.MeshStandardMaterial({ color: 0x34465a, roughness: 0.88 });
+  const loungeSofaSeatMat = new THREE.MeshStandardMaterial({ color: 0x78899b, roughness: 0.94 });
+  const loungeSofaBackMat = new THREE.MeshStandardMaterial({ color: 0x53677d, roughness: 0.92 });
+  const loungeSofaAccentMat = new THREE.MeshStandardMaterial({ color: 0xa8b7c5, roughness: 0.82 });
+
+  const loungeSofaBase = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.42, 1.42, 0.28, 32, 1, false, -Math.PI / 2, Math.PI),
+    loungeSofaBaseMat
+  );
+  loungeSofaBase.position.y = 0.16;
+  loungeSofaBase.castShadow = loungeSofaBase.receiveShadow = true;
+  loungeSofa.add(loungeSofaBase);
+
+  const loungeSofaSeat = new THREE.Mesh(
+    new THREE.RingGeometry(0.46, 1.40, 32, 1, -Math.PI / 2, Math.PI),
+    loungeSofaSeatMat
+  );
+  loungeSofaSeat.rotation.x = Math.PI / 2;
+  loungeSofaSeat.position.y = 0.315;
+  loungeSofaSeat.receiveShadow = true;
+  loungeSofa.add(loungeSofaSeat);
+
+  // Three individual back modules create the gently curved modular silhouette.
+  [-1.02, 0, 1.02].forEach((angle) => {
+    const backModule = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.62, 0.24), loungeSofaBackMat);
+    backModule.position.set(Math.sin(angle) * 1.22, 0.66, Math.cos(angle) * 1.22);
+    backModule.rotation.y = angle;
+    backModule.castShadow = backModule.receiveShadow = true;
+    loungeSofa.add(backModule);
+  });
+
+  // Three separate seat cushions follow the same arc, with visible module gaps.
+  [-0.88, 0, 0.88].forEach((angle) => {
+    const cushion = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.16, 0.56), loungeSofaSeatMat);
+    cushion.position.set(Math.sin(angle) * 0.82, 0.43, Math.cos(angle) * 0.82);
+    cushion.rotation.y = angle;
+    cushion.castShadow = cushion.receiveShadow = true;
+    loungeSofa.add(cushion);
+  });
+
+  // Rounded continuous upper rail and compact end armrests finish the curved form.
+  const loungeSofaRail = new THREE.Mesh(new THREE.TorusGeometry(1.34, 0.045, 8, 40, Math.PI), loungeSofaAccentMat);
+  loungeSofaRail.rotation.x = Math.PI / 2;
+  loungeSofaRail.position.y = 0.99;
+  loungeSofa.add(loungeSofaRail);
+
+  [-1, 1].forEach((side) => {
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.52, 0.58), loungeSofaBackMat);
+    arm.position.set(side * 1.30, 0.49, 0.04);
+    arm.rotation.y = side * Math.PI / 2;
+    arm.castShadow = arm.receiveShadow = true;
+    loungeSofa.add(arm);
+  });
+
+  root.add(loungeSofa);
   // Cafe kitchen storage: two compact cabinet modules against the rear glass wall.
   [3.55, 5.05].forEach((bx, idx) => {
     const g = new THREE.Group(); g.position.set(bx, 0.12, -5.25);
