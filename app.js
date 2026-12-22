@@ -352,14 +352,79 @@
   addPlant(-1.95, -5.2, 1.1);
   addPlanterBox(1.35, -3.8, 0.56, 2.15);
 
-  [4.1, 5.38].forEach((bx) => {
-    const g = new THREE.Group(); g.position.set(bx, 0.12, -1.6);
-    addBox(1.12, 2.18, 1.12, 0, 1.09, 0, matWhite, g, 0, 0, 0, true, true);
-    addBox(0.88, 1.9, 0.08, 0, 1.04, 0.56, matMetal, g, 0, 0, 0, false);
-    addBox(0.76, 1.78, 0.1, 0, 1.04, 0.57, matGlass, g, 0, 0, 0, false);
+  // Cafe kitchen storage: two compact cabinet modules against the rear glass wall.
+  [3.55, 5.05].forEach((bx, idx) => {
+    const g = new THREE.Group(); g.position.set(bx, 0.12, -5.25);
+    addBox(1.18, 2.05, 0.72, 0, 1.02, 0, matWhite, g, 0, 0, 0, true, true);
+    addBox(1.02, 0.08, 0.76, 0, 2.08, 0, matWoodDark, g, 0, 0, 0, true);
+    for (let shelf = 0; shelf < 3; shelf++) {
+      addBox(0.98, 0.045, 0.58, 0, 0.55 + shelf * 0.48, 0.08, matWallCap, g, 0, 0, 0, false);
+    }
+    addBox(0.88, 0.06, 0.045, 0, 1.02, 0.39, matMetal, g, 0, 0, 0, false);
+    addBox(0.88, 0.06, 0.045, 0, 1.86, 0.39, matMetal, g, 0, 0, 0, false);
+    if (idx === 0) {
+      addBox(0.56, 0.44, 0.36, 0, 1.32, 0.14, matGlass, g, 0, 0, 0, false);
+    } else {
+      addBox(0.58, 0.34, 0.36, 0, 1.34, 0.14, matMetal, g, 0, 0, 0, false);
+    }
     root.add(g);
   });
-  addPlant(5.7, -0.1, 1.0);
+  // Cafe service counter with a warm timber front and stone worktop.
+  addBox(3.35, 0.92, 0.92, 4.15, 0.56, -3.45, matWoodDark, root, 0, 0, 0, true, true);
+  addBox(3.48, 0.13, 1.02, 4.15, 1.08, -3.45, matWhite, root, 0, 0, 0, true, true);
+  addBox(3.18, 0.055, 0.035, 4.15, 0.72, -2.975, matWarmLED, root, 0, 0, 0, false);
+  // Coffee machine, grinder and a small serving display (no computer equipment).
+  addBox(0.48, 0.52, 0.42, 3.15, 1.40, -3.48, matMetal, root, 0, 0, 0, true, true);
+  addBox(0.34, 0.20, 0.08, 3.15, 1.50, -3.245, matCyanGlow, root, 0, 0, 0, false);
+  addCyl(0.13, 0.13, 0.24, 12, 4.15, 1.28, -3.48, matMetal);
+  addBox(0.58, 0.36, 0.38, 5.05, 1.32, -3.48, matGlass, root, 0, 0, 0, false);
+  // Wall-mounted open shelves with restrained lighting.
+  [1.62, 2.22, 2.82].forEach((y, i) => {
+    addBox(2.35, 0.075, 0.42, 4.35, y, -5.82, matWoodDark, root, 0, 0, 0, true, true);
+    addBox(2.20, 0.025, 0.035, 4.35, y - 0.08, -5.58, matWarmLED, root, 0, 0, 0, false);
+    for (let j = 0; j < 4; j++) {
+      addBox(0.22, 0.28 + (j % 2) * 0.08, 0.20, 3.48 + j * 0.58, y + 0.17, -5.62, j % 2 ? matPlantMid : matWallCap, root, 0, 0, 0, false);
+    }
+  });
+  // Three compact bar stools, evenly spaced along the guest side of the counter.
+  [3.05, 4.15, 5.25].forEach((x) => {
+    addCyl(0.27, 0.29, 0.14, 12, x, 0.78, -2.20, matSofa);
+    addCyl(0.075, 0.075, 0.66, 10, x, 0.39, -2.20, matMetal, root, false);
+    addCyl(0.22, 0.22, 0.07, 12, x, 0.08, -2.20, matMetal, root, false);
+  });
+  addPlant(5.85, -0.25, 0.9);
+
+  // Architectural finishing pass: clearer conference-room glazing, door hardware and floor transitions.
+  // Slim mullions make the long glass partition read as a real framed wall.
+  [-4.35, -2.95, -1.55, -0.15, 1.25].forEach((z) => {
+    addBox(0.10, 3.28, 0.065, -3.00, 1.74, z, matMetal, root, 0, 0, 0, false);
+  });
+  addBox(0.16, 3.34, 0.11, -3.02, 1.76, -4.62, matMetal, root, 0, 0, 0, false);
+  addBox(0.16, 3.34, 0.11, -3.02, 1.76, 1.70, matMetal, root, 0, 0, 0, false);
+  // Visible vertical pull handles and hinge plates on the meeting-room entry.
+  addBox(0.045, 0.66, 0.065, -4.28, 1.58, 1.57, matMetal, root, 0, 0, 0, false);
+  addBox(0.045, 0.18, 0.08, -5.08, 2.85, 1.58, matMetal, root, 0, 0, 0, false);
+  addBox(0.045, 0.18, 0.08, -5.08, 0.72, 1.58, matMetal, root, 0, 0, 0, false);
+  // Extended meeting-room carpet and subtle perimeter piping; no desks or tables.
+  addBox(2.18, 0.035, 5.30, -4.72, 0.145, -1.45, matRug, root, 0, 0, 0, false);
+  addBox(0.045, 0.025, 5.18, -5.80, 0.17, -1.45, matWallCap, root, 0, 0, 0, false);
+  addBox(0.045, 0.025, 5.18, -3.64, 0.17, -1.45, matWallCap, root, 0, 0, 0, false);
+  // Floor transition strips and perimeter skirting sharpen the architectural edges.
+  addBox(0.10, 0.045, 8.85, 1.18, 0.19, 1.72, matWallCap, root, 0, 0, 0, false);
+  addBox(0.08, 0.16, 8.65, 6.22, 0.22, -1.75, matMetal, root, 0, 0, 0, false);
+  addBox(5.10, 0.10, 0.09, 0.10, 0.22, -6.05, matMetal, root, 0, 0, 0, false);
+  addBox(5.10, 0.10, 0.09, 0.10, 0.22, 6.05, matMetal, root, 0, 0, 0, false);
+  // Lounge upholstery upgrade: separate seat cushions, back cushions and stitched-looking seams.
+  [-1.02, -0.30, 0.42].forEach((x, i) => {
+    addBox(0.62, 0.16, 0.68, x, 0.60, -4.78, i === 1 ? matSofa : matWhite, root, 0, 0, 0, true, true);
+    addBox(0.58, 0.58, 0.15, x, 0.91, -5.06, matSofa, root, 0, 0, 0, true, true);
+  });
+  [-4.38, -3.68].forEach((z) => {
+    addBox(0.16, 0.55, 0.62, -1.78, 0.76, z, matSofaDark, root, 0, 0, 0, true, true);
+  });
+  addBox(0.08, 0.05, 1.45, -1.96, 0.16, -3.75, matWoodDark, root, 0, 0, 0, false);
+  // Lounge greenery receives a low planter edge to visually separate it from the circulation path.
+  addBox(2.95, 0.16, 0.12, 0.20, 0.20, -5.66, matPot, root, 0, 0, 0, false);
 
   // Lighting Mode Presets
   let holoOn = true;
