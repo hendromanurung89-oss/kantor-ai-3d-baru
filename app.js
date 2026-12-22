@@ -381,28 +381,35 @@
     addBox(0.44, 0.48, 0.08, 0, 0.72, 0.72, matSofaDark, g);
     addCyl(0.05, 0.22, 0.42, 8, 0, 0.21, 0.52, matMetal, g);
     root.add(g);
-    if (col) addSeatedPerson(x + Math.sin(ry) * 0.52, 0.12, z + Math.cos(ry) * 0.52, ry + Math.PI, col);
   }
-  // Reference floor plan: left curved workstation bank, two central
-  // front-facing shared desks, and three separated desks along the right side.
-  const leftArc = [
-    [-4.85, 1.25, -0.78, 0x1e293b],
-    [-4.55, 2.35, -0.35, 0x2563eb],
-    [-3.85, 3.22, 0.12, 0x334155]
-  ];
-  leftArc.forEach(([x,z,ry,col]) => addWorkstation(x,z,ry,col));
-
-  // Two long desk positions across the front-center, with a clear aisle
-  // between the central hologram meeting area and the workstations.
-  addWorkstation(-1.25, 4.45, 0.10, 0x334155);
-  addWorkstation(0.55, 4.45, 0.10, 0x475569);
-
-  // Right-hand row follows the timber-floor side of the reference image.
-  addWorkstation(3.05, 2.85, -0.12, 0x334155);
-  addWorkstation(4.45, 2.35, -0.12, 0x0f766e);
-  addWorkstation(4.15, 0.65, Math.PI, 0x475569);
-  addPlanterBox(-4.65, 2.35, 2.4, 0.54, 0);
-  addPlanterBox(4.35, 0.5, 2.3, 0.54, -0.55);
+  // Desk groups rebuilt to match the reference image composition.
+  // Left: one continuous curved reception/workstation counter with four stations.
+  function addDeskIsland(x, z, width, depth, rotation, stations, facing = -1) {
+    const g = new THREE.Group();
+    g.position.set(x, 0.12, z);
+    g.rotation.y = rotation;
+    addBox(width, 0.10, depth, 0, 0.76, 0, matWhite, g);
+    addBox(width, 0.10, 0.08, 0, 0.69, -depth/2 + 0.05, matWallCap, g);
+    for (let n = 0; n < stations; n++) {
+      const sx = -width/2 + width*(n+0.5)/stations;
+      addBox(0.68, 0.42, 0.045, sx, 1.12, -depth*0.24, matScreenFrame, g);
+      addBox(0.62, 0.35, 0.05, sx, 1.12, -depth*0.24-0.01, matScreenUI, g, 0, 0, 0, false);
+      addBox(0.42, 0.05, 0.34, sx, 0.48, facing > 0 ? -depth*0.42 : depth*0.42, matSofaDark, g);
+      addBox(0.40, 0.38, 0.07, sx, 0.70, facing > 0 ? -depth*0.61 : depth*0.61, matSofaDark, g);
+      addCyl(0.045, 0.20, 0.38, 8, sx, 0.24, facing > 0 ? -depth*0.42 : depth*0.42, matMetal, g);
+    }
+    root.add(g);
+  }
+  // Curved left bank, four computer positions, oriented toward the room.
+  addDeskIsland(-4.25, 2.25, 3.45, 0.95, -0.12, 4, 1);
+  // Two long separate islands across the front-middle, like the reference.
+  addDeskIsland(-1.55, 4.45, 2.55, 0.92, 0.04, 3, -1);
+  addDeskIsland(1.35, 4.45, 2.55, 0.92, -0.04, 3, -1);
+  // Right-side pair of smaller desks beside the wood floor and planter strip.
+  addDeskIsland(4.05, 1.55, 1.95, 0.82, -0.22, 2, -1);
+  addDeskIsland(4.05, 3.45, 1.95, 0.82, -0.22, 2, 1);
+  addPlanterBox(-4.65, 3.05, 2.4, 0.54, 0);
+  addPlanterBox(4.75, 0.35, 2.3, 0.54, -0.55);
 
   // Lighting Mode Presets
   let holoOn = true;
