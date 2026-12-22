@@ -383,17 +383,24 @@
     root.add(g);
     if (col) addSeatedPerson(x + Math.sin(ry) * 0.52, 0.12, z + Math.cos(ry) * 0.52, ry + Math.PI, col);
   }
-  // Workstation layout follows the reference: curved shared desk on the front-left,
-  // two separate desks across the front-center, and a spaced work row on the right.
-  for (let i = 0; i < 4; i++) {
-    const a = -2.22 + (i / 3) * 1.18;
-    addWorkstation(-0.85 + Math.cos(a) * 4.05, 1.72 - Math.sin(a) * 3.05, -a - Math.PI / 2, i % 2 === 0 ? 0x1e293b : 0x2563eb);
-  }
-  addWorkstation(0.65, 4.65, 0, 0x334155);
-  addWorkstation(2.25, 4.65, 0, 0x475569);
-  addWorkstation(3.55, 2.65, -0.18, 0x334155);
-  addWorkstation(4.85, 2.65, -0.18, 0x0f766e);
-  addWorkstation(4.25, 0.95, Math.PI, 0x475569);
+  // Reference floor plan: left curved workstation bank, two central
+  // front-facing shared desks, and three separated desks along the right side.
+  const leftArc = [
+    [-4.85, 1.25, -0.78, 0x1e293b],
+    [-4.55, 2.35, -0.35, 0x2563eb],
+    [-3.85, 3.22, 0.12, 0x334155]
+  ];
+  leftArc.forEach(([x,z,ry,col]) => addWorkstation(x,z,ry,col));
+
+  // Two long desk positions across the front-center, with a clear aisle
+  // between the central hologram meeting area and the workstations.
+  addWorkstation(-1.25, 4.45, 0.10, 0x334155);
+  addWorkstation(0.55, 4.45, 0.10, 0x475569);
+
+  // Right-hand row follows the timber-floor side of the reference image.
+  addWorkstation(3.05, 2.85, -0.12, 0x334155);
+  addWorkstation(4.45, 2.35, -0.12, 0x0f766e);
+  addWorkstation(4.15, 0.65, Math.PI, 0x475569);
   addPlanterBox(-4.65, 2.35, 2.4, 0.54, 0);
   addPlanterBox(4.35, 0.5, 2.3, 0.54, -0.55);
 
