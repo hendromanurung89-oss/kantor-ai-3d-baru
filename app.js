@@ -315,7 +315,7 @@
   });
 
   // CONFERENCE ROOM — detailed glass enclosure and a visible hinged entry door.
-  addBox(0.08, 3.3, 6.4, -2.72, 1.75, -1.45, matGlass, root, 0, 0, 0, false);
+  addBox(0.08, 3.3, 6.4, -3.05, 1.75, -1.45, matGlass, root, 0, 0, 0, false);
   // Back wall: two fixed glass sidelights with a central clear doorway.
   addBox(1.08, 3.3, 0.055, -5.72, 1.75, 1.75, matGlass, root, 0, 0, 0, false);
   addBox(1.08, 3.3, 0.055, -3.58, 1.75, 1.75, matGlass, root, 0, 0, 0, false);
@@ -330,11 +330,11 @@
   // Warm ceiling light strips and acoustic wall panels inside the meeting room.
   addBox(1.95, 0.045, 0.10, -4.75, 3.28, -2.0, matWarmLED, root, 0, 0, 0, false);
   addBox(1.95, 0.045, 0.10, -4.75, 3.28, -1.1, matWarmLED, root, 0, 0, 0, false);
-  addBox(0.055, 1.55, 1.45, -2.775, 1.75, -1.45, matWallCap, root, 0, 0, 0, false);
-  addBox(0.07, 0.045, 1.62, -2.73, 2.65, -1.45, matWarmLED, root, 0, 0, 0, false);
+  addBox(0.055, 1.55, 1.45, -3.105, 1.75, -1.45, matWallCap, root, 0, 0, 0, false);
+  addBox(0.07, 0.045, 1.62, -3.06, 2.65, -1.45, matWarmLED, root, 0, 0, 0, false);
   // Meeting-room rug and a low storage credenza (not a work desk).
-  addBox(2.45, 0.035, 5.10, -4.88, 0.13, -1.82, matRug, root, 0, 0, 0, false);
-  addBox(1.55, 0.62, 0.46, -5.55, 0.43, -2.95, matWoodDark, root, 0, 0, 0, true, true);
+  addBox(2.05, 0.035, 4.85, -4.75, 0.13, -1.70, matRug, root, 0, 0, 0, false);
+  addBox(1.35, 0.62, 0.42, -5.65, 0.43, -2.85, matWoodDark, root, 0, 0, 0, true, true);
   addPlant(-5.7, 1.15, 0.95);
 
   // Lounge
@@ -345,10 +345,10 @@
     leaf.position.set(-1.0 + ((i * 0.43) % 2.45), 0.55 + Math.floor(i / 6) * 0.52 + (i % 2) * 0.14, -5.78);
     leaf.castShadow = true; root.add(leaf);
   }
-  addBox(2.18, 0.46, 0.92, -0.25, 0.35, -4.82, matSofa, root, 0, 0, 0, true, true);
-  addBox(2.18, 0.82, 0.24, -0.25, 0.61, -5.25, matSofaDark);
-  addBox(0.92, 0.46, 1.88, -1.62, 0.35, -3.72, matSofa, root, 0, 0, 0, true, true);
-  addBox(0.24, 0.82, 1.88, -2.02, 0.61, -3.72, matSofaDark);
+  addBox(1.88, 0.42, 0.8, -0.3, 0.33, -4.85, matSofa, root, 0, 0, 0, true, true);
+  addBox(1.88, 0.74, 0.22, -0.3, 0.56, -5.2, matSofaDark);
+  addBox(0.8, 0.42, 1.68, -1.55, 0.33, -3.75, matSofa, root, 0, 0, 0, true, true);
+  addBox(0.22, 0.74, 1.68, -1.9, 0.56, -3.75, matSofaDark);
   addPlant(-1.95, -5.2, 1.1);
   addPlanterBox(1.35, -3.8, 0.56, 2.15);
 
@@ -460,9 +460,9 @@
   // Orbit Camera Controls
   const getRespR = (b) => { const a = window.innerWidth / window.innerHeight; return a < 0.75 ? b * 1.2 : a < 1 ? b * 1.1 : b; };
   const views = {
-    all: { t: new THREE.Vector3(0,1.0,-0.25), th: Math.PI/4, ph: 0.68, r: 21.0 },
-    meeting: { t: new THREE.Vector3(-4.55,1.1,-1.0), th: -0.65, ph: 0.78, r: 11.0 },
-    lounge: { t: new THREE.Vector3(-0.45,1.1,-3.9), th: 0.45, ph: 0.82, r: 10.8 },
+    all: { t: new THREE.Vector3(0,0.9,-0.15), th: Math.PI/4, ph: 0.88, r: 19.5 },
+    meeting: { t: new THREE.Vector3(-4.6,1.1,-0.3), th: -0.65, ph: 1.02, r: 10.5 },
+    lounge: { t: new THREE.Vector3(-0.3,1.1,-3.9), th: 0.45, ph: 1.08, r: 10.2 },
     cafe: { t: new THREE.Vector3(4.1,1.1,-3.4), th: 0.85, ph: 1.02, r: 11.2 }
   };
   const st = { th: views.all.th, ph: views.all.ph, r: getRespR(views.all.r), t: views.all.t.clone(), gTh: views.all.th, gPh: views.all.ph, gR: getRespR(views.all.r), gT: views.all.t.clone(), rot: false, drag: false, lx: 0, ly: 0, pinch: 0 };
