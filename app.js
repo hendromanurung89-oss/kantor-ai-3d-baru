@@ -294,9 +294,10 @@
   holoOverlay.add(holoModel);
 
   const confHoloGroup = new THREE.Group();
-  // Place the conference hologram just inside the glass room, clear of the
-  // partition mullion; its display face points into the room.
-  confHoloGroup.position.set(-3.24, 1.92, -0.4);
+  // Center the conference hologram inside the glass room and rotate the
+  // entire assembly so the display and its frame share one consistent plane.
+  confHoloGroup.position.set(-4.55, 1.92, -0.4);
+  confHoloGroup.rotation.y = -Math.PI / 2;
   const confDisplayCanvas = document.createElement('canvas');
   confDisplayCanvas.width = 512; confDisplayCanvas.height = 320;
   const confCtx = confDisplayCanvas.getContext('2d');
@@ -318,7 +319,6 @@
   confDisplayTexture.encoding = THREE.sRGBEncoding;
   const confDisplayMat = new THREE.MeshBasicMaterial({ map: confDisplayTexture, transparent: true, opacity: 0.94, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
   const confHolo = new THREE.Mesh(new THREE.PlaneGeometry(1.72, 1.0), confDisplayMat);
-  confHolo.rotation.y = -Math.PI / 2;
   confHoloGroup.add(confHolo);
   const confHoloFrameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.78 });
   const confFrameParts = [
@@ -329,7 +329,7 @@
   ];
   confFrameParts.forEach(([w,h,d,x,y,z]) => {
     const bar = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), confHoloFrameMat);
-    bar.position.set(x,y,z); bar.rotation.y = -Math.PI / 2; confHoloGroup.add(bar);
+    bar.position.set(x,y,z); confHoloGroup.add(bar);
   });
   holoOverlay.add(confHoloGroup);
   root.add(holoOverlay);
