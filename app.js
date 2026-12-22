@@ -278,10 +278,6 @@
   holoOverlay.add(confHolo);
   root.add(holoOverlay);
 
-  // Center Table & Sofas
-  addCyl(0.46, 0.58, 0.72, 24, 0, 0.46, 1.0, matWoodDark);
-  addEdge(addCyl(1.18, 1.18, 0.09, 36, 0, 0.85, 1.0, matWhite));
-
   function addPlant(x, z, scale = 1) {
     const g = new THREE.Group(); g.position.set(x, 0.1, z); g.scale.setScalar(scale);
     addCyl(0.28, 0.22, 0.45, 10, 0, 0.225, 0, matPot, g);
@@ -324,12 +320,6 @@
   addBox(3.2, 0.1, 0.1, -4.65, 3.4, 1.75, matMetal);
   addBox(0.1, 3.3, 0.1, -3.05, 1.75, 1.75, matMetal);
   addBox(0.1, 3.3, 0.1, -3.05, 1.75, -2.35, matMetal);
-  addBox(1.38, 0.09, 2.38, -4.75, 0.85, -0.3, matWhite, root, 0, 0, 0, true, true);
-  addBox(0.16, 0.72, 1.5, -4.75, 0.45, -0.3, matMetal);
-  for (let i = -1; i <= 1; i++) {
-    addBox(0.46, 0.46, 0.46, -5.65, 0.35, -0.3 + i * 0.72, matSofaDark);
-    addBox(0.46, 0.46, 0.46, -3.85, 0.35, -0.3 + i * 0.72, matSofaDark);
-  }
   addPlant(-5.7, 1.15, 0.95);
 
   // Lounge
@@ -344,22 +334,9 @@
   addBox(1.88, 0.74, 0.22, -0.3, 0.56, -5.2, matSofaDark);
   addBox(0.8, 0.42, 1.68, -1.55, 0.33, -3.75, matSofa, root, 0, 0, 0, true, true);
   addBox(0.22, 0.74, 1.68, -1.9, 0.56, -3.75, matSofaDark);
-  addBox(1.05, 0.34, 0.7, -0.25, 0.29, -3.65, matWoodDark, root, 0, 0, 0, true, true);
-  addCyl(0.28, 0.28, 0.34, 16, 0.65, 0.29, -3.55, matSofaDark);
   addPlant(-1.95, -5.2, 1.1);
   addPlanterBox(1.35, -3.8, 0.56, 2.15);
 
-  // Coffee Bar & Phone Booths
-  addBox(3.45, 0.9, 0.72, 3.6, 0.57, -5.65, matWoodDark, root, 0, 0, 0, true, true);
-  addBox(3.5, 0.09, 0.78, 3.6, 1.03, -5.65, matWhite);
-  addBox(2.5, 0.85, 0.42, 3.3, 2.35, -5.82, matWood);
-  addBox(0.48, 0.44, 0.36, 2.5, 1.28, -5.62, matMetal);
-  addBox(2.22, 0.92, 0.78, 3.4, 0.58, -3.8, matWoodDark, root, 0, 0, 0, true, true);
-  addBox(2.28, 0.08, 0.85, 3.4, 1.05, -3.8, matWhite);
-  for (let i = -1; i <= 1; i++) {
-    addCyl(0.2, 0.2, 0.07, 12, 3.4 + i * 0.68, 0.66, -3.15, matWoodDark);
-    addCyl(0.04, 0.12, 0.56, 8, 3.4 + i * 0.68, 0.38, -3.15, matMetal);
-  }
   [4.1, 5.38].forEach((bx) => {
     const g = new THREE.Group(); g.position.set(bx, 0.12, -1.6);
     addBox(1.12, 2.18, 1.12, 0, 1.09, 0, matWhite, g, 0, 0, 0, true, true);
@@ -368,57 +345,6 @@
     root.add(g);
   });
   addPlant(5.7, -0.1, 1.0);
-
-  // Workstations arranged to mirror the supplied reference image:
-  // curved three-seat island on the left, two diagonal islands at front-centre,
-  // and two separate islands on the right. No AI/person models are created.
-  function addReferenceDesk(x, z, rotation, width, stations, chairSide = -1) {
-    const g = new THREE.Group();
-    g.position.set(x, 0.12, z);
-    g.rotation.y = rotation;
-    const depth = 0.92;
-    // One continuous shared tabletop with a clean white finish.
-    addBox(width, 0.13, depth, 0, 0.79, 0, matWhite, g, 0, 0, 0, true, true);
-    addBox(width - 0.10, 0.07, 0.08, 0, 0.68, depth / 2 - 0.06, matWallCap, g);
-    // Desk legs and cross braces.
-    for (const sx of [-width / 2 + 0.12, width / 2 - 0.12]) {
-      addBox(0.07, 0.68, 0.07, sx, 0.35, -depth / 2 + 0.12, matMetal, g);
-      addBox(0.07, 0.68, 0.07, sx, 0.35, depth / 2 - 0.12, matMetal, g);
-    }
-    for (let n = 0; n < stations; n++) {
-      const sx = -width / 2 + width * (n + 0.5) / stations;
-      // Monitor front faces the chair position; blue screen texture is on the visible face.
-      addBox(0.62, 0.43, 0.065, sx, 1.10, 0.19, matScreenFrame, g);
-      addBox(0.555, 0.355, 0.014, sx, 1.10, 0.229, matScreenUI, g, 0, 0, 0, false);
-      addBox(0.065, 0.17, 0.065, sx, 0.89, 0.19, matMetal, g);
-      addBox(0.28, 0.025, 0.17, sx, 0.875, 0.39, matMetal, g, 0, 0, 0, false);
-      // Office chair: seat faces the screen, backrest is on the outer side.
-      const cz = chairSide * 0.73;
-      addBox(0.46, 0.10, 0.46, sx, 0.48, cz, matSofaDark, g);
-      addBox(0.43, 0.43, 0.09, sx, 0.74, cz - 0.20, matSofaDark, g);
-      addCyl(0.045, 0.045, 0.30, 10, sx, 0.26, cz, matMetal, g);
-      addBox(0.38, 0.035, 0.055, sx, 0.13, cz, matMetal, g);
-      addBox(0.055, 0.035, 0.34, sx, 0.13, cz, matMetal, g);
-    }
-    root.add(g);
-  }
-
-  // LEFT: three compact desk modules follow a curved arc like the reference's crescent workstation.
-  addReferenceDesk(-5.02, 0.95, -0.92, 1.62, 1, -1);
-  addReferenceDesk(-4.55, 2.10, -0.48, 1.72, 1, -1);
-  addReferenceDesk(-3.63, 2.92, -0.08, 1.62, 1, -1);
-
-  // FRONT-CENTRE: two separate long shared desks, angled toward the meeting hub.
-  addReferenceDesk(-1.48, 4.10, 0.34, 2.18, 2, -1);
-  addReferenceDesk(1.02, 4.05, -0.34, 2.18, 2, -1);
-
-  // RIGHT: two distinct two-seat desk islands on the timber floor.
-  addReferenceDesk(4.18, 0.72, -0.12, 1.92, 2, -1);
-  addReferenceDesk(4.12, 2.66, -0.12, 1.92, 2, -1);
-
-  // Low planters frame the work area without blocking desks or chairs.
-  addPlanterBox(-5.45, 0.05, 1.42, 0.38, 0);
-  addPlanterBox(5.48, 0.05, 1.42, 0.38, 0);
 
   // Lighting Mode Presets
   let holoOn = true;
