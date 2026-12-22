@@ -266,6 +266,19 @@
   holoOverlay.add(baseRing);
 
   const holoModel = new THREE.Group(); holoModel.position.set(0, 1.48, 1.0);
+  // Layered volumetric beam and orbit rings create a stronger holographic depth illusion.
+  const holoBeamMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.055, side: THREE.DoubleSide, depthWrite: false });
+  const holoBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.94, 1.72, 24, 1, true), holoBeamMat);
+  holoBeam.position.y = -0.08; holoModel.add(holoBeam);
+  const orbitRingA = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.012, 6, 48), matHoloSoft);
+  orbitRingA.rotation.set(0.55, 0.15, 0.35); holoModel.add(orbitRingA);
+  const orbitRingB = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.012, 6, 40), matHolo);
+  orbitRingB.rotation.set(1.1, 0.7, 0.1); holoModel.add(orbitRingB);
+  const holoNodes = [];
+  for (let i = 0; i < 3; i++) {
+    const node = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), new THREE.MeshBasicMaterial({ color: 0xa5f3fc, transparent: true, opacity: 0.9 }));
+    holoModel.add(node); holoNodes.push(node);
+  }
   const r1 = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.018, 8, 48), matHolo);
   r1.rotation.x = Math.PI / 2; holoModel.add(r1);
   const r2 = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.016, 8, 36), matHolo);
@@ -280,9 +293,16 @@
   }
   holoOverlay.add(holoModel);
 
+  const confHoloGroup = new THREE.Group();
+  confHoloGroup.position.set(-2.98, 1.9, -0.4);
   const confHolo = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 1.0), matHoloSoft);
-  confHolo.rotation.y = Math.PI / 2; confHolo.position.set(-2.98, 1.9, -0.4);
-  holoOverlay.add(confHolo);
+  confHolo.rotation.y = Math.PI / 2;
+  confHoloGroup.add(confHolo);
+  const confHoloFrameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.62 });
+  const confHoloFrame = new THREE.Mesh(new THREE.BoxGeometry(1.82, 1.07, 0.045), confHoloFrameMat);
+  confHoloFrame.rotation.y = Math.PI / 2;
+  confHoloGroup.add(confHoloFrame);
+  holoOverlay.add(confHoloGroup);
   root.add(holoOverlay);
 
   // Office interior is intentionally kept free of trees, plants and planter props.
@@ -323,7 +343,8 @@
 
   // Lounge: large animated holographic display mounted behind the sofa.
   const loungeDisplayCanvas = document.createElement('canvas');
-  loungeDisplayCanvas.width = 1024; loungeDisplayCanvas.height = 512;
+  const loungeDisplayScale = isMobile ? 1 : 2;
+  loungeDisplayCanvas.width = 1024 * loungeDisplayScale; loungeDisplayCanvas.height = 512 * loungeDisplayScale;
   const loungeDisplayCtx = loungeDisplayCanvas.getContext('2d');
   const loungeDisplayTexture = new THREE.CanvasTexture(loungeDisplayCanvas);
   loungeDisplayTexture.encoding = THREE.sRGBEncoding;
@@ -342,10 +363,11 @@
   addBox(3.52, 0.025, 0.035, 0, -0.98, 0.13, loungeDisplayGlow, loungeDisplayGroup, 0, 0, 0, false);
   addBox(0.025, 1.92, 0.035, -1.76, 0, 0.13, loungeDisplayGlow, loungeDisplayGroup, 0, 0, 0, false);
   addBox(0.025, 1.92, 0.035, 1.76, 0, 0.13, loungeDisplayGlow, loungeDisplayGroup, 0, 0, 0, false);
-  root.add(loungeDisplayGroup);
+  holoOverlay.add(loungeDisplayGroup);
 
   function drawLoungeDisplay(timeSeconds) {
     const c = loungeDisplayCtx, w = 1024, h = 512;
+    c.setTransform(loungeDisplayScale, 0, 0, loungeDisplayScale, 0, 0);
     c.clearRect(0, 0, w, h);
     const bg = c.createLinearGradient(0, 0, w, h);
     bg.addColorStop(0, '#061426'); bg.addColorStop(0.55, '#0b2540'); bg.addColorStop(1, '#07182b');
@@ -369,6 +391,16 @@
     c.globalAlpha=1; c.strokeStyle='#67e8f9'; c.lineWidth=3; c.beginPath();
     for(let x=0;x<220;x+=4){const y=425+Math.sin(x*.055+timeSeconds*2.1)*12+Math.sin(x*.019-timeSeconds)*8; if(x===0)c.moveTo(760+x,y);else c.lineTo(760+x,y);}
     c.stroke();
+    // Moving luminous scan band and fine scanlines add motion without post-processing.
+    const sweepX = ((timeSeconds * 150) % (w + 180)) - 90;
+    const sweep = c.createLinearGradient(sweepX - 70, 0, sweepX + 70, 0);
+    sweep.addColorStop(0, 'rgba(34,211,238,0)');
+    sweep.addColorStop(0.5, 'rgba(103,232,249,0.20)');
+    sweep.addColorStop(1, 'rgba(34,211,238,0)');
+    c.fillStyle = sweep; c.fillRect(0, 0, w, h);
+    c.fillStyle = 'rgba(125,211,252,0.10)';
+    const scanY = (timeSeconds * 92) % h;
+    c.fillRect(0, scanY, w, 2);
     c.fillStyle='#dbeafe'; c.font='18px Arial'; c.fillText('3D SPACE  /  LOUNGE  /  HOLOGRAM', 34, 474);
     c.fillStyle='#67e8f9'; c.fillText('SIGNAL ACTIVE', 810, 474);
     c.fillStyle='#22d3ee'; c.beginPath(); c.arc(786,466,5,0,Math.PI*2); c.fill();
@@ -619,20 +651,30 @@
     if (now - lastFrame < (isMobile ? 33 : 24)) return;
     lastFrame = now;
     if (st.rot && !st.drag) st.gTh += 0.0028;
-    // Keep the hologram animation desktop-only; Android renders the static model to save GPU time.
+    // All holograms animate on Android too; effects use lightweight geometry, no heavy bloom/post-processing.
     const displayTime = now * 0.001;
-    if (now - lastDisplayPaint > 180) { drawLoungeDisplay(displayTime); lastDisplayPaint = now; }
-    if (!isMobile) {
-      const time = now * 0.001;
-      holoModel.rotation.y = time * 0.24;
-      holoModel.position.y = 1.48 + Math.sin(time * 1.25) * 0.055;
-      core.rotation.x = time * 0.38;
-      core.rotation.y = time * 0.62;
-      const pulse = 0.78 + (Math.sin(time * 2.1) + 1) * 0.18;
-      matCyanGlow.emissiveIntensity = pulse;
-      holoLight.intensity = holoOn ? (document.body.classList.contains('dark-ui') ? 2.0 : 0.95) * pulse : 0;
-      baseRing.scale.setScalar(1 + Math.sin(time * 1.6) * 0.025);
-    }
+    if (now - lastDisplayPaint > (isMobile ? 240 : 150)) { drawLoungeDisplay(displayTime); lastDisplayPaint = now; }
+    const time = now * 0.001;
+    holoModel.rotation.y = time * 0.24;
+    holoModel.position.y = 1.48 + Math.sin(time * 1.25) * 0.055;
+    core.rotation.x = time * 0.38;
+    core.rotation.y = time * 0.62;
+    orbitRingA.rotation.y = time * 0.42;
+    orbitRingB.rotation.x = 1.1 + Math.sin(time * 0.7) * 0.12;
+    holoBeam.scale.x = 1 + Math.sin(time * 1.7) * 0.035;
+    holoBeam.scale.z = 1 + Math.sin(time * 1.7) * 0.035;
+    holoNodes.forEach((node, i) => {
+      const angle = time * (0.7 + i * 0.12) + i * Math.PI * 2 / 3;
+      node.position.set(Math.cos(angle) * (0.72 + i * 0.06), Math.sin(time * 1.4 + i) * 0.38, Math.sin(angle) * (0.72 + i * 0.06));
+    });
+    const pulse = 0.72 + (Math.sin(time * 2.1) + 1) * 0.17;
+    matCyanGlow.emissiveIntensity = pulse;
+    loungeDisplayGlow.opacity = 0.68 + pulse * 0.22;
+    confHoloGroup.position.y = 1.9 + Math.sin(time * 1.15 + 1.2) * 0.045;
+    confHoloGroup.rotation.y = Math.PI / 2 + Math.sin(time * 0.55) * 0.025;
+    confHoloFrameMat.opacity = 0.42 + pulse * 0.25;
+    if (!isMobile) holoLight.intensity = holoOn ? (document.body.classList.contains('dark-ui') ? 2.0 : 0.95) * pulse : 0;
+    baseRing.scale.setScalar(1 + Math.sin(time * 1.6) * 0.025);
     st.th += (st.gTh - st.th) * 0.09; st.ph += (st.gPh - st.ph) * 0.09; st.r += (st.gR - st.r) * 0.09; st.t.lerp(st.gT, 0.09);
     camera.position.set(st.t.x + st.r * Math.sin(st.ph) * Math.sin(st.th), st.t.y + st.r * Math.cos(st.ph), st.t.z + st.r * Math.sin(st.ph) * Math.cos(st.th));
     camera.lookAt(st.t);
