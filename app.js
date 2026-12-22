@@ -442,7 +442,7 @@
 
   // Low modern coffee table placed directly in front of the lounge sofa.
   const loungeCoffeeTable = new THREE.Group();
-  loungeCoffeeTable.position.set(-0.3, 0.12, -2.22);
+  loungeCoffeeTable.position.set(-0.3, 0.12, -3.05);
   const coffeeTopMat = new THREE.MeshStandardMaterial({ color: 0x6f8295, roughness: 0.42, metalness: 0.12 });
   const coffeeBaseMat = new THREE.MeshStandardMaterial({ color: 0x263748, roughness: 0.48, metalness: 0.48 });
   const coffeeTop = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.12, 32), coffeeTopMat);
