@@ -301,14 +301,8 @@
     }
     root.add(g);
   }
-  function addSeatedPerson(x, y, z, ry, col) {
-    const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry;
-    addBox(0.32, 0.42, 0.2, 0, 0.62, 0, new THREE.MeshStandardMaterial({ color: col, roughness: 0.72 }), g);
-    addBox(0.28, 0.14, 0.34, 0, 0.36, 0.1, new THREE.MeshStandardMaterial({ color: 0x2d3748, roughness: 0.82 }), g);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), new THREE.MeshStandardMaterial({ color: 0xd9ad8b, roughness: 0.68 }));
-    head.position.set(0, 0.98, 0); head.castShadow = true; g.add(head);
-    root.add(g);
-  }
+  // AI/personnel characters intentionally removed: this project now shows the office building only.
+  function addSeatedPerson() {}
 
   [0.2, Math.PI / 2 + 0.2, Math.PI + 0.2, (3 * Math.PI) / 2 + 0.2].forEach((ang, idx) => {
     const seg = new THREE.Group(); seg.position.set(0, 0.1, 1.0); seg.rotation.y = ang;
