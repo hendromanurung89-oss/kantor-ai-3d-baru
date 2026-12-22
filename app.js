@@ -383,14 +383,17 @@
     root.add(g);
     if (col) addSeatedPerson(x + Math.sin(ry) * 0.52, 0.12, z + Math.cos(ry) * 0.52, ry + Math.PI, col);
   }
+  // Workstation layout follows the reference: curved shared desk on the front-left,
+  // two separate desks across the front-center, and a spaced work row on the right.
   for (let i = 0; i < 4; i++) {
-    const a = -2.2 + (i / 3) * 1.15;
-    addWorkstation(-0.7 + Math.cos(a) * 4.2, 1.65 - Math.sin(a) * 3.15, -a - Math.PI / 2, i % 2 === 0 ? 0x1e293b : 0x2563eb);
+    const a = -2.22 + (i / 3) * 1.18;
+    addWorkstation(-0.85 + Math.cos(a) * 4.05, 1.72 - Math.sin(a) * 3.05, -a - Math.PI / 2, i % 2 === 0 ? 0x1e293b : 0x2563eb);
   }
-  addWorkstation(2.9, 2.7, -0.55, 0x334155);
-  addWorkstation(3.95, 1.95, -0.55, 0x0f766e);
-  addWorkstation(2.15, 3.8, -0.55 + Math.PI, 0x475569);
-  addWorkstation(3.2, 3.05, -0.55 + Math.PI, 0x64748b);
+  addWorkstation(0.65, 4.65, 0, 0x334155);
+  addWorkstation(2.25, 4.65, 0, 0x475569);
+  addWorkstation(3.55, 2.65, -0.18, 0x334155);
+  addWorkstation(4.85, 2.65, -0.18, 0x0f766e);
+  addWorkstation(4.25, 0.95, Math.PI, 0x475569);
   addPlanterBox(-4.65, 2.35, 2.4, 0.54, 0);
   addPlanterBox(4.35, 0.5, 2.3, 0.54, -0.55);
 
