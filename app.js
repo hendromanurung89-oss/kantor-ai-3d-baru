@@ -369,8 +369,8 @@
   });
   addPlant(5.7, -0.1, 1.0);
 
-  // Workstation layout rebuilt from the user's marked reference image.
-  // Screens face the seated positions (toward +local-Z); shared islands replace scattered desks.
+  // Workstation layout rebuilt to match the supplied reference composition.
+  // Monitors face the chairs; every desk group is a connected island, not scattered single desks.
   function addReferenceDesk(x, z, rotation, width, stations, chairSide = 1) {
     const g = new THREE.Group();
     g.position.set(x, 0.12, z);
@@ -386,15 +386,15 @@
     }
     for (let n = 0; n < stations; n++) {
       const sx = -width/2 + width*(n + 0.5)/stations;
-      // Monitor frame; blue display is on the side facing the chair, not hidden behind it.
-      addBox(0.66, 0.44, 0.075, sx, 1.12, -0.20, matScreenFrame, g);
-      addBox(0.59, 0.36, 0.012, sx, 1.12, -0.155, matScreenUI, g, 0, 0, 0, false);
-      addBox(0.07, 0.18, 0.07, sx, 0.91, -0.20, matMetal, g);
-      addBox(0.32, 0.035, 0.22, sx, 0.88, -0.20, matMetal, g);
+      // Monitor display is on the +Z face. Chairs are placed on -Z to face the display.
+      addBox(0.66, 0.44, 0.075, sx, 1.12, 0.20, matScreenFrame, g);
+      addBox(0.59, 0.36, 0.012, sx, 1.12, 0.245, matScreenUI, g, 0, 0, 0, false);
+      addBox(0.07, 0.18, 0.07, sx, 0.91, 0.20, matMetal, g);
+      addBox(0.32, 0.035, 0.22, sx, 0.88, 0.20, matMetal, g);
       // Individual rolling chair, aligned to the monitor.
       const cz = chairSide * 0.70;
       addBox(0.48, 0.09, 0.46, sx, 0.48, cz, matSofaDark, g);
-      addBox(0.46, 0.48, 0.09, sx, 0.75, cz + chairSide*0.20, matSofaDark, g);
+      addBox(0.46, 0.48, 0.09, sx, 0.75, cz - 0.20, matSofaDark, g);
       addCyl(0.045, 0.045, 0.30, 10, sx, 0.26, cz, matMetal, g);
       addBox(0.38, 0.035, 0.055, sx, 0.13, cz, matMetal, g);
       addBox(0.055, 0.035, 0.34, sx, 0.13, cz, matMetal, g);
@@ -403,17 +403,17 @@
   }
 
   // LEFT FRONT: curved shared workstation, arranged as a smooth arc around the outside edge.
-  addReferenceDesk(-4.78, 1.65, -0.58, 1.72, 2, 1);
-  addReferenceDesk(-4.12, 2.72, -0.22, 1.78, 2, 1);
-  addReferenceDesk(-3.12, 3.22, 0.24, 1.60, 1, 1);
+  addReferenceDesk(-4.78, 1.65, -0.58, 1.72, 2, -1);
+  addReferenceDesk(-4.12, 2.72, -0.22, 1.78, 2, -1);
+  addReferenceDesk(-3.12, 3.22, 0.24, 1.60, 1, -1);
 
   // FRONT-CENTRE: two long diagonal shared desk islands with a clear aisle between them.
-  addReferenceDesk(-1.52, 4.22, 0.48, 2.20, 2, 1);
-  addReferenceDesk(0.98, 4.02, -0.48, 2.20, 2, 1);
+  addReferenceDesk(-1.52, 4.22, 0.48, 2.20, 2, -1);
+  addReferenceDesk(0.98, 4.02, -0.48, 2.20, 2, -1);
 
   // RIGHT FRONT: two separate work islands on the timber floor, aligned toward the hub.
-  addReferenceDesk(4.18, 1.08, -0.20, 1.92, 2, 1);
-  addReferenceDesk(4.05, 2.88, -0.20, 1.92, 2, 1);
+  addReferenceDesk(4.18, 1.08, -0.20, 1.92, 2, -1);
+  addReferenceDesk(4.05, 2.88, -0.20, 1.92, 2, -1);
 
   // Low planting behind the work islands, clear of chairs and walkways.
   addPlanterBox(-5.48, 0.10, 1.55, 0.42, 0);
