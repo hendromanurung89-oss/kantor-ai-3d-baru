@@ -321,6 +321,61 @@
   addBox(2.05, 0.035, 4.85, -4.75, 0.13, -1.70, matRug, root, 0, 0, 0, false);
   addBox(1.35, 0.62, 0.42, -5.65, 0.43, -2.85, matWoodDark, root, 0, 0, 0, true, true);
 
+  // Lounge: large animated holographic display mounted behind the sofa.
+  const loungeDisplayCanvas = document.createElement('canvas');
+  loungeDisplayCanvas.width = 1024; loungeDisplayCanvas.height = 512;
+  const loungeDisplayCtx = loungeDisplayCanvas.getContext('2d');
+  const loungeDisplayTexture = new THREE.CanvasTexture(loungeDisplayCanvas);
+  loungeDisplayTexture.encoding = THREE.sRGBEncoding;
+  loungeDisplayTexture.minFilter = THREE.LinearMipmapLinearFilter;
+  loungeDisplayTexture.magFilter = THREE.LinearFilter;
+  const loungeDisplayMat = new THREE.MeshBasicMaterial({ map: loungeDisplayTexture, toneMapped: false });
+  const loungeDisplayGlow = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.92 });
+  const loungeDisplayGroup = new THREE.Group();
+  loungeDisplayGroup.position.set(-0.3, 2.15, -5.78);
+  addBox(3.72, 2.12, 0.16, 0, 0, 0, matScreenFrame, loungeDisplayGroup, 0, 0, 0, false, true);
+  addBox(3.52, 1.92, 0.025, 0, 0, 0.095, matMetal, loungeDisplayGroup, 0, 0, 0, false);
+  const loungeDisplayPlane = new THREE.Mesh(new THREE.PlaneGeometry(3.42, 1.82), loungeDisplayMat);
+  loungeDisplayPlane.position.set(0, 0, 0.115);
+  loungeDisplayGroup.add(loungeDisplayPlane);
+  addBox(3.52, 0.025, 0.035, 0, 0.98, 0.13, loungeDisplayGlow, loungeDisplayGroup, 0, 0, 0, false);
+  addBox(3.52, 0.025, 0.035, 0, -0.98, 0.13, loungeDisplayGlow, loungeDisplayGroup, 0, 0, 0, false);
+  addBox(0.025, 1.92, 0.035, -1.76, 0, 0.13, loungeDisplayGlow, loungeDisplayGroup, 0, 0, 0, false);
+  addBox(0.025, 1.92, 0.035, 1.76, 0, 0.13, loungeDisplayGlow, loungeDisplayGroup, 0, 0, 0, false);
+  root.add(loungeDisplayGroup);
+
+  function drawLoungeDisplay(timeSeconds) {
+    const c = loungeDisplayCtx, w = 1024, h = 512;
+    c.clearRect(0, 0, w, h);
+    const bg = c.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, '#061426'); bg.addColorStop(0.55, '#0b2540'); bg.addColorStop(1, '#07182b');
+    c.fillStyle = bg; c.fillRect(0, 0, w, h);
+    c.strokeStyle = 'rgba(56,189,248,0.13)'; c.lineWidth = 1;
+    for (let x = 0; x < w; x += 32) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
+    for (let y = 0; y < h; y += 32) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+    c.fillStyle = '#7dd3fc'; c.font = 'bold 23px Arial'; c.fillText('HOLOGRAPHIC LOUNGE DISPLAY', 34, 44);
+    c.fillStyle = '#dff7ff'; c.font = 'bold 34px Arial'; c.fillText('OFFICE OVERVIEW', 34, 94);
+    c.fillStyle = '#67e8f9'; c.font = '18px Arial'; c.fillText('LIVE SYSTEM VISUALIZATION  •  3D ENVIRONMENT', 36, 126);
+    c.save(); c.translate(500, 282); c.scale(1.0, 0.72);
+    c.fillStyle = 'rgba(34,211,238,0.12)'; c.strokeStyle = '#67e8f9'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(0,-118); c.lineTo(170,-28); c.lineTo(0,62); c.lineTo(-170,-28); c.closePath(); c.fill(); c.stroke();
+    const rooms = [[0,-70,'#38bdf8'],[-82,-18,'#22d3ee'],[82,-18,'#818cf8'],[0,28,'#34d399']];
+    rooms.forEach(([x,y,col]) => { c.fillStyle=col; c.globalAlpha=.24; c.fillRect(x-38,y-22,76,44); c.globalAlpha=1; c.strokeStyle=col; c.strokeRect(x-38,y-22,76,44); });
+    c.strokeStyle='#a5f3fc'; c.lineWidth=4; c.beginPath(); c.moveTo(-130,-28); c.lineTo(0,42); c.lineTo(130,-28); c.stroke();
+    c.restore();
+    c.fillStyle='#93c5fd'; c.font='bold 19px Arial'; c.fillText('LIVE ACTIVITY', 760, 178);
+    const vals=[48,76,58,96,68,112,84,128,92,116,74,102];
+    vals.forEach((v,i)=>{ const pulse=Math.sin(timeSeconds*2+i*.7)*8; c.fillStyle=i%3===0?'#818cf8':'#22d3ee'; c.globalAlpha=.78; c.fillRect(760+i*17, 360-v-pulse, 10, v+pulse); });
+    c.globalAlpha=1; c.strokeStyle='#67e8f9'; c.lineWidth=3; c.beginPath();
+    for(let x=0;x<220;x+=4){const y=425+Math.sin(x*.055+timeSeconds*2.1)*12+Math.sin(x*.019-timeSeconds)*8; if(x===0)c.moveTo(760+x,y);else c.lineTo(760+x,y);}
+    c.stroke();
+    c.fillStyle='#dbeafe'; c.font='18px Arial'; c.fillText('3D SPACE  /  LOUNGE  /  HOLOGRAM', 34, 474);
+    c.fillStyle='#67e8f9'; c.fillText('SIGNAL ACTIVE', 810, 474);
+    c.fillStyle='#22d3ee'; c.beginPath(); c.arc(786,466,5,0,Math.PI*2); c.fill();
+    loungeDisplayTexture.needsUpdate = true;
+  }
+  drawLoungeDisplay(0);
+
   // Lounge
   addBox(3.2, 0.03, 2.6, -0.3, 0.125, -3.8, matRug, root, 0, 0, 0, false);
   // Former lounge green wall and foliage removed; wall area left clear.
@@ -494,6 +549,7 @@
   window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.0 : 1.5)); renderer.setSize(window.innerWidth, window.innerHeight); });
 
   let lastFrame = 0;
+  let lastDisplayPaint = -1000;
   let pageVisible = !document.hidden;
   document.addEventListener('visibilitychange', () => { pageVisible = !document.hidden; });
   function animate(now) {
@@ -503,6 +559,8 @@
     lastFrame = now;
     if (st.rot && !st.drag) st.gTh += 0.0028;
     // Keep the hologram animation desktop-only; Android renders the static model to save GPU time.
+    const displayTime = now * 0.001;
+    if (now - lastDisplayPaint > 180) { drawLoungeDisplay(displayTime); lastDisplayPaint = now; }
     if (!isMobile) {
       const time = now * 0.001;
       holoModel.rotation.y = time * 0.24;
