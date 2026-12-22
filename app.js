@@ -379,11 +379,7 @@
   // Lounge
   addBox(3.2, 0.03, 2.6, -0.3, 0.125, -3.8, matRug, root, 0, 0, 0, false);
   // Former lounge green wall and foliage removed; wall area left clear.
-  addBox(1.88, 0.42, 0.8, -0.3, 0.33, -4.85, matSofa, root, 0, 0, 0, true, true);
-  addBox(1.88, 0.74, 0.22, -0.3, 0.56, -5.2, matSofaDark);
-  addBox(0.8, 0.42, 1.68, -1.55, 0.33, -3.75, matSofa, root, 0, 0, 0, true, true);
-  addBox(0.22, 0.74, 1.68, -1.9, 0.56, -3.75, matSofaDark);
-
+  // Lounge sofa removed as requested; keep the floor rug and holographic display.
   // Cafe kitchen storage: two compact cabinet modules against the rear glass wall.
   [3.55, 5.05].forEach((bx, idx) => {
     const g = new THREE.Group(); g.position.set(bx, 0.12, -5.25);
@@ -448,14 +444,6 @@
   addBox(0.08, 0.16, 8.65, 6.22, 0.22, -1.75, matMetal, root, 0, 0, 0, false);
   addBox(5.10, 0.10, 0.09, 0.10, 0.22, -6.05, matMetal, root, 0, 0, 0, false);
   addBox(5.10, 0.10, 0.09, 0.10, 0.22, 6.05, matMetal, root, 0, 0, 0, false);
-  // Lounge upholstery upgrade: separate seat cushions, back cushions and stitched-looking seams.
-  [-1.02, -0.30, 0.42].forEach((x, i) => {
-    addBox(0.62, 0.16, 0.68, x, 0.60, -4.78, i === 1 ? matSofa : matWhite, root, 0, 0, 0, true, true);
-    addBox(0.58, 0.58, 0.15, x, 0.91, -5.06, matSofa, root, 0, 0, 0, true, true);
-  });
-  [-4.38, -3.68].forEach((z) => {
-    addBox(0.16, 0.55, 0.62, -1.78, 0.76, z, matSofaDark, root, 0, 0, 0, true, true);
-  });
   addBox(0.08, 0.05, 1.45, -1.96, 0.16, -3.75, matWoodDark, root, 0, 0, 0, false);
   // Lounge perimeter is left clear: no empty planter trough or greenery.
 
@@ -464,11 +452,6 @@
   addBox(0.10, 0.10, 6.42, -3.04, 3.43, -1.45, matMetal, root, 0, 0, 0, false);
   addBox(0.10, 0.10, 6.42, -3.04, 0.16, -1.45, matMetal, root, 0, 0, 0, false);
   addBox(0.08, 0.08, 1.02, -4.65, 0.18, 1.70, matWallCap, root, 0, 0, 0, false);
-  // Lounge: piping and soft accent cushions make the existing seating read more clearly.
-  addBox(0.58, 0.12, 0.54, -0.98, 0.72, -4.72, matSofaDark, root, 0, 0, 0, true, true);
-  addBox(0.58, 0.12, 0.54, 0.38, 0.72, -4.72, matSofaDark, root, 0, 0, 0, true, true);
-  addBox(0.12, 0.10, 0.62, -1.78, 0.93, -4.36, matWhite, root, 0, 0, 0, true, true);
-  addBox(0.12, 0.10, 0.62, -1.78, 0.93, -3.66, matWhite, root, 0, 0, 0, true, true);
   // Cafe: add compact cup/display props and front-panel divisions, not computer equipment.
   [3.45, 4.15, 4.85].forEach((x, i) => {
     addBox(0.035, 0.62, 0.035, x, 0.56, -2.975, matMetal, root, 0, 0, 0, false);
