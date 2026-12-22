@@ -278,29 +278,10 @@
   holoOverlay.add(confHolo);
   root.add(holoOverlay);
 
-  function addPlant(x, z, scale = 1) {
-    const g = new THREE.Group(); g.position.set(x, 0.1, z); g.scale.setScalar(scale);
-    addCyl(0.28, 0.22, 0.45, 10, 0, 0.225, 0, matPot, g);
-    for (let i = 0; i < 6; i++) {
-      const leaf = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24 + (i % 2) * 0.06, 0), [matPlantDark, matPlantMid, matPlantLight][i % 3]);
-      const a = (i / 6) * Math.PI * 2;
-      leaf.position.set(Math.cos(a) * 0.18, 0.67 + (i % 3) * 0.14, Math.sin(a) * 0.18);
-      leaf.castShadow = true; g.add(leaf);
-    }
-    root.add(g);
-  }
-  function addPlanterBox(x, z, w, d, ry = 0) {
-    const g = new THREE.Group(); g.position.set(x, 0.1, z); g.rotation.y = ry;
-    addBox(w, 0.48, d, 0, 0.24, 0, matPot, g, 0, 0, 0, true, true);
-    const count = Math.max(2, Math.floor(Math.max(w, d) / 0.55));
-    for (let i = 0; i < count; i++) {
-      const t = count === 1 ? 0 : (i / (count - 1)) - 0.5;
-      const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.3, 0), i % 2 === 0 ? matPlantDark : matPlantMid);
-      bush.position.set(w >= d ? t * (w - 0.42) : 0, 0.66 + (i % 2) * 0.07, d > w ? t * (d - 0.42) : 0);
-      bush.castShadow = true; g.add(bush);
-    }
-    root.add(g);
-  }
+  // All indoor plants and trees are intentionally removed from the office.
+  function addPlant() {}
+  // Planter boxes are disabled so no greenery remains in the building.
+  function addPlanterBox() {}
   // AI/personnel characters intentionally removed: this project now shows the office building only.
   function addSeatedPerson() {}
 
@@ -339,12 +320,7 @@
 
   // Lounge
   addBox(3.2, 0.03, 2.6, -0.3, 0.125, -3.8, matRug, root, 0, 0, 0, false);
-  addBox(2.9, 2.8, 0.25, 0.2, 1.55, -5.95, matPlantDark);
-  for (let i = 0; i < 24; i++) {
-    const leaf = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24 + (i % 3) * 0.06, 0), [matPlantDark, matPlantMid, matPlantLight][i % 3]);
-    leaf.position.set(-1.0 + ((i * 0.43) % 2.45), 0.55 + Math.floor(i / 6) * 0.52 + (i % 2) * 0.14, -5.78);
-    leaf.castShadow = true; root.add(leaf);
-  }
+  // Former lounge green wall and foliage removed; wall area left clear.
   addBox(1.88, 0.42, 0.8, -0.3, 0.33, -4.85, matSofa, root, 0, 0, 0, true, true);
   addBox(1.88, 0.74, 0.22, -0.3, 0.56, -5.2, matSofaDark);
   addBox(0.8, 0.42, 1.68, -1.55, 0.33, -3.75, matSofa, root, 0, 0, 0, true, true);
@@ -382,9 +358,7 @@
   [1.62, 2.22, 2.82].forEach((y, i) => {
     addBox(2.35, 0.075, 0.42, 4.35, y, -5.82, matWoodDark, root, 0, 0, 0, true, true);
     addBox(2.20, 0.025, 0.035, 4.35, y - 0.08, -5.58, matWarmLED, root, 0, 0, 0, false);
-    for (let j = 0; j < 4; j++) {
-      addBox(0.22, 0.28 + (j % 2) * 0.08, 0.20, 3.48 + j * 0.58, y + 0.17, -5.62, j % 2 ? matPlantMid : matWallCap, root, 0, 0, 0, false);
-    }
+
   });
   // Three compact bar stools, evenly spaced along the guest side of the counter.
   [3.05, 4.15, 5.25].forEach((x) => {
