@@ -314,37 +314,28 @@
     addSeatedPerson(Math.sin(ang) * 1.66, 0.14, 1.0 + Math.cos(ang) * 1.66, ang + Math.PI, [0x1e3a5f, 0x475569, 0x0f766e, 0x52525b][idx]);
   });
 
-  // CONFERENCE ROOM — corrected diagonal direction to match the user's red guide lines.
-  // Long walls run from front-left toward back-right in the phone view.
-  const confCenter = { x: -3.72, z: 1.78 };
-  const confHalfL = 2.60, confHalfW = 0.76;
-  const confU = { x: Math.SQRT1_2, z: -Math.SQRT1_2 };
-  const confV = { x: Math.SQRT1_2, z: Math.SQRT1_2 };
-  const confYaw = Math.PI / 4;
-  const confPoint = (a,b) => ({x:confCenter.x+confU.x*a+confV.x*b,z:confCenter.z+confU.z*a+confV.z*b});
-  const confSegment = (p1,p2,height,thick,material,y=height/2+0.08,cast=false) => {
-    const dx=p2.x-p1.x, dz=p2.z-p1.z, len=Math.hypot(dx,dz);
-    return addBox(len,height,thick,(p1.x+p2.x)/2,y,(p1.z+p2.z)/2,material,root,0,-Math.atan2(dz,dx),0,cast);
-  };
-  const cA=confPoint(-confHalfL,-confHalfW), cB=confPoint(confHalfL,-confHalfW);
-  const cC=confPoint(confHalfL,confHalfW), cD=confPoint(-confHalfL,confHalfW);
-  // Four glass walls form a long diagonal meeting room, not the reversed short wing.
-  confSegment(cA,cB,3.25,0.055,matGlass);
-  confSegment(cB,cC,3.25,0.055,matGlass);
-  confSegment(cC,cD,3.25,0.055,matGlass);
-  confSegment(cD,cA,3.25,0.055,matGlass);
-  [cA,cB,cC,cD].forEach(p=>addBox(0.085,3.28,0.085,p.x,1.72,p.z,matMetal));
-  const doorCenter=confPoint(0,-confHalfW);
-  addBox(1.0,3.05,0.075,doorCenter.x,1.62,doorCenter.z,matFacadeGlass,root,0,confYaw,0,false);
-  addBox(0.055,3.12,0.10,doorCenter.x-0.36,1.68,doorCenter.z-0.36,matMetal,root,0,confYaw,0);
-  addBox(0.055,3.12,0.10,doorCenter.x+0.36,1.68,doorCenter.z+0.36,matMetal,root,0,confYaw,0);
-  addBox(0.035,0.48,0.055,doorCenter.x+0.22,1.52,doorCenter.z+0.22,matMetal,root,0,confYaw,0);
-  addBox(0.055,0.045,4.7,confCenter.x,3.28,confCenter.z,matWarmLED,root,0,confYaw,0,false);
-  addBox(1.25,0.035,4.6,confCenter.x,0.13,confCenter.z,matRug,root,0,confYaw,0,false);
-  const cred=confPoint(-1.55,0.18);
-  addBox(1.25,0.62,0.34,cred.x,0.43,cred.z,matWoodDark,root,0,confYaw,0,true,true);
-  addPlant(-4.65,1.95,0.78);
-  addPlant(-3.05,0.35,0.78);
+  // CONFERENCE ROOM — detailed glass enclosure and a visible hinged entry door.
+  addBox(0.08, 3.3, 4.1, -3.05, 1.75, -0.3, matGlass, root, 0, 0, 0, false);
+  // Back wall: two fixed glass sidelights with a central clear doorway.
+  addBox(1.08, 3.3, 0.055, -5.72, 1.75, 1.75, matGlass, root, 0, 0, 0, false);
+  addBox(1.08, 3.3, 0.055, -3.58, 1.75, 1.75, matGlass, root, 0, 0, 0, false);
+  // Door leaf is slightly offset from the fixed glazing so its outline reads clearly.
+  addBox(0.94, 3.12, 0.075, -4.65, 1.66, 1.69, matFacadeGlass, root, 0, 0, 0, false);
+  addBox(0.055, 3.18, 0.10, -5.15, 1.72, 1.68, matMetal);
+  addBox(0.055, 3.18, 0.10, -4.15, 1.72, 1.68, matMetal);
+  addBox(0.98, 0.075, 0.10, -4.65, 3.32, 1.68, matMetal);
+  // Slim brushed-metal handle on the right side of the glass door.
+  addBox(0.035, 0.52, 0.055, -4.28, 1.55, 1.60, matMetal);
+  addBox(0.13, 0.045, 0.055, -4.34, 1.78, 1.60, matMetal);
+  // Warm ceiling light strips and acoustic wall panels inside the meeting room.
+  addBox(1.95, 0.045, 0.10, -4.75, 3.28, -0.85, matWarmLED, root, 0, 0, 0, false);
+  addBox(1.95, 0.045, 0.10, -4.75, 3.28, 0.05, matWarmLED, root, 0, 0, 0, false);
+  addBox(0.055, 1.55, 1.45, -3.105, 1.75, -0.30, matWallCap, root, 0, 0, 0, false);
+  addBox(0.07, 0.045, 1.62, -3.06, 2.65, -0.30, matWarmLED, root, 0, 0, 0, false);
+  // Meeting-room rug and a low storage credenza (not a work desk).
+  addBox(2.05, 0.035, 2.55, -4.75, 0.13, -0.55, matRug, root, 0, 0, 0, false);
+  addBox(1.35, 0.62, 0.42, -5.65, 0.43, -1.70, matWoodDark, root, 0, 0, 0, true, true);
+  addPlant(-5.7, 1.15, 0.95);
 
   // Lounge
   addBox(3.2, 0.03, 2.6, -0.3, 0.125, -3.8, matRug, root, 0, 0, 0, false);
@@ -405,7 +396,7 @@
   const getRespR = (b) => { const a = window.innerWidth / window.innerHeight; return a < 0.75 ? b * 1.2 : a < 1 ? b * 1.1 : b; };
   const views = {
     all: { t: new THREE.Vector3(0,0.9,-0.15), th: Math.PI/4, ph: 0.88, r: 19.5 },
-    meeting: { t: new THREE.Vector3(-3.72,1.1,1.78), th: -0.65, ph: 1.02, r: 10.8 },
+    meeting: { t: new THREE.Vector3(-4.6,1.1,-0.3), th: -0.65, ph: 1.02, r: 10.5 },
     lounge: { t: new THREE.Vector3(-0.3,1.1,-3.9), th: 0.45, ph: 1.08, r: 10.2 },
     cafe: { t: new THREE.Vector3(4.1,1.1,-3.4), th: 0.85, ph: 1.02, r: 11.2 }
   };
