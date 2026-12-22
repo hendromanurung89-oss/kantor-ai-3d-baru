@@ -369,45 +369,55 @@
   });
   addPlant(5.7, -0.1, 1.0);
 
-  // Reference-matched workstation furniture: grouped desks, not scattered single desks.
-  // Each station is built as a shared desk module with monitor, divider, pedestal and chair.
-  function addDeskModule(x, z, rotation, width, stations, chairSide = 1) {
+  // Workstation layout rebuilt from the user's marked reference image.
+  // Screens face the seated positions (toward +local-Z); shared islands replace scattered desks.
+  function addReferenceDesk(x, z, rotation, width, stations, chairSide = 1) {
     const g = new THREE.Group();
     g.position.set(x, 0.12, z);
     g.rotation.y = rotation;
-    const depth = 0.92;
-    addBox(width, 0.10, depth, 0, 0.78, 0, matWhite, g, 0, 0, 0, true, true);
-    addBox(width, 0.07, 0.08, 0, 0.70, -depth/2 + 0.04, matWallCap, g);
-    addBox(0.10, 0.68, 0.68, -width/2 + 0.12, 0.35, -0.02, matWallCap, g);
-    addBox(0.10, 0.68, 0.68, width/2 - 0.12, 0.35, -0.02, matWallCap, g);
+    const depth = 0.86;
+    // Continuous shared desktop and modest front fascia.
+    addBox(width, 0.12, depth, 0, 0.79, 0, matWhite, g, 0, 0, 0, true, true);
+    addBox(width - 0.12, 0.09, 0.10, 0, 0.69, depth/2 - 0.06, matWallCap, g);
+    // Four slim supports under the shared top.
+    for (const sx of [-width/2 + 0.16, width/2 - 0.16]) {
+      addBox(0.075, 0.68, 0.075, sx, 0.35, -depth/2 + 0.12, matMetal, g);
+      addBox(0.075, 0.68, 0.075, sx, 0.35, depth/2 - 0.12, matMetal, g);
+    }
     for (let n = 0; n < stations; n++) {
-      const sx = -width/2 + width*(n+0.5)/stations;
-      addBox(0.76, 0.48, 0.055, sx, 1.12, -0.24, matScreenFrame, g);
-      addBox(0.69, 0.39, 0.06, sx, 1.12, -0.275, matScreenUI, g, 0, 0, 0, false);
-      addBox(0.48, 0.06, 0.34, sx, 0.48, chairSide*0.53, matSofaDark, g);
-      addBox(0.46, 0.42, 0.075, sx, 0.72, chairSide*0.69, matSofaDark, g);
-      addCyl(0.045, 0.19, 0.36, 10, sx, 0.25, chairSide*0.52, matMetal, g);
-      addBox(0.12, 0.42, 0.12, sx, 0.24, -0.02, matMetal, g);
+      const sx = -width/2 + width*(n + 0.5)/stations;
+      // Monitor frame; blue display is on the side facing the chair, not hidden behind it.
+      addBox(0.66, 0.44, 0.075, sx, 1.12, -0.20, matScreenFrame, g);
+      addBox(0.59, 0.36, 0.012, sx, 1.12, -0.155, matScreenUI, g, 0, 0, 0, false);
+      addBox(0.07, 0.18, 0.07, sx, 0.91, -0.20, matMetal, g);
+      addBox(0.32, 0.035, 0.22, sx, 0.88, -0.20, matMetal, g);
+      // Individual rolling chair, aligned to the monitor.
+      const cz = chairSide * 0.70;
+      addBox(0.48, 0.09, 0.46, sx, 0.48, cz, matSofaDark, g);
+      addBox(0.46, 0.48, 0.09, sx, 0.75, cz + chairSide*0.20, matSofaDark, g);
+      addCyl(0.045, 0.045, 0.30, 10, sx, 0.26, cz, matMetal, g);
+      addBox(0.38, 0.035, 0.055, sx, 0.13, cz, matMetal, g);
+      addBox(0.055, 0.035, 0.34, sx, 0.13, cz, matMetal, g);
     }
     root.add(g);
   }
 
-  // LEFT FRONT: three desk modules follow a shallow arc like the curved counter.
-  addDeskModule(-4.55, 1.85, -0.62, 1.85, 2, 1);
-  addDeskModule(-3.95, 3.05, -0.12, 1.85, 2, 1);
-  addDeskModule(-4.65, 4.05, 0.48, 1.55, 1, 1);
+  // LEFT FRONT: curved shared workstation, arranged as a smooth arc around the outside edge.
+  addReferenceDesk(-4.78, 1.65, -0.58, 1.72, 2, 1);
+  addReferenceDesk(-4.12, 2.72, -0.22, 1.78, 2, 1);
+  addReferenceDesk(-3.12, 3.22, 0.24, 1.60, 1, 1);
 
-  // FRONT-CENTRE: two long separate shared work tables, angled inward.
-  addDeskModule(-1.45, 4.50, 0.38, 2.55, 2, 1);
-  addDeskModule(1.35, 4.35, -0.38, 2.55, 2, 1);
+  // FRONT-CENTRE: two long diagonal shared desk islands with a clear aisle between them.
+  addReferenceDesk(-1.52, 4.22, 0.48, 2.20, 2, 1);
+  addReferenceDesk(0.98, 4.02, -0.48, 2.20, 2, 1);
 
-  // RIGHT: two compact shared desks aligned with the timber-floor work area.
-  addDeskModule(4.20, 1.00, -0.22, 2.15, 2, 1);
-  addDeskModule(4.15, 2.95, -0.22, 2.15, 2, 1);
+  // RIGHT FRONT: two separate work islands on the timber floor, aligned toward the hub.
+  addReferenceDesk(4.18, 1.08, -0.20, 1.92, 2, 1);
+  addReferenceDesk(4.05, 2.88, -0.20, 1.92, 2, 1);
 
-  // Low planted strips sit behind the desk groups, never underneath desk legs.
-  addPlanterBox(-5.45, 0.10, 1.65, 0.48, 0);
-  addPlanterBox(5.45, 0.10, 1.65, 0.48, 0);
+  // Low planting behind the work islands, clear of chairs and walkways.
+  addPlanterBox(-5.48, 0.10, 1.55, 0.42, 0);
+  addPlanterBox(5.52, 0.10, 1.55, 0.42, 0);
 
   // Lighting Mode Presets
   let holoOn = true;
