@@ -477,6 +477,17 @@
     if (now - lastFrame < (isMobile ? 33 : 24)) return;
     lastFrame = now;
     if (st.rot && !st.drag) st.gTh += 0.0028;
+    // Lightweight 4D-style motion: animated hologram, light pulse and floating UI.
+    // Kept to a few transforms/material values to stay friendly to Android GPUs.
+    const time = now * 0.001;
+    holoModel.rotation.y = time * 0.24;
+    holoModel.position.y = 1.48 + Math.sin(time * 1.25) * 0.055;
+    core.rotation.x = time * 0.38;
+    core.rotation.y = time * 0.62;
+    const pulse = 0.78 + (Math.sin(time * 2.1) + 1) * 0.18;
+    matCyanGlow.emissiveIntensity = pulse;
+    holoLight.intensity = holoOn ? (document.body.classList.contains('dark-ui') ? 2.0 : 0.95) * pulse : 0;
+    baseRing.scale.setScalar(1 + Math.sin(time * 1.6) * 0.025);
     st.th += (st.gTh - st.th) * 0.09; st.ph += (st.gPh - st.ph) * 0.09; st.r += (st.gR - st.r) * 0.09; st.t.lerp(st.gT, 0.09);
     camera.position.set(st.t.x + st.r * Math.sin(st.ph) * Math.sin(st.th), st.t.y + st.r * Math.cos(st.ph), st.t.z + st.r * Math.sin(st.ph) * Math.cos(st.th));
     camera.lookAt(st.t);
