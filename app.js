@@ -294,14 +294,43 @@
   holoOverlay.add(holoModel);
 
   const confHoloGroup = new THREE.Group();
-  confHoloGroup.position.set(-2.98, 1.9, -0.4);
-  const confHolo = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 1.0), matHoloSoft);
-  confHolo.rotation.y = Math.PI / 2;
+  // Place the conference hologram just inside the glass room, clear of the
+  // partition mullion; its display face points into the room.
+  confHoloGroup.position.set(-3.24, 1.92, -0.4);
+  const confDisplayCanvas = document.createElement('canvas');
+  confDisplayCanvas.width = 512; confDisplayCanvas.height = 320;
+  const confCtx = confDisplayCanvas.getContext('2d');
+  confCtx.fillStyle = '#061a32'; confCtx.fillRect(0, 0, 512, 320);
+  confCtx.fillStyle = '#0b3154'; confCtx.fillRect(0, 0, 512, 42);
+  confCtx.fillStyle = '#67e8f9'; confCtx.font = 'bold 19px system-ui'; confCtx.fillText('CONFERENCE • LIVE DATA', 22, 28);
+  confCtx.strokeStyle = 'rgba(56,189,248,0.45)'; confCtx.lineWidth = 2;
+  confCtx.strokeRect(20, 62, 220, 112); confCtx.strokeRect(258, 62, 234, 112);
+  confCtx.strokeRect(20, 190, 472, 104);
+  confCtx.fillStyle = '#bae6fd'; confCtx.font = '15px system-ui'; confCtx.fillText('PROJECT OVERVIEW', 34, 86);
+  confCtx.fillText('SYSTEM STATUS', 274, 86); confCtx.fillText('DISCUSSION TIMELINE', 34, 215);
+  confCtx.fillStyle = '#38bdf8';
+  [46,68,54,88,72,102,80,116,94,126].forEach((h,i)=>confCtx.fillRect(38+i*18, 158-h*0.55, 9, h*0.55));
+  [0,1,2,3,4].forEach(i=>{ confCtx.fillStyle=i===4?'#34d399':'#7dd3fc'; confCtx.fillRect(276, 105+i*12, 178-(i%2)*34, 5); });
+  confCtx.strokeStyle = '#67e8f9'; confCtx.lineWidth = 3; confCtx.beginPath();
+  for(let i=0;i<80;i++){ const x=35+i*5.5, y=263+Math.sin(i*0.23)*17+Math.cos(i*0.09)*8; if(i===0) confCtx.moveTo(x,y); else confCtx.lineTo(x,y); }
+  confCtx.stroke();
+  const confDisplayTexture = new THREE.CanvasTexture(confDisplayCanvas);
+  confDisplayTexture.encoding = THREE.sRGBEncoding;
+  const confDisplayMat = new THREE.MeshBasicMaterial({ map: confDisplayTexture, transparent: true, opacity: 0.94, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
+  const confHolo = new THREE.Mesh(new THREE.PlaneGeometry(1.72, 1.0), confDisplayMat);
+  confHolo.rotation.y = -Math.PI / 2;
   confHoloGroup.add(confHolo);
-  const confHoloFrameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.62 });
-  const confHoloFrame = new THREE.Mesh(new THREE.BoxGeometry(1.82, 1.07, 0.045), confHoloFrameMat);
-  confHoloFrame.rotation.y = Math.PI / 2;
-  confHoloGroup.add(confHoloFrame);
+  const confHoloFrameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.78 });
+  const confFrameParts = [
+    [1.84, 0.055, 0.055, 0, 0.54, 0],
+    [1.84, 0.055, 0.055, 0, -0.54, 0],
+    [0.055, 1.13, 0.055, -0.89, 0, 0],
+    [0.055, 1.13, 0.055, 0.89, 0, 0]
+  ];
+  confFrameParts.forEach(([w,h,d,x,y,z]) => {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), confHoloFrameMat);
+    bar.position.set(x,y,z); bar.rotation.y = -Math.PI / 2; confHoloGroup.add(bar);
+  });
   holoOverlay.add(confHoloGroup);
   root.add(holoOverlay);
 
