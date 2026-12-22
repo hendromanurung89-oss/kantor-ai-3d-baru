@@ -314,35 +314,37 @@
     addSeatedPerson(Math.sin(ang) * 1.66, 0.14, 1.0 + Math.cos(ang) * 1.66, ang + Math.PI, [0x1e3a5f, 0x475569, 0x0f766e, 0x52525b][idx]);
   });
 
-  // CONFERENCE ROOM — extended to follow the two red guide lines in the user's screenshot.
-  // The room now occupies the long front-left wing, with a diagonal glass frontage.
-  const confBackZ = -2.35;
-  const confSideX = -3.05;
-  const confFrontA = { x: -6.28, z: 2.78 };
-  const confFrontB = { x: -3.12, z: 5.92 };
-  const confMid = { x: (confFrontA.x + confFrontB.x) / 2, z: (confFrontA.z + confFrontB.z) / 2 };
-  const confAngle = -Math.atan2(confFrontB.z - confFrontA.z, confFrontB.x - confFrontA.x);
-  // Long inner glass partition, rear closure and diagonal front glazing.
-  addBox(0.08, 3.3, 8.2, confSideX, 1.75, 1.78, matGlass, root, 0, 0, 0, false);
-  addBox(3.2, 3.3, 0.055, -4.66, 1.75, confBackZ, matGlass, root, 0, 0, 0, false);
-  const confFrontLength = Math.hypot(confFrontB.x - confFrontA.x, confFrontB.z - confFrontA.z);
-  addBox(confFrontLength, 3.3, 0.055, confMid.x, 1.75, confMid.z, matGlass, root, 0, confAngle, 0, false);
-  // Metal mullions along the extended walls.
-  for (let z = confBackZ + 1.35; z < 5.55; z += 1.35) addBox(0.07, 3.25, 0.10, confSideX, 1.75, z, matMetal);
-  [-6.18, -5.15, -4.12].forEach(x => addBox(0.06, 3.2, 0.10, x, 1.75, confBackZ, matMetal));
-  // Clearly visible glass entrance door in the diagonal frontage, with frame and pull handle.
-  addBox(1.05, 3.12, 0.075, confMid.x, 1.66, confMid.z, matFacadeGlass, root, 0, confAngle, 0, false);
-  addBox(0.055, 3.18, 0.10, confMid.x - 0.52, 1.72, confMid.z + 0.52, matMetal, root, 0, confAngle, 0);
-  addBox(0.055, 3.18, 0.10, confMid.x + 0.52, 1.72, confMid.z - 0.52, matMetal, root, 0, confAngle, 0);
-  addBox(1.10, 0.075, 0.10, confMid.x, 3.32, confMid.z, matMetal, root, 0, confAngle, 0);
-  addBox(0.035, 0.52, 0.055, confMid.x + 0.34, 1.55, confMid.z - 0.34, matMetal, root, 0, confAngle, 0);
-  // Long soft ceiling accents, floor runner and low storage along the back wall.
-  addBox(0.07, 0.045, 7.25, -3.18, 3.28, 1.65, matWarmLED, root, 0, 0, 0, false);
-  addBox(0.07, 0.045, 2.65, -4.65, 3.28, -1.0, matWarmLED, root, 0, 0, 0, false);
-  addBox(2.45, 0.035, 5.9, -4.68, 0.13, 1.05, matRug, root, 0, 0, 0, false);
-  addBox(1.65, 0.62, 0.42, -5.45, 0.43, -1.65, matWoodDark, root, 0, 0, 0, true, true);
-  addPlant(-5.72, -0.95, 0.95);
-  addPlant(-5.62, 1.85, 0.92);
+  // CONFERENCE ROOM — corrected diagonal direction to match the user's red guide lines.
+  // Long walls run from front-left toward back-right in the phone view.
+  const confCenter = { x: -3.72, z: 1.78 };
+  const confHalfL = 2.60, confHalfW = 0.76;
+  const confU = { x: Math.SQRT1_2, z: -Math.SQRT1_2 };
+  const confV = { x: Math.SQRT1_2, z: Math.SQRT1_2 };
+  const confYaw = Math.PI / 4;
+  const confPoint = (a,b) => ({x:confCenter.x+confU.x*a+confV.x*b,z:confCenter.z+confU.z*a+confV.z*b});
+  const confSegment = (p1,p2,height,thick,material,y=height/2+0.08,cast=false) => {
+    const dx=p2.x-p1.x, dz=p2.z-p1.z, len=Math.hypot(dx,dz);
+    return addBox(len,height,thick,(p1.x+p2.x)/2,y,(p1.z+p2.z)/2,material,root,0,-Math.atan2(dz,dx),0,cast);
+  };
+  const cA=confPoint(-confHalfL,-confHalfW), cB=confPoint(confHalfL,-confHalfW);
+  const cC=confPoint(confHalfL,confHalfW), cD=confPoint(-confHalfL,confHalfW);
+  // Four glass walls form a long diagonal meeting room, not the reversed short wing.
+  confSegment(cA,cB,3.25,0.055,matGlass);
+  confSegment(cB,cC,3.25,0.055,matGlass);
+  confSegment(cC,cD,3.25,0.055,matGlass);
+  confSegment(cD,cA,3.25,0.055,matGlass);
+  [cA,cB,cC,cD].forEach(p=>addBox(0.085,3.28,0.085,p.x,1.72,p.z,matMetal));
+  const doorCenter=confPoint(0,-confHalfW);
+  addBox(1.0,3.05,0.075,doorCenter.x,1.62,doorCenter.z,matFacadeGlass,root,0,confYaw,0,false);
+  addBox(0.055,3.12,0.10,doorCenter.x-0.36,1.68,doorCenter.z-0.36,matMetal,root,0,confYaw,0);
+  addBox(0.055,3.12,0.10,doorCenter.x+0.36,1.68,doorCenter.z+0.36,matMetal,root,0,confYaw,0);
+  addBox(0.035,0.48,0.055,doorCenter.x+0.22,1.52,doorCenter.z+0.22,matMetal,root,0,confYaw,0);
+  addBox(0.055,0.045,4.7,confCenter.x,3.28,confCenter.z,matWarmLED,root,0,confYaw,0,false);
+  addBox(1.25,0.035,4.6,confCenter.x,0.13,confCenter.z,matRug,root,0,confYaw,0,false);
+  const cred=confPoint(-1.55,0.18);
+  addBox(1.25,0.62,0.34,cred.x,0.43,cred.z,matWoodDark,root,0,confYaw,0,true,true);
+  addPlant(-4.65,1.95,0.78);
+  addPlant(-3.05,0.35,0.78);
 
   // Lounge
   addBox(3.2, 0.03, 2.6, -0.3, 0.125, -3.8, matRug, root, 0, 0, 0, false);
@@ -403,7 +405,7 @@
   const getRespR = (b) => { const a = window.innerWidth / window.innerHeight; return a < 0.75 ? b * 1.2 : a < 1 ? b * 1.1 : b; };
   const views = {
     all: { t: new THREE.Vector3(0,0.9,-0.15), th: Math.PI/4, ph: 0.88, r: 19.5 },
-    meeting: { t: new THREE.Vector3(-4.65,1.1,1.45), th: -0.65, ph: 1.02, r: 12.2 },
+    meeting: { t: new THREE.Vector3(-3.72,1.1,1.78), th: -0.65, ph: 1.02, r: 10.8 },
     lounge: { t: new THREE.Vector3(-0.3,1.1,-3.9), th: 0.45, ph: 1.08, r: 10.2 },
     cafe: { t: new THREE.Vector3(4.1,1.1,-3.4), th: 0.85, ph: 1.02, r: 11.2 }
   };
