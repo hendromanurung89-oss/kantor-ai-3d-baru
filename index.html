@@ -1,86 +1,20 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#081522"><meta name="description" content="Kantor AI 3D futuristik — tampilan isometrik interaktif.">
-<title>Kantor AI 3D</title>
-<style>
-:root{color-scheme:dark;--bg:#07121e;--panel:#102235;--line:#25445b;--cyan:#69d8e8;--muted:#9bb0c0}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#183247 0%,#091827 54%,#050d16 100%);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#eef8ff}
-#app{height:100dvh;display:flex;flex-direction:column}.top{z-index:2;padding:14px 16px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{font-weight:750;letter-spacing:.08em;font-size:13px}.sub{color:var(--muted);font-size:11px;margin-top:3px}.live{font-size:10px;color:#9de7c3;border:1px solid #28634e;background:#12372d;padding:6px 9px;border-radius:30px;white-space:nowrap}
-#stage{position:relative;flex:1;min-height:0;touch-action:none}canvas{width:100%;height:100%;display:block;touch-action:none}
-.hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:11px;color:#b6cbd8;background:#0b1b2acc;border:1px solid #35516a;border-radius:30px;padding:8px 13px;white-space:nowrap;pointer-events:none}
-.bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#091725;border-top:1px solid #1d3549}
-.stat{font-size:10px;color:#91a9bb}.stat b{display:block;color:#edf8ff;font-size:12px;margin-top:2px}
-button{background:#173349;border:1px solid #34566e;color:#eaf8ff;border-radius:11px;padding:9px 12px;font-weight:650;font-size:11px}
-@media(min-width:800px){.top{padding:20px 28px}.brand{font-size:15px}.bottom{padding:14px 28px}.hint{font-size:12px}}
-</style></head>
-<body><div id="app">
-<header class="top"><div><div class="brand">NOVA · AI OFFICE</div><div class="sub">Kantor futuristik • Isometric 3D • Open roof</div></div><div class="live">● ONLINE VIEW</div></header>
-<main id="stage"><canvas id="view" aria-label="Model kantor 3D interaktif"></canvas><div class="hint">Geser untuk memutar · Cubit untuk zoom</div></main>
-<footer class="bottom"><div class="stat">BANGUNAN<b>1 Lantai</b></div><div class="stat">DESAIN<b>Open roof 3D</b></div><div class="stat">MODE<b>Mobile ringan</b></div><button id="reset">Atur ulang</button></footer>
-</div>
-<script>
-(()=>{
-const canvas=document.getElementById('view'),ctx=canvas.getContext('2d',{alpha:true});
-let W=0,H=0,dpr=1,angle=-.62,zoom=1,drag=null,pinch=0;
-const rooms=[
-{x:-4.2,z:-2.7,w:3.1,d:2.5,name:'RESEPSIONIS',floor:'#b9c9c8',accent:'#59c5d7'},
-{x:-.7,z:-2.7,w:4.0,d:2.5,name:'RUANG KERJA',floor:'#b6c6ce',accent:'#65d9e6'},
-{x:3.65,z:-2.7,w:3.0,d:2.5,name:'RUANG DIREKTUR',floor:'#b6c6ce',accent:'#d4b77c'},
-{x:-4.2,z:.65,w:3.1,d:2.5,name:'RUANG RAPAT',floor:'#c2c9ca',accent:'#83b6d8'},
-{x:-.7,z:.65,w:4.0,d:2.5,name:'AREA KOLABORASI',floor:'#bdc9c7',accent:'#72cdb9'},
-{x:3.65,z:.65,w:3.0,d:2.5,name:'LOUNGE',floor:'#c9c7bd',accent:'#c9a8df'}
-];
-function resize(){const r=canvas.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
-function project(x,y,z){const c=Math.cos(angle),s=Math.sin(angle),rx=x*c-z*s,rz=x*s+z*c;const scale=Math.min(W/19,H/12)*zoom;return [W/2+ (rx-rz)*scale*.72,H*.53+(rx+rz)*scale*.36-y*scale*.92]}
-function poly(points,fill,stroke='#243d4e',lw=1){ctx.beginPath();points.forEach((p,i)=>{const q=project(...p);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}}
-function box(x,z,w,d,h,top,side1,side2){const a=[x,0,z],b=[x+w,0,z],c=[x+w,0,z+d],e=[x,0,z+d],A=[x,h,z],B=[x+w,h,z],C=[x+w,h,z+d],E=[x,h,z+d];poly([e,c,C,E],side1);poly([b,c,C,B],side2);poly([A,B,C,E],top)}
-function label(x,z,t){const p=project(x,0.08,z);ctx.save();ctx.translate(p[0],p[1]);ctx.fillStyle='#294354';ctx.font='600 8px system-ui';ctx.textAlign='center';ctx.fillText(t,0,0);ctx.restore()}
-function desk(x,z){box(x,z,.85,.48,.48,'#dce7e8','#8299a4','#657f8e');box(x+.12,z+.09,.58,.32,.04,'#172c3d','#172c3d','#172c3d');box(x+.28,z+.12,.27,.19,.3,'#243f54','#1a3145','#1a3145')}
-function draw(){
- if(!W||!H)return;ctx.clearRect(0,0,W,H);
- // soft floor shadow and base
- poly([[-7.9,0,-4.1],[7.9,0,-4.1],[7.9,0,4.1],[-7.9,0,4.1]],'#142b3a','#395568',2);
- poly([[-7.5,.08,-3.7],[7.5,.08,-3.7],[7.5,.08,3.7],[-7.5,.08,3.7]],'#d2d9d5','#8fa7b0',1.5);
- // rooms floor panels
- rooms.forEach(r=>{poly([[r.x,.1,r.z],[r.x+r.w,.1,r.z],[r.x+r.w,.1,r.z+r.d],[r.x,.1,r.z+r.d]],r.floor,'#91a8b0',1);label(r.x+r.w/2,r.z+.25,r.name)});
- // partitions, intentionally low so whole interior stays visible
- const wall='#9cb6c2',glass='#6c9eae';
- // back wall segments
- rooms.forEach(r=>{box(r.x,r.z,r.w,.12,1.28,wall,'#718e9d','#5e7b8b');box(r.x,r.z,.1,r.d,1.28,wall,'#718e9d','#5e7b8b')});
- // front and right/left dividers with door gaps
- [-2.55,1.65].forEach(z=>{box(-7.5,z,3.1,.1,1.2,glass,'#607d8d','#4b6879');box(-3.8,z,3.4,.1,1.2,glass,'#607d8d','#4b6879');box(.15,z,3.3,.1,1.2,glass,'#607d8d','#4b6879');box(4,z,3.5,.1,1.2,glass,'#607d8d','#4b6879')});
- // desks and furnishings
- desk(-3.5,-1.9);desk(-2.2,-1.9);desk(-.2,-1.9);desk(1.2,-1.9);desk(2.6,-1.9);
- desk(-3.3,1.25);desk(-1.7,1.25);desk(.1,1.25);
- // reception counter
- box(-6.6,-1.2,1.4,.55,.55,'#244b60','#19394d','#122f42');
- // meeting table and chairs
- box(-6.7,1.25,1.7,.8,.25,'#6f8994','#536d7a','#425b68');
- [[-6.5,.95],[-5.5,.95],[-6.5,2.15],[-5.5,2.15]].forEach(([x,z])=>box(x,z,.35,.35,.25,'#385a6d','#29475a','#203b4d'));
- // lounge sofa and plants
- box(4.4,1.05,1.6,.55,.38,'#668b91','#4e747c','#3c626d');box(4.5,2.0,1.4,.38,.35,'#8e9b92','#708278','#5d7168');
- [[-7,-3.2],[7,-3.1],[-7,3.1],[7,3.1]].forEach(([x,z])=>{box(x,z,.42,.42,.12,'#526b56','#405747','#334a3a');box(x+.13,z+.13,.16,.16,.65,'#397a61','#2c624e','#23543f')});
- // exterior glazed perimeter, low walls and dark corner pillars
- box(-7.55,-3.8,15.1,.12,.75,'#5d8495','#3c6276','#2b4d61');
- box(-7.55,3.68,15.1,.12,.75,'#5d8495','#3c6276','#2b4d61');
- box(-7.55,-3.8,.12,7.6,.75,'#5d8495','#3c6276','#2b4d61');
- box(7.43,-3.8,.12,7.6,.75,'#5d8495','#3c6276','#2b4d61');
- // entrance steps
- box(-1.2,3.85,2.4,.5,.12,'#7b929e','#627b88','#526b78');
- // ambient floating title
- ctx.save();ctx.fillStyle='#d8edf6';ctx.textAlign='center';ctx.font='700 10px system-ui';ctx.fillText('NOVA OFFICE COMPLEX',W/2,24);ctx.restore();
-}
-function pos(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
-canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);drag=pos(e)});
-canvas.addEventListener('pointermove',e=>{if(!drag)return;const p=pos(e);angle+=(p.x-drag.x)*.009;zoom=Math.max(.72,Math.min(1.65,zoom+(p.y-drag.y)*-.003));drag=p;draw()});
-['pointerup','pointercancel','lostpointercapture'].forEach(n=>canvas.addEventListener(n,()=>drag=null));
-canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.72,Math.min(1.65,zoom-e.deltaY*.001));draw()},{passive:false});
-let lastDist=0;
-canvas.addEventListener('touchstart',e=>{if(e.touches.length===2)lastDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)},{passive:true});
-canvas.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(lastDist)zoom=Math.max(.72,Math.min(1.65,zoom+(d-lastDist)*.005));lastDist=d;draw()}},{passive:true});
-document.getElementById('reset').addEventListener('click',()=>{angle=-.62;zoom=1;draw()});
-new ResizeObserver(resize).observe(document.getElementById('stage'));resize();
-})();
-</script></body></html>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ede7dc" />
+  <title>Hub Inovasi Heksagonal 3D</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <div id="canvas-container" aria-label="Kantor 3D interaktif"></div>
+  <header class="hud-top">
+    <div class="panel brand-card"><div class="brand-row"><span class="dot"></span><h1>Hub Inovasi Heksagonal 3D</h1></div><p class="subtitle">Geser untuk putar · Cubit untuk zoom</p></div>
+    <div class="panel mode-bar"><button type="button" data-mode="day" class="mode-btn active">Siang</button><button type="button" data-mode="dusk" class="mode-btn">Senja</button><button type="button" data-mode="night" class="mode-btn">Malam</button></div>
+  </header>
+  <main class="hud-bottom"><div class="panel zone-bar"><div class="zone-list"><button type="button" data-zone="all" class="zone-btn active">Semua</button><button type="button" data-zone="hub" class="zone-btn">Meja Tengah</button><button type="button" data-zone="meeting" class="zone-btn">R. Rapat</button><button type="button" data-zone="lounge" class="zone-btn">Lounge</button><button type="button" data-zone="cafe" class="zone-btn">Kafe &amp; Booth</button><button type="button" data-zone="desk" class="zone-btn">Area Kerja</button></div><div class="zone-actions"><button type="button" id="toggle-holo" class="btn-ghost active-cyan">Hologram: ON</button><button type="button" id="toggle-rotate" class="btn-ghost">Auto-Putar</button><button type="button" id="reset-cam" class="btn-ghost">Reset</button></div></div></main>
+  <script src="app.js"></script>
+</body>
+</html>
