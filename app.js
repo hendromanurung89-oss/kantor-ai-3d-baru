@@ -196,23 +196,27 @@
   root.add(woodFloor);
   addBox(5.2, 0.03, 3.6, -0.3, 0.105, -4.3, matWood, root, 0, 0, 0, false);
 
-  // Walls, Windows, Railings, Wood Slats
-  addBox(12.9, 3.7, 0.3, 0, 1.9, -6.2, matWall, root, 0, 0, 0, true, true);
-  addBox(12.96, 0.12, 0.34, 0, 3.76, -6.2, matWallCap);
-  addBox(0.3, 3.7, 9.1, -6.4, 1.9, -1.75, matWall, root, 0, 0, 0, true, true);
-  addBox(0.34, 0.12, 9.16, -6.4, 3.76, -1.75, matWallCap);
-  addBox(0.3, 3.7, 4.1, 6.4, 1.9, -4.25, matWall, root, 0, 0, 0, true, true);
-  addBox(0.34, 0.12, 4.16, 6.4, 3.76, -4.25, matWallCap);
-
-  const addWindow = (x, y, z, w, h, ry = 0) => {
-    const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry;
-    addBox(w, h, 0.34, 0, 0, 0, matMetal, g, 0, 0, 0, false);
-    addBox(w - 0.18, h - 0.18, 0.36, 0, 0, 0, matWindowPane, g, 0, 0, 0, false);
-    addBox(0.08, h - 0.18, 0.38, 0, 0, 0, matMetal, g, 0, 0, 0, false);
-    root.add(g);
-  };
-  addWindow(-0.4, 2.05, -6.18, 3.1, 2.2, 0);
-  addWindow(-6.38, 2.05, 0.5, 2.6, 2.2, Math.PI / 2);
+  // Glass perimeter facade: the reference shows an open-roof glass office cutaway.
+  const matFacadeGlass = new THREE.MeshPhysicalMaterial({ color: 0xc9dce0, transparent: true, opacity: 0.16, roughness: 0.12, metalness: 0.05, side: THREE.DoubleSide, depthWrite: false });
+  function glassFacadeX(x1, x2, z, height) {
+    const width = x2 - x1, mid = (x1 + x2) / 2;
+    addBox(width, height, 0.045, mid, height / 2 + 0.08, z, matFacadeGlass, root, 0, 0, 0, false);
+    addBox(width, 0.13, 0.13, mid, height + 0.08, z, matWallCap);
+    addBox(width, 0.10, 0.10, mid, 0.12, z, matMetal);
+    [x1, x2].forEach(x => addBox(0.10, height, 0.12, x, height / 2 + 0.08, z, matMetal));
+    for (let x = x1 + 1.55; x < x2 - 0.4; x += 1.55) addBox(0.055, height, 0.12, x, height / 2 + 0.08, z, matMetal);
+  }
+  function glassFacadeZ(x, z1, z2, height) {
+    const length = z2 - z1, mid = (z1 + z2) / 2;
+    addBox(0.045, height, length, x, height / 2 + 0.08, mid, matFacadeGlass, root, 0, 0, 0, false);
+    addBox(0.13, 0.13, length, x, height + 0.08, mid, matWallCap);
+    addBox(0.10, 0.10, length, x, 0.12, mid, matMetal);
+    [z1, z2].forEach(z => addBox(0.12, height, 0.10, x, height / 2 + 0.08, z, matMetal));
+    for (let z = z1 + 1.55; z < z2 - 0.4; z += 1.55) addBox(0.12, height, 0.055, x, height / 2 + 0.08, z, matMetal);
+  }
+  glassFacadeX(-6.25, 6.25, -6.2, 3.55);
+  glassFacadeZ(-6.4, -6.1, 2.7, 3.55);
+  glassFacadeZ(6.4, -6.1, -2.2, 3.55);
 
   const addRail = (x1, z1, x2, z2) => {
     const len = Math.hypot(x2 - x1, z2 - z1), ang = Math.atan2(x2 - x1, z2 - z1);
