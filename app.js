@@ -314,12 +314,27 @@
     addSeatedPerson(Math.sin(ang) * 1.66, 0.14, 1.0 + Math.cos(ang) * 1.66, ang + Math.PI, [0x1e3a5f, 0x475569, 0x0f766e, 0x52525b][idx]);
   });
 
-  // Conference Room
+  // CONFERENCE ROOM — detailed glass enclosure and a visible hinged entry door.
   addBox(0.08, 3.3, 4.1, -3.05, 1.75, -0.3, matGlass, root, 0, 0, 0, false);
-  addBox(3.2, 3.3, 0.08, -4.65, 1.75, 1.75, matGlass, root, 0, 0, 0, false);
-  addBox(3.2, 0.1, 0.1, -4.65, 3.4, 1.75, matMetal);
-  addBox(0.1, 3.3, 0.1, -3.05, 1.75, 1.75, matMetal);
-  addBox(0.1, 3.3, 0.1, -3.05, 1.75, -2.35, matMetal);
+  // Back wall: two fixed glass sidelights with a central clear doorway.
+  addBox(1.08, 3.3, 0.055, -5.72, 1.75, 1.75, matGlass, root, 0, 0, 0, false);
+  addBox(1.08, 3.3, 0.055, -3.58, 1.75, 1.75, matGlass, root, 0, 0, 0, false);
+  // Door leaf is slightly offset from the fixed glazing so its outline reads clearly.
+  addBox(0.94, 3.12, 0.075, -4.65, 1.66, 1.69, matFacadeGlass, root, 0, 0, 0, false);
+  addBox(0.055, 3.18, 0.10, -5.15, 1.72, 1.68, matMetal);
+  addBox(0.055, 3.18, 0.10, -4.15, 1.72, 1.68, matMetal);
+  addBox(0.98, 0.075, 0.10, -4.65, 3.32, 1.68, matMetal);
+  // Slim brushed-metal handle on the right side of the glass door.
+  addBox(0.035, 0.52, 0.055, -4.28, 1.55, 1.60, matMetal);
+  addBox(0.13, 0.045, 0.055, -4.34, 1.78, 1.60, matMetal);
+  // Warm ceiling light strips and acoustic wall panels inside the meeting room.
+  addBox(1.95, 0.045, 0.10, -4.75, 3.28, -0.85, matWarmLED, root, 0, 0, 0, false);
+  addBox(1.95, 0.045, 0.10, -4.75, 3.28, 0.05, matWarmLED, root, 0, 0, 0, false);
+  addBox(0.055, 1.55, 1.45, -3.105, 1.75, -0.30, matWallCap, root, 0, 0, 0, false);
+  addBox(0.07, 0.045, 1.62, -3.06, 2.65, -0.30, matWarmLED, root, 0, 0, 0, false);
+  // Meeting-room rug and a low storage credenza (not a work desk).
+  addBox(2.05, 0.035, 2.55, -4.75, 0.13, -0.55, matRug, root, 0, 0, 0, false);
+  addBox(1.35, 0.62, 0.42, -5.65, 0.43, -1.70, matWoodDark, root, 0, 0, 0, true, true);
   addPlant(-5.7, 1.15, 0.95);
 
   // Lounge
