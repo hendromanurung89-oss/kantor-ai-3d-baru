@@ -369,40 +369,45 @@
   });
   addPlant(5.7, -0.1, 1.0);
 
-  // Workstations
-  function addWorkstation(x, z, ry, col) {
-    const g = new THREE.Group(); g.position.set(x, 0.12, z); g.rotation.y = ry;
-    addBox(1.32, 0.08, 0.72, 0, 0.72, 0, matWhite, g, 0, 0, 0, true, true);
-    addBox(0.08, 0.72, 0.62, -0.58, 0.36, 0, matWallCap, g);
-    addBox(0.08, 0.72, 0.62, 0.58, 0.36, 0, matWallCap, g);
-    addBox(0.74, 0.42, 0.04, 0, 1.08, -0.16, matScreenFrame, g);
-    addBox(0.68, 0.36, 0.05, 0, 1.08, -0.155, matScreenUI, g, 0, 0, 0, false);
-    addBox(0.46, 0.08, 0.46, 0, 0.45, 0.52, matSofaDark, g);
-    addBox(0.44, 0.48, 0.08, 0, 0.72, 0.72, matSofaDark, g);
-    addCyl(0.05, 0.22, 0.42, 8, 0, 0.21, 0.52, matMetal, g);
+  // Reference-matched workstation furniture: grouped desks, not scattered single desks.
+  // Each station is built as a shared desk module with monitor, divider, pedestal and chair.
+  function addDeskModule(x, z, rotation, width, stations, chairSide = 1) {
+    const g = new THREE.Group();
+    g.position.set(x, 0.12, z);
+    g.rotation.y = rotation;
+    const depth = 0.92;
+    addBox(width, 0.10, depth, 0, 0.78, 0, matWhite, g, 0, 0, 0, true, true);
+    addBox(width, 0.07, 0.08, 0, 0.70, -depth/2 + 0.04, matWallCap, g);
+    addBox(0.10, 0.68, 0.68, -width/2 + 0.12, 0.35, -0.02, matWallCap, g);
+    addBox(0.10, 0.68, 0.68, width/2 - 0.12, 0.35, -0.02, matWallCap, g);
+    for (let n = 0; n < stations; n++) {
+      const sx = -width/2 + width*(n+0.5)/stations;
+      addBox(0.76, 0.48, 0.055, sx, 1.12, -0.24, matScreenFrame, g);
+      addBox(0.69, 0.39, 0.06, sx, 1.12, -0.275, matScreenUI, g, 0, 0, 0, false);
+      addBox(0.48, 0.06, 0.34, sx, 0.48, chairSide*0.53, matSofaDark, g);
+      addBox(0.46, 0.42, 0.075, sx, 0.72, chairSide*0.69, matSofaDark, g);
+      addCyl(0.045, 0.19, 0.36, 10, sx, 0.25, chairSide*0.52, matMetal, g);
+      addBox(0.12, 0.42, 0.12, sx, 0.24, -0.02, matMetal, g);
+    }
     root.add(g);
-    if (col) addSeatedPerson(x + Math.sin(ry) * 0.52, 0.12, z + Math.cos(ry) * 0.52, ry + Math.PI, col);
   }
-  // Reference floor plan: left curved workstation bank, two central
-  // front-facing shared desks, and three separated desks along the right side.
-  const leftArc = [
-    [-4.85, 1.25, -0.78, 0x1e293b],
-    [-4.55, 2.35, -0.35, 0x2563eb],
-    [-3.85, 3.22, 0.12, 0x334155]
-  ];
-  leftArc.forEach(([x,z,ry,col]) => addWorkstation(x,z,ry,col));
 
-  // Two long desk positions across the front-center, with a clear aisle
-  // between the central hologram meeting area and the workstations.
-  addWorkstation(-1.25, 4.45, 0.10, 0x334155);
-  addWorkstation(0.55, 4.45, 0.10, 0x475569);
+  // LEFT FRONT: three desk modules follow a shallow arc like the curved counter.
+  addDeskModule(-4.55, 1.85, -0.62, 1.85, 2, 1);
+  addDeskModule(-3.95, 3.05, -0.12, 1.85, 2, 1);
+  addDeskModule(-4.65, 4.05, 0.48, 1.55, 1, 1);
 
-  // Right-hand row follows the timber-floor side of the reference image.
-  addWorkstation(3.05, 2.85, -0.12, 0x334155);
-  addWorkstation(4.45, 2.35, -0.12, 0x0f766e);
-  addWorkstation(4.15, 0.65, Math.PI, 0x475569);
-  addPlanterBox(-4.65, 2.35, 2.4, 0.54, 0);
-  addPlanterBox(4.35, 0.5, 2.3, 0.54, -0.55);
+  // FRONT-CENTRE: two long separate shared work tables, angled inward.
+  addDeskModule(-1.45, 4.50, 0.38, 2.55, 2, 1);
+  addDeskModule(1.35, 4.35, -0.38, 2.55, 2, 1);
+
+  // RIGHT: two compact shared desks aligned with the timber-floor work area.
+  addDeskModule(4.20, 1.00, -0.22, 2.15, 2, 1);
+  addDeskModule(4.15, 2.95, -0.22, 2.15, 2, 1);
+
+  // Low planted strips sit behind the desk groups, never underneath desk legs.
+  addPlanterBox(-5.45, 0.10, 1.65, 0.48, 0);
+  addPlanterBox(5.45, 0.10, 1.65, 0.48, 0);
 
   // Lighting Mode Presets
   let holoOn = true;
