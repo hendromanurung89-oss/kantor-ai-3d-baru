@@ -1,5 +1,7 @@
 (() => {
-  // Procedural Textures (matched to reference photo)
+  
+  try {
+// Procedural Textures (matched to reference photo)
   function makeWoodTexture() {
     const c = document.createElement('canvas');
     c.width = 512; c.height = 512;
@@ -468,4 +470,12 @@
     renderer.render(scene, camera);
   }
   animate(0);
+  } catch (error) {
+    const status = document.getElementById('runtime-status');
+    if (status) {
+      status.textContent = 'Kesalahan mesin 3D: ' + (error && error.message ? error.message : String(error));
+      status.style.display = 'block';
+    }
+    console.error('Kantor 3D initialization failed:', error);
+  }
 })();
