@@ -1,4 +1,3 @@
-```javascript
 (() => {
   // Procedural Textures (matched to reference photo)
   function makeWoodTexture() {
@@ -470,4 +469,3 @@
   }
   animate(0);
 })();
-```
