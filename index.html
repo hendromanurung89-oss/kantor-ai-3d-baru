@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#ede7dc" />
   <title>Hub Inovasi Heksagonal 3D</title>
   <link rel="stylesheet" href="style.css" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
 </head>
 <body>
   <div id="canvas-container" aria-label="Kantor 3D interaktif"></div>
@@ -15,6 +15,36 @@
     <div class="panel mode-bar"><button type="button" data-mode="day" class="mode-btn active">Siang</button><button type="button" data-mode="dusk" class="mode-btn">Senja</button><button type="button" data-mode="night" class="mode-btn">Malam</button></div>
   </header>
   <main class="hud-bottom"><div class="panel zone-bar"><div class="zone-list"><button type="button" data-zone="all" class="zone-btn active">Semua</button><button type="button" data-zone="hub" class="zone-btn">Meja Tengah</button><button type="button" data-zone="meeting" class="zone-btn">R. Rapat</button><button type="button" data-zone="lounge" class="zone-btn">Lounge</button><button type="button" data-zone="cafe" class="zone-btn">Kafe &amp; Booth</button><button type="button" data-zone="desk" class="zone-btn">Area Kerja</button></div><div class="zone-actions"><button type="button" id="toggle-holo" class="btn-ghost active-cyan">Hologram: ON</button><button type="button" id="toggle-rotate" class="btn-ghost">Auto-Putar</button><button type="button" id="reset-cam" class="btn-ghost">Reset</button></div></div></main>
-  <script src="app.js"></script>
+  <div id="runtime-status" role="status" style="position:fixed;left:12px;right:12px;top:72px;z-index:30;padding:10px 12px;border-radius:10px;background:#fff;color:#7c2d12;font:12px/1.45 system-ui;display:none;box-shadow:0 3px 14px #0002"></div>
+  <script>
+    (function () {
+      const status = document.getElementById("runtime-status");
+      function show(message) { status.textContent = message; status.style.display = "block"; }
+      window.addEventListener("error", function (event) {
+        if (event.message) show("Grafis 3D mengalami kendala: " + event.message + ". Muat ulang halaman setelah koneksi stabil.");
+      });
+      window.addEventListener("unhandledrejection", function (event) {
+        show("Komponen 3D gagal dijalankan: " + String(event.reason || "kesalahan tidak diketahui"));
+      });
+      const sources = [
+        "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
+        "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"
+      ];
+      function loadThree(index) {
+        if (index >= sources.length) { show("Library grafis 3D tidak dapat dimuat. Periksa koneksi internet atau pemblokir konten, lalu muat ulang."); return; }
+        const script = document.createElement("script");
+        script.src = sources[index];
+        script.onload = function () {
+          const app = document.createElement("script"); app.src = "app.js";
+          app.onload = function () { setTimeout(function () { if (!document.querySelector("#canvas-container canvas")) show("Mesin 3D belum membuat kanvas. Silakan muat ulang; jika tetap kosong, kirim tangkapan layar pesan ini."); }, 2500); };
+          app.onerror = function () { show("File app.js tidak berhasil dimuat dari GitHub Pages."); };
+          document.body.appendChild(app);
+        };
+        script.onerror = function () { loadThree(index + 1); };
+        document.head.appendChild(script);
+      }
+      loadThree(0);
+    })();
+  </script>
 </body>
 </html>
