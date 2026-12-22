@@ -73,7 +73,7 @@
   const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 160);
   const isMobile = window.matchMedia('(max-width: 800px), (pointer: coarse)').matches;
   const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, powerPreference: 'high-performance', alpha: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.0 : 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 0.9 : 1.5));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = !isMobile;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -101,10 +101,6 @@
   const matHoloSoft = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false });
   const matGlass = new THREE.MeshPhysicalMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.26, roughness: 0.1, depthWrite: false });
   const matWindowPane = new THREE.MeshStandardMaterial({ color: 0xdbeafe, emissive: 0xbfdbfe, emissiveIntensity: 0.12, roughness: 0.2 });
-  const matPlantDark = new THREE.MeshStandardMaterial({ color: 0x2f5a32, roughness: 0.88 });
-  const matPlantMid = new THREE.MeshStandardMaterial({ color: 0x437a43, roughness: 0.84 });
-  const matPlantLight = new THREE.MeshStandardMaterial({ color: 0x5f9654, roughness: 0.82 });
-  const matPot = new THREE.MeshStandardMaterial({ color: 0xe2dfd8, roughness: 0.78 });
 
   // Static Architectural Lighting (Day / Dusk / Night presets)
   const hemiLight = new THREE.HemisphereLight(0xfffdf8, 0x9c958b, 0.58);
@@ -128,39 +124,50 @@
 
   const holoLight = new THREE.PointLight(0x38bdf8, isMobile ? 0 : 0.95, 12, 2);
   holoLight.position.set(0, 1.8, 1.0);
-  scene.add(holoLight);
+  if (!isMobile) scene.add(holoLight);
 
   const lampLights = [];
   [[-4.6, 3.2, -0.2], [-0.3, 3.4, -3.5], [4.4, 3.2, -0.8]].forEach(([x, y, z]) => {
     const pl = new THREE.PointLight(0xffcb74, isMobile ? 0 : 0.25, 11, 2);
     pl.position.set(x, y, z);
-    scene.add(pl);
-    lampLights.push(pl);
+    if (!isMobile) { scene.add(pl); lampLights.push(pl); }
   });
 
-  const studioFloor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.22 }));
-  studioFloor.rotation.x = -Math.PI / 2;
-  studioFloor.position.y = -0.52;
-  studioFloor.receiveShadow = true;
-  scene.add(studioFloor);
+  // The shadow-catching studio floor is desktop-only; mobile has no shadow map.
+  if (!isMobile) {
+    const studioFloor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.22 }));
+    studioFloor.rotation.x = -Math.PI / 2;
+    studioFloor.position.y = -0.52;
+    studioFloor.receiveShadow = true;
+    scene.add(studioFloor);
+  }
 
   // Helpers
   const root = new THREE.Group();
   scene.add(root);
   const lineMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.14 });
   const addEdge = (m) => m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 35), lineMat));
+  // Reuse identical primitive geometries to reduce allocations and memory on Android.
+  const boxGeometryCache = new Map();
+  const cylinderGeometryCache = new Map();
 
   function addBox(w, h, d, x, y, z, mat, parent = root, rx = 0, ry = 0, rz = 0, cast = true, edge = false) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    const key = `${w}|${h}|${d}`;
+    let geometry = boxGeometryCache.get(key);
+    if (!geometry) { geometry = new THREE.BoxGeometry(w, h, d); boxGeometryCache.set(key, geometry); }
+    const m = new THREE.Mesh(geometry, mat);
     m.position.set(x, y, z); m.rotation.set(rx, ry, rz);
-    m.castShadow = cast; m.receiveShadow = true;
+    m.castShadow = cast && !isMobile; m.receiveShadow = !isMobile;
     if (edge) addEdge(m);
     parent.add(m);
     return m;
   }
   function addCyl(rt, rb, h, seg, x, y, z, mat, parent = root, cast = true) {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
-    m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true;
+    const key = `${rt}|${rb}|${h}|${seg}`;
+    let geometry = cylinderGeometryCache.get(key);
+    if (!geometry) { geometry = new THREE.CylinderGeometry(rt, rb, h, seg); cylinderGeometryCache.set(key, geometry); }
+    const m = new THREE.Mesh(geometry, mat);
+    m.position.set(x, y, z); m.castShadow = cast && !isMobile; m.receiveShadow = !isMobile;
     parent.add(m);
     return m;
   }
@@ -278,10 +285,7 @@
   holoOverlay.add(confHolo);
   root.add(holoOverlay);
 
-  // All indoor plants and trees are intentionally removed from the office.
-  function addPlant() {}
-  // Planter boxes are disabled so no greenery remains in the building.
-  function addPlanterBox() {}
+  // Office interior is intentionally kept free of trees, plants and planter props.
   // AI/personnel characters intentionally removed: this project now shows the office building only.
   function addSeatedPerson() {}
 
@@ -316,7 +320,6 @@
   // Meeting-room rug and a low storage credenza (not a work desk).
   addBox(2.05, 0.035, 4.85, -4.75, 0.13, -1.70, matRug, root, 0, 0, 0, false);
   addBox(1.35, 0.62, 0.42, -5.65, 0.43, -2.85, matWoodDark, root, 0, 0, 0, true, true);
-  addPlant(-5.7, 1.15, 0.95);
 
   // Lounge
   addBox(3.2, 0.03, 2.6, -0.3, 0.125, -3.8, matRug, root, 0, 0, 0, false);
@@ -325,8 +328,6 @@
   addBox(1.88, 0.74, 0.22, -0.3, 0.56, -5.2, matSofaDark);
   addBox(0.8, 0.42, 1.68, -1.55, 0.33, -3.75, matSofa, root, 0, 0, 0, true, true);
   addBox(0.22, 0.74, 1.68, -1.9, 0.56, -3.75, matSofaDark);
-  addPlant(-1.95, -5.2, 1.1);
-  addPlanterBox(1.35, -3.8, 0.56, 2.15);
 
   // Cafe kitchen storage: two compact cabinet modules against the rear glass wall.
   [3.55, 5.05].forEach((bx, idx) => {
@@ -338,6 +339,11 @@
     }
     addBox(0.88, 0.06, 0.045, 0, 1.02, 0.39, matMetal, g, 0, 0, 0, false);
     addBox(0.88, 0.06, 0.045, 0, 1.86, 0.39, matMetal, g, 0, 0, 0, false);
+    // Slim cabinet pulls make both kitchen storage modules read as finished joinery.
+    addBox(0.035, 0.34, 0.035, -0.34, 1.02, 0.43, matMetal, g, 0, 0, 0, false);
+    addBox(0.035, 0.34, 0.035, 0.34, 1.02, 0.43, matMetal, g, 0, 0, 0, false);
+    addBox(0.035, 0.28, 0.035, -0.34, 1.84, 0.43, matMetal, g, 0, 0, 0, false);
+    addBox(0.035, 0.28, 0.035, 0.34, 1.84, 0.43, matMetal, g, 0, 0, 0, false);
     if (idx === 0) {
       addBox(0.56, 0.44, 0.36, 0, 1.32, 0.14, matGlass, g, 0, 0, 0, false);
     } else {
@@ -366,7 +372,6 @@
     addCyl(0.075, 0.075, 0.66, 10, x, 0.39, -2.20, matMetal, root, false);
     addCyl(0.22, 0.22, 0.07, 12, x, 0.08, -2.20, matMetal, root, false);
   });
-  addPlant(5.85, -0.25, 0.9);
 
   // Architectural finishing pass: clearer conference-room glazing, door hardware and floor transitions.
   // Slim mullions make the long glass partition read as a real framed wall.
@@ -397,8 +402,7 @@
     addBox(0.16, 0.55, 0.62, -1.78, 0.76, z, matSofaDark, root, 0, 0, 0, true, true);
   });
   addBox(0.08, 0.05, 1.45, -1.96, 0.16, -3.75, matWoodDark, root, 0, 0, 0, false);
-  // Lounge greenery receives a low planter edge to visually separate it from the circulation path.
-  addBox(2.95, 0.16, 0.12, 0.20, 0.20, -5.66, matPot, root, 0, 0, 0, false);
+  // Lounge perimeter is left clear: no empty planter trough or greenery.
 
   // Finishing details across the complete office (no desks, computers or people).
   // Meeting room: slim top/bottom frame rails and a clear threshold.
@@ -498,17 +502,18 @@
     if (now - lastFrame < (isMobile ? 33 : 24)) return;
     lastFrame = now;
     if (st.rot && !st.drag) st.gTh += 0.0028;
-    // Lightweight 4D-style motion: animated hologram, light pulse and floating UI.
-    // Kept to a few transforms/material values to stay friendly to Android GPUs.
-    const time = now * 0.001;
-    holoModel.rotation.y = time * 0.24;
-    holoModel.position.y = 1.48 + Math.sin(time * 1.25) * 0.055;
-    core.rotation.x = time * 0.38;
-    core.rotation.y = time * 0.62;
-    const pulse = 0.78 + (Math.sin(time * 2.1) + 1) * 0.18;
-    matCyanGlow.emissiveIntensity = pulse;
-    holoLight.intensity = holoOn && !isMobile ? (document.body.classList.contains('dark-ui') ? 2.0 : 0.95) * pulse : 0;
-    baseRing.scale.setScalar(1 + Math.sin(time * 1.6) * 0.025);
+    // Keep the hologram animation desktop-only; Android renders the static model to save GPU time.
+    if (!isMobile) {
+      const time = now * 0.001;
+      holoModel.rotation.y = time * 0.24;
+      holoModel.position.y = 1.48 + Math.sin(time * 1.25) * 0.055;
+      core.rotation.x = time * 0.38;
+      core.rotation.y = time * 0.62;
+      const pulse = 0.78 + (Math.sin(time * 2.1) + 1) * 0.18;
+      matCyanGlow.emissiveIntensity = pulse;
+      holoLight.intensity = holoOn ? (document.body.classList.contains('dark-ui') ? 2.0 : 0.95) * pulse : 0;
+      baseRing.scale.setScalar(1 + Math.sin(time * 1.6) * 0.025);
+    }
     st.th += (st.gTh - st.th) * 0.09; st.ph += (st.gPh - st.ph) * 0.09; st.r += (st.gR - st.r) * 0.09; st.t.lerp(st.gT, 0.09);
     camera.position.set(st.t.x + st.r * Math.sin(st.ph) * Math.sin(st.th), st.t.y + st.r * Math.cos(st.ph), st.t.z + st.r * Math.sin(st.ph) * Math.cos(st.th));
     camera.lookAt(st.t);
