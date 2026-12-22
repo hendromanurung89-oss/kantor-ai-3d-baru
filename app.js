@@ -73,7 +73,7 @@
   const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 160);
   const isMobile = window.matchMedia('(max-width: 800px), (pointer: coarse)').matches;
   const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, powerPreference: 'high-performance', alpha: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.0 : 1.5));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = !isMobile;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -484,7 +484,7 @@
   });
   document.getElementById('toggle-rotate').addEventListener('click', (e) => { st.rot = !st.rot; e.currentTarget.classList.toggle('active-cyan', st.rot); });
   document.getElementById('reset-cam').addEventListener('click', () => document.querySelector('[data-zone="all"]').click());
-  window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5)); renderer.setSize(window.innerWidth, window.innerHeight); });
+  window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.0 : 1.5)); renderer.setSize(window.innerWidth, window.innerHeight); });
 
   let lastFrame = 0;
   function animate(now) {
