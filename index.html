@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#ede7dc" />
-  <title>Hub Inovasi Heksagonal 3D</title>
+  <title>Kantor AI 3D</title>
   <link rel="stylesheet" href="style.css?v=17" />
 </head>
 <body>
   <div id="canvas-container" aria-label="Kantor 3D interaktif"></div>
   <header class="hud-top">
-    <div class="panel brand-card"><div class="brand-row"><span class="dot"></span><h1>Hub Inovasi Heksagonal 3D</h1></div><p class="subtitle">Geser untuk putar · Cubit untuk zoom</p></div>
+    <div class="panel brand-card"><div class="brand-row"><span class="dot"></span><h1>Kantor AI 3D</h1></div><p class="subtitle">Geser untuk putar · Cubit untuk zoom</p></div>
     <div class="panel mode-bar"><button type="button" data-mode="day" class="mode-btn active">Siang</button><button type="button" data-mode="dusk" class="mode-btn">Senja</button><button type="button" data-mode="night" class="mode-btn">Malam</button></div>
   </header>
   <main class="hud-bottom"><div class="panel zone-bar"><div class="zone-list"><button type="button" data-zone="all" class="zone-btn active">Semua</button><button type="button" data-zone="meeting" class="zone-btn">Ruang Kaca</button><button type="button" data-zone="lounge" class="zone-btn">Lounge</button><button type="button" data-zone="cafe" class="zone-btn">Kafe &amp; Booth</button></div><div class="zone-actions"><button type="button" id="toggle-holo" class="btn-ghost active-cyan">Hologram: ON</button><button type="button" id="toggle-rotate" class="btn-ghost">Auto-Putar</button><button type="button" id="reset-cam" class="btn-ghost">Reset</button></div></div></main>
@@ -35,7 +35,7 @@
         const script = document.createElement("script");
         script.src = sources[index];
         script.onload = function () {
-          const app = document.createElement("script"); app.src = "app.js?v=18";
+          const app = document.createElement("script"); app.src = "app.js?v=19";
           app.onload = function () { setTimeout(function () { if (!document.querySelector("#canvas-container canvas") && !status.textContent) show("File mesin 3D termuat, tetapi kanvas belum dibuat. Periksa dukungan WebGL pada Chrome Android."); }, 4000); };
           app.onerror = function () { show("File app.js tidak berhasil dimuat dari GitHub Pages."); };
           document.body.appendChild(app);
