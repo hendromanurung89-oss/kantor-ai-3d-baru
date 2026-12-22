@@ -422,9 +422,9 @@
   });
 
   // Orbit Camera Controls
-  const getRespR = (b) => { const a = window.innerWidth / window.innerHeight; return a < 0.75 ? b * 1.55 : a < 1 ? b * 1.3 : b; };
+  const getRespR = (b) => { const a = window.innerWidth / window.innerHeight; return a < 0.75 ? b * 1.2 : a < 1 ? b * 1.1 : b; };
   const views = {
-    all: { t: new THREE.Vector3(0,0.7,-0.2), th: Math.PI/4, ph: 0.92, r: 23.0 },
+    all: { t: new THREE.Vector3(0,0.9,-0.15), th: Math.PI/4, ph: 0.88, r: 23.0 },
     hub: { t: new THREE.Vector3(0,1.0,1.0), th: 0.65, ph: 1.04, r: 10.5 },
     meeting: { t: new THREE.Vector3(-4.6,1.1,-0.3), th: -0.65, ph: 1.02, r: 10.5 },
     lounge: { t: new THREE.Vector3(-0.3,1.1,-3.9), th: 0.45, ph: 1.08, r: 10.2 },
