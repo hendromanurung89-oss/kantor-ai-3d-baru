@@ -700,7 +700,7 @@
     matCyanGlow.emissiveIntensity = pulse;
     loungeDisplayGlow.opacity = 0.68 + pulse * 0.22;
     confHoloGroup.position.y = 1.9 + Math.sin(time * 1.15 + 1.2) * 0.045;
-    confHoloGroup.rotation.y = Math.PI / 2 + Math.sin(time * 0.55) * 0.025;
+    confHoloGroup.rotation.y = -Math.PI / 2 + Math.sin(time * 0.55) * 0.012;
     confHoloFrameMat.opacity = 0.42 + pulse * 0.25;
     if (!isMobile) holoLight.intensity = holoOn ? (document.body.classList.contains('dark-ui') ? 2.0 : 0.95) * pulse : 0;
     baseRing.scale.setScalar(1 + Math.sin(time * 1.6) * 0.025);
