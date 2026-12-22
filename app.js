@@ -439,6 +439,25 @@
   });
 
   root.add(loungeSofa);
+
+  // Low modern coffee table placed directly in front of the lounge sofa.
+  const loungeCoffeeTable = new THREE.Group();
+  loungeCoffeeTable.position.set(-0.3, 0.12, -2.22);
+  const coffeeTopMat = new THREE.MeshStandardMaterial({ color: 0x6f8295, roughness: 0.42, metalness: 0.12 });
+  const coffeeBaseMat = new THREE.MeshStandardMaterial({ color: 0x263748, roughness: 0.48, metalness: 0.48 });
+  const coffeeTop = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.12, 32), coffeeTopMat);
+  coffeeTop.position.y = 0.48;
+  coffeeTop.castShadow = coffeeTop.receiveShadow = true;
+  loungeCoffeeTable.add(coffeeTop);
+  const coffeePedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 0.34, 16), coffeeBaseMat);
+  coffeePedestal.position.y = 0.25;
+  coffeePedestal.castShadow = coffeePedestal.receiveShadow = true;
+  loungeCoffeeTable.add(coffeePedestal);
+  const coffeeFoot = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.07, 32), coffeeBaseMat);
+  coffeeFoot.position.y = 0.075;
+  coffeeFoot.castShadow = coffeeFoot.receiveShadow = true;
+  loungeCoffeeTable.add(coffeeFoot);
+  root.add(loungeCoffeeTable);
   // Cafe kitchen storage: two compact cabinet modules against the rear glass wall.
   [3.55, 5.05].forEach((bx, idx) => {
     const g = new THREE.Group(); g.position.set(bx, 0.12, -5.25);
