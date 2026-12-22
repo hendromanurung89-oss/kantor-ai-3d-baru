@@ -4,17 +4,17 @@
 // Procedural Textures (matched to reference photo)
   function makeWoodTexture() {
     const c = document.createElement('canvas');
-    c.width = 512; c.height = 512;
+    c.width = 256; c.height = 256;
     const ctx = c.getContext('2d');
     const shades = ['#c8a074', '#bc9367', '#c59d70', '#b88f64', '#cba57a', '#bf976b'];
-    const ph = 512 / 8;
+    const ph = 256 / 8;
     for (let i = 0; i < 8; i++) {
       ctx.fillStyle = shades[i % shades.length];
-      ctx.fillRect(0, i * ph, 512, ph);
+      ctx.fillRect(0, i * ph, 256, ph);
       ctx.strokeStyle = 'rgba(92, 62, 34, 0.16)';
       for (let g = 0; g < 9; g++) {
         const gy = i * ph + (g / 9) * ph;
-        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(512, gy + Math.sin(i + g) * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(256, gy + Math.sin(i + g) * 2); ctx.stroke();
       }
       ctx.fillStyle = 'rgba(85, 55, 28, 0.35)';
       ctx.fillRect(0, i * ph, 512, 2);
@@ -33,14 +33,14 @@
     const ctx = c.getContext('2d');
     ctx.fillStyle = '#c4bfb6';
     ctx.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 1500; i++) {
+    for (let i = 0; i < 520; i++) {
       ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.06)' : 'rgba(80,75,68,0.08)';
       ctx.fillRect((i * 97) % 512, (i * 193) % 512, (i % 5) * 3 + 2, (i % 3) * 2 + 2);
     }
     ctx.strokeStyle = 'rgba(90,85,78,0.16)';
     ctx.lineWidth = 2;
-    ctx.strokeRect(0, 0, 256, 256); ctx.strokeRect(256, 0, 256, 256);
-    ctx.strokeRect(0, 256, 256, 256); ctx.strokeRect(256, 256, 256, 256);
+    ctx.strokeRect(0, 0, 128, 128); ctx.strokeRect(128, 0, 128, 128);
+    ctx.strokeRect(0, 128, 128, 128); ctx.strokeRect(128, 128, 128, 128);
     const t = new THREE.CanvasTexture(c);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(2, 2);
@@ -126,19 +126,19 @@
   fillLight.position.set(14, 10, -12);
   scene.add(fillLight);
 
-  const holoLight = new THREE.PointLight(0x38bdf8, 0.95, 12, 2);
+  const holoLight = new THREE.PointLight(0x38bdf8, isMobile ? 0 : 0.95, 12, 2);
   holoLight.position.set(0, 1.8, 1.0);
   scene.add(holoLight);
 
   const lampLights = [];
   [[-4.6, 3.2, -0.2], [-0.3, 3.4, -3.5], [4.4, 3.2, -0.8]].forEach(([x, y, z]) => {
-    const pl = new THREE.PointLight(0xffcb74, 0.25, 11, 2);
+    const pl = new THREE.PointLight(0xffcb74, isMobile ? 0 : 0.25, 11, 2);
     pl.position.set(x, y, z);
     scene.add(pl);
     lampLights.push(pl);
   });
 
-  const studioFloor = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.ShadowMaterial({ opacity: 0.22 }));
+  const studioFloor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.22 }));
   studioFloor.rotation.x = -Math.PI / 2;
   studioFloor.position.y = -0.52;
   studioFloor.receiveShadow = true;
@@ -426,6 +426,35 @@
   // Lounge greenery receives a low planter edge to visually separate it from the circulation path.
   addBox(2.95, 0.16, 0.12, 0.20, 0.20, -5.66, matPot, root, 0, 0, 0, false);
 
+  // Finishing details across the complete office (no desks, computers or people).
+  // Meeting room: slim top/bottom frame rails and a clear threshold.
+  addBox(0.10, 0.10, 6.42, -3.04, 3.43, -1.45, matMetal, root, 0, 0, 0, false);
+  addBox(0.10, 0.10, 6.42, -3.04, 0.16, -1.45, matMetal, root, 0, 0, 0, false);
+  addBox(0.08, 0.08, 1.02, -4.65, 0.18, 1.70, matWallCap, root, 0, 0, 0, false);
+  // Lounge: piping and soft accent cushions make the existing seating read more clearly.
+  addBox(0.58, 0.12, 0.54, -0.98, 0.72, -4.72, matSofaDark, root, 0, 0, 0, true, true);
+  addBox(0.58, 0.12, 0.54, 0.38, 0.72, -4.72, matSofaDark, root, 0, 0, 0, true, true);
+  addBox(0.12, 0.10, 0.62, -1.78, 0.93, -4.36, matWhite, root, 0, 0, 0, true, true);
+  addBox(0.12, 0.10, 0.62, -1.78, 0.93, -3.66, matWhite, root, 0, 0, 0, true, true);
+  // Cafe: add compact cup/display props and front-panel divisions, not computer equipment.
+  [3.45, 4.15, 4.85].forEach((x, i) => {
+    addBox(0.035, 0.62, 0.035, x, 0.56, -2.975, matMetal, root, 0, 0, 0, false);
+    addCyl(0.10, 0.12, 0.18, 10, x, 1.19, -3.48, i === 1 ? matWhite : matWallCap, root, false);
+  });
+  addBox(0.06, 0.58, 0.08, 2.50, 0.54, -3.45, matMetal, root, 0, 0, 0, false);
+  addBox(0.06, 0.58, 0.08, 5.80, 0.54, -3.45, matMetal, root, 0, 0, 0, false);
+  // Building perimeter: strengthen the cutaway plinth and glass-facade framing.
+  addBox(12.30, 0.12, 0.16, 0, -0.20, -6.23, matMetal, root, 0, 0, 0, false);
+  addBox(0.16, 0.12, 8.85, -6.40, -0.20, -1.70, matMetal, root, 0, 0, 0, false);
+  addBox(0.16, 0.12, 4.90, 6.40, -0.20, -4.55, matMetal, root, 0, 0, 0, false);
+  // Additional glass mullions align the open-roof perimeter without changing the footprint.
+  [-4.70, -3.15, -1.60, -0.05, 1.50].forEach((z) => {
+    addBox(0.12, 3.52, 0.055, -6.40, 1.84, z, matMetal, root, 0, 0, 0, false);
+  });
+  [-4.65, -3.10, -1.55].forEach((z) => {
+    addBox(0.12, 3.52, 0.055, 6.40, 1.84, z, matMetal, root, 0, 0, 0, false);
+  });
+
   // Lighting Mode Presets
   let holoOn = true;
   function setMode(mode) {
@@ -434,16 +463,16 @@
     document.body.classList.toggle('dark-ui', dark);
     if (mode === 'day') {
       scene.background.set(0xede7dc); hemiLight.intensity = 0.58; dirLight.color.set(0xfff5e4); dirLight.intensity = 0.84;
-      fillLight.intensity = 0.22; lampLights.forEach((l) => l.intensity = 0.25); matWarmLED.emissiveIntensity = 0.45;
-      holoLight.intensity = holoOn ? 0.95 : 0; matScreenUI.emissiveIntensity = 0.25;
+      fillLight.intensity = 0.22; lampLights.forEach((l) => l.intensity = isMobile ? 0 : 0.25); matWarmLED.emissiveIntensity = 0.45;
+      holoLight.intensity = holoOn && !isMobile ? 0.95 : 0; matScreenUI.emissiveIntensity = 0.25;
     } else if (mode === 'dusk') {
       scene.background.set(0x334155); hemiLight.intensity = 0.35; dirLight.color.set(0xfdba74); dirLight.intensity = 0.6;
-      fillLight.intensity = 0.15; lampLights.forEach((l) => l.intensity = 0.9); matWarmLED.emissiveIntensity = 1.4;
-      holoLight.intensity = holoOn ? 1.8 : 0; matScreenUI.emissiveIntensity = 0.55;
+      fillLight.intensity = 0.15; lampLights.forEach((l) => l.intensity = isMobile ? 0 : 0.9); matWarmLED.emissiveIntensity = 1.4;
+      holoLight.intensity = holoOn && !isMobile ? 1.8 : 0; matScreenUI.emissiveIntensity = 0.55;
     } else {
       scene.background.set(0x0f172a); hemiLight.intensity = 0.2; dirLight.color.set(0x93c5fd); dirLight.intensity = 0.3;
-      fillLight.intensity = 0.1; lampLights.forEach((l) => l.intensity = 1.35); matWarmLED.emissiveIntensity = 1.8;
-      holoLight.intensity = holoOn ? 2.4 : 0; matScreenUI.emissiveIntensity = 0.7;
+      fillLight.intensity = 0.1; lampLights.forEach((l) => l.intensity = isMobile ? 0 : 1.35); matWarmLED.emissiveIntensity = 1.8;
+      holoLight.intensity = holoOn && !isMobile ? 2.4 : 0; matScreenUI.emissiveIntensity = 0.7;
     }
   }
   document.querySelectorAll('.mode-btn').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
@@ -454,7 +483,7 @@
     holoOverlay.visible = holoOn;
     holoBtn.textContent = holoOn ? 'Hologram: ON' : 'Hologram: OFF';
     holoBtn.classList.toggle('active-cyan', holoOn);
-    holoLight.intensity = holoOn ? (document.body.classList.contains('dark-ui') ? 2.0 : 0.95) : 0;
+    holoLight.intensity = holoOn && !isMobile ? (document.body.classList.contains('dark-ui') ? 2.0 : 0.95) : 0;
   });
 
   // Orbit Camera Controls
@@ -487,8 +516,11 @@
   window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.0 : 1.5)); renderer.setSize(window.innerWidth, window.innerHeight); });
 
   let lastFrame = 0;
+  let pageVisible = !document.hidden;
+  document.addEventListener('visibilitychange', () => { pageVisible = !document.hidden; });
   function animate(now) {
     requestAnimationFrame(animate);
+    if (!pageVisible) return;
     if (now - lastFrame < (isMobile ? 33 : 24)) return;
     lastFrame = now;
     if (st.rot && !st.drag) st.gTh += 0.0028;
@@ -501,7 +533,7 @@
     core.rotation.y = time * 0.62;
     const pulse = 0.78 + (Math.sin(time * 2.1) + 1) * 0.18;
     matCyanGlow.emissiveIntensity = pulse;
-    holoLight.intensity = holoOn ? (document.body.classList.contains('dark-ui') ? 2.0 : 0.95) * pulse : 0;
+    holoLight.intensity = holoOn && !isMobile ? (document.body.classList.contains('dark-ui') ? 2.0 : 0.95) * pulse : 0;
     baseRing.scale.setScalar(1 + Math.sin(time * 1.6) * 0.025);
     st.th += (st.gTh - st.th) * 0.09; st.ph += (st.gPh - st.ph) * 0.09; st.r += (st.gR - st.r) * 0.09; st.t.lerp(st.gT, 0.09);
     camera.position.set(st.t.x + st.r * Math.sin(st.ph) * Math.sin(st.th), st.t.y + st.r * Math.cos(st.ph), st.t.z + st.r * Math.sin(st.ph) * Math.cos(st.th));
