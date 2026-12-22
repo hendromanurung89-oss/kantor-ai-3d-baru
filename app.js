@@ -383,6 +383,7 @@
   // Curved three-module blue-grey lounge sofa, facing the holographic display.
   const loungeSofa = new THREE.Group();
   loungeSofa.position.set(-0.3, 0.12, -4.28);
+  loungeSofa.rotation.y = Math.PI; // Turn the sofa opening toward the front of the office.
   const loungeSofaBaseMat = new THREE.MeshStandardMaterial({ color: 0x34465a, roughness: 0.88 });
   const loungeSofaSeatMat = new THREE.MeshStandardMaterial({ color: 0x78899b, roughness: 0.94 });
   const loungeSofaBackMat = new THREE.MeshStandardMaterial({ color: 0x53677d, roughness: 0.92 });
