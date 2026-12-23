@@ -1032,8 +1032,12 @@
   }
   function createAnimeOfficeCharacter(profile, x, z, paletteIndex, parent = root) {
     const palette = characterPalette[paletteIndex % characterPalette.length];
+    // Balanced roster: even-numbered staff are male; odd-numbered staff are female.
+    const gender = profile.id % 2 === 0 ? "Laki-laki" : "Perempuan";
+    const isMale = gender === "Laki-laki";
     const group = new THREE.Group();
-    group.name = "Karakter AI " + String(profile.id).padStart(2,"0") + " — " + profile.role;
+    group.name = "Karakter AI " + String(profile.id).padStart(2,"0") + " — " + gender + " — " + profile.role;
+    group.userData.gender = gender;
     group.position.set(x, 0, z);
     const addPart = (geometry, color, px, py, pz, sx=1, sy=1, sz=1) => {
       const mesh = new THREE.Mesh(geometry, characterMaterial(color));
@@ -1051,34 +1055,51 @@
       mesh.castShadow = !isMobile; group.add(mesh);
     };
     // Seated pose, facing the monitor (toward the front of the desk).
-    addPart(characterGeometries.body,palette.outfit,0,1.08,0.02,0.31,0.39,0.25);
-    addPart(characterGeometries.neck,palette.skin,0,1.43,-0.01,1,1,1);
-    addPart(characterGeometries.head,palette.skin,0,1.73,-0.04,1,1,0.94);
-    addPart(characterGeometries.hair,palette.hair,0,1.91,-0.015,1.02,0.55,1.02);
-    // Individual fringe and side locks vary the silhouette across all staff.
+    addPart(characterGeometries.body,palette.outfit,0,1.08,0.02,isMale?0.35:0.31,0.39,0.25);
+    addPart(characterGeometries.neck,palette.skin,0,1.43,-0.01,isMale?1.08:0.92,1,1);
+    addPart(characterGeometries.head,palette.skin,0,1.73,-0.04,isMale?0.96:1.0,0.98,0.94);
+    addPart(characterGeometries.hair,palette.hair,0,1.91,-0.015,isMale?1.00:1.02,isMale?0.46:0.55,1.02);
     const hairStyle = profile.id % 4;
-    addPart(characterGeometries.body,palette.hair,hairStyle===1?-0.13:0.12,1.79,-0.265,0.42,0.18,0.18);
-    if (hairStyle===0 || hairStyle===2) addPart(characterGeometries.body,palette.hair,-0.25,1.75,0.015,0.22,0.42,0.23);
-    if (hairStyle===1 || hairStyle===3) addPart(characterGeometries.body,palette.hair,0.25,1.75,0.015,0.22,0.42,0.23);
-    if (hairStyle===2) addPart(characterGeometries.body,palette.hair,0.18,2.02,0.12,0.22,0.30,0.22);
-    // Large friendly anime eyes with small highlights and a subtle smile.
+    if (isMale) {
+      // Clearly masculine short cuts: side part, textured crop, swept fringe or short quiff.
+      addPart(characterGeometries.body,palette.hair,hairStyle===1?-0.12:0.10,1.80,-0.255,0.42,0.13,0.15);
+      if (hairStyle===0) addPart(characterGeometries.body,palette.hair,-0.23,1.78,0.005,0.14,0.23,0.18);
+      if (hairStyle===1) addPart(characterGeometries.body,palette.hair,0.23,1.78,0.005,0.14,0.23,0.18);
+      if (hairStyle===2) addPart(characterGeometries.body,palette.hair,0.02,2.02,0.08,0.22,0.20,0.18);
+      if (hairStyle===3) addPart(characterGeometries.body,palette.hair,-0.08,2.00,0.10,0.20,0.17,0.17);
+    } else {
+      // Feminine styles: longer side locks and varied fringe silhouettes.
+      addPart(characterGeometries.body,palette.hair,hairStyle===1?-0.13:0.12,1.79,-0.265,0.42,0.18,0.18);
+      if (hairStyle===0 || hairStyle===2) addPart(characterGeometries.body,palette.hair,-0.25,1.66,0.015,0.22,0.58,0.23);
+      if (hairStyle===1 || hairStyle===3) addPart(characterGeometries.body,palette.hair,0.25,1.66,0.015,0.22,0.58,0.23);
+      if (hairStyle===2) addPart(characterGeometries.body,palette.hair,0.18,2.02,0.12,0.22,0.30,0.22);
+    }
+    // Friendly anime eyes; male eyes are slightly narrower, with distinct brows.
     [-0.095,0.095].forEach((ex) => {
-      addPart(characterGeometries.eye,0xf8fbff,ex,1.755,-0.282,1,1,0.72);
-      addPart(characterGeometries.pupil,0x29364a,ex,1.755,-0.311,1,1,0.72);
+      addPart(characterGeometries.eye,0xf8fbff,ex,1.755,-0.282,isMale?0.92:1,1,isMale?0.70:0.72);
+      addPart(characterGeometries.pupil,0x29364a,ex,1.755,-0.311,isMale?0.92:1,1,0.72);
       addPart(characterGeometries.pupil,0xffffff,ex-0.012,1.772,-0.326,0.38,0.38,0.38);
+      if (isMale) addPart(characterGeometries.body,palette.hair,ex,1.825,-0.285,0.70,0.035,0.035);
     });
     addPart(characterGeometries.body,0x9c5960,0,1.655,-0.292,0.13,0.025,0.025);
     // Shoulders, sleeves and hands reaching toward the keyboard.
     [-1,1].forEach((side) => {
-      addLimb([side*0.22,1.29,0.00],[side*0.29,1.08,-0.36],0.105,palette.outfit);
+      addLimb([side*(isMale?0.24:0.22),1.29,0.00],[side*0.29,1.08,-0.36],0.105,palette.outfit);
       addPart(characterGeometries.hand,palette.skin,side*0.29,1.055,-0.38,0.78,0.78,0.78);
-      // Seated thighs and lower legs.
       addLimb([side*0.14,0.82,0.10],[side*0.16,0.53,-0.34],0.12,palette.pants);
       addLimb([side*0.16,0.53,-0.34],[side*0.16,0.22,-0.34],0.095,palette.pants);
       addPart(characterGeometries.shoe,0x253044,side*0.16,0.15,-0.43,0.16,0.09,0.24);
     });
-    // Small collar accent gives each outfit a polished office-uniform finish.
-    addPart(characterGeometries.body,palette.accent,0,1.365,-0.235,0.11,0.12,0.045);
+    // Tailored outfit details make both character designs read clearly at a glance.
+    if (isMale) {
+      addPart(characterGeometries.body,palette.accent,0,1.245,-0.238,0.055,0.22,0.045);
+      addPart(characterGeometries.body,0xf4f6fa,-0.075,1.365,-0.236,0.075,0.10,0.035);
+      addPart(characterGeometries.body,0xf4f6fa,0.075,1.365,-0.236,0.075,0.10,0.035);
+    } else {
+      addPart(characterGeometries.body,palette.accent,0,1.365,-0.235,0.11,0.12,0.045);
+      addPart(characterGeometries.body,0xf4f6fa,-0.12,1.30,-0.232,0.075,0.15,0.035);
+      addPart(characterGeometries.body,0xf4f6fa,0.12,1.30,-0.232,0.075,0.15,0.035);
+    }
     parent.add(group);
     return group;
   }
@@ -1087,18 +1108,18 @@
     const profile = workstationProfiles.find((item) => item.id === desk.id);
     if (!profile) return;
     const character = createAnimeOfficeCharacter(profile,desk.x,desk.z+0.91,index);
-    officeCharacterRecords.push({id:profile.id,role:profile.role,group:character,location:desk.group});
+    officeCharacterRecords.push({id:profile.id,role:profile.role,gender:character.userData.gender,group:character,location:desk.group});
   });
   const managerProfile = workstationProfiles.find((item) => item.id === 2);
   if (managerProfile) {
     const managerCharacter = createAnimeOfficeCharacter(managerProfile,9.78,19.40,13,managementSuite);
-    officeCharacterRecords.push({id:2,role:managerProfile.role,group:managerCharacter,location:"Ruang Manajemen"});
+    officeCharacterRecords.push({id:2,role:managerProfile.role,gender:managerCharacter.userData.gender,group:managerCharacter,location:"Ruang Manajemen"});
   }
   window.officeCharacters = {
     count: officeCharacterRecords.length,
     style: "Anime 3D imut",
     bossPendingDedicatedRoom: true,
-    characters: officeCharacterRecords.map((item) => ({id:item.id,role:item.role,location:item.location}))
+    genderCounts: { male: officeCharacterRecords.filter((item) => item.gender === "Laki-laki").length, female: officeCharacterRecords.filter((item) => item.gender === "Perempuan").length },\n    characters: officeCharacterRecords.map((item) => ({id:item.id,role:item.role,gender:item.gender,location:item.location}))
   };
 
 
