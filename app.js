@@ -198,10 +198,12 @@
     addBox(0.13, 0.045, 0.07, handleX, height * 0.50 + 0.22, 0.075, matMetal, leaf, 0, 0, 0, false);
     // Invisible, raycastable touch surface keeps interaction reliable on phones.
     const hitArea = new THREE.Mesh(
-      new THREE.PlaneGeometry(width * 0.94, height * 0.94),
+      new THREE.PlaneGeometry(width * 1.28, height * 1.08),
       new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.001, colorWrite: false, depthWrite: false, side: THREE.DoubleSide })
     );
-    hitArea.position.set(0, height * 0.5, 0.09);
+    hitArea.position.set(0, height * 0.5, 0.13);
+    hitArea.renderOrder = 20;
+    hitArea.frustumCulled = false;
     leaf.add(hitArea);
     const controller = {
       name, pivot, target: 0, openAngle, hitArea,
@@ -209,7 +211,8 @@
       doorwayZ: hingeZ,
       autoOpenRadius: 1.65,
       autoCloseRadius: 2.35,
-      agentsNear: new Set()
+      agentPresence: false,
+      manualOverrideUntil: 0
     };
     hitArea.userData.doorController = controller;
     doorControllers.push(controller);
@@ -431,12 +434,114 @@
   function removeOfficeAgent(agentId) {
     officeDoorAgents.delete(String(agentId));
   }
+  function toggleDoorController(door) {
+    const shouldOpen = Math.abs(door.target) < 0.01;
+    door.target = shouldOpen ? door.openAngle : 0;
+    door.manualOverrideUntil = performance.now() + 5000;
+    return shouldOpen;
+  }
+  function setDoorGroup(doors, isOpen) {
+    doors.forEach((door) => {
+      door.target = isOpen ? door.openAngle : 0;
+      door.manualOverrideUntil = performance.now() + 5000;
+    });
+  }
+  const mainEntranceDoors = doorControllers.filter((door) => door.name.startsWith("Pintu masuk utama"));
+  const meetingDoor = doorControllers.find((door) => door.name === "Pintu ruang rapat");
+  const bindDoorButton = (id, doors, label) => {
+    const button = document.getElementById(id);
+    if (!button) return;
+    button.addEventListener("click", () => {
+      const open = doors.some((door) => Math.abs(door.target) < 0.01);
+      setDoorGroup(doors, open);
+      button.textContent = label + (open ? ": Tutup" : ": Buka");
+      button.setAttribute("aria-pressed", String(open));
+    });
+  };
+  bindDoorButton("door-main-toggle", mainEntranceDoors, "Pintu Utama");
+  bindDoorButton("door-meeting-toggle", meetingDoor ? [meetingDoor] : [], "Pintu Ruang Rapat");
   window.officeDoorSystem = {
-    setDoor: setOfficeDoor,
+    setDoor: (name, isOpen) => {
+      const door = doorControllers.find((item) => item.name === name);
+      if (!door) return false;
+      door.target = Boolean(isOpen) ? door.openAngle : 0;
+      door.manualOverrideUntil = performance.now() + 5000;
+      return true;
+    },
     updateAgentPosition: updateOfficeAgentPosition,
     removeAgent: removeOfficeAgent,
     getDoors: () => doorControllers.map((door) => ({ name: door.name, isOpen: Math.abs(door.target) > 0.01 }))
   };
+
+  // Lightweight waypoint navigation for future AI character objects.
+  // Routes use corridor nodes rather than expensive physics or per-frame raycasts.
+  const officeRouteGraph = {
+    entrance: { x: 0, z: -5.25, links: ["south-hall"] },
+    "south-hall": { x: 0, z: -3.35, links: ["entrance", "hub"] },
+    hub: { x: 0, z: -1.25, links: ["south-hall", "center", "cafe-approach"] },
+    center: { x: 0, z: 1.05, links: ["hub", "lounge", "meeting-approach"] },
+    lounge: { x: 0, z: 3.15, links: ["center"] },
+    "meeting-approach": { x: -4.55, z: 1.72, links: ["center", "meeting-room"] },
+    "meeting-room": { x: -4.72, z: -0.25, links: ["meeting-approach"] },
+    "cafe-approach": { x: 3.25, z: -2.55, links: ["hub", "cafe"] },
+    cafe: { x: 4.25, z: -3.75, links: ["cafe-approach"] }
+  };
+  const officeAgents = new Map();
+  function findOfficeRoute(start, destination) {
+    const distances = new Map(Object.keys(officeRouteGraph).map((key) => [key, Infinity]));
+    const previous = new Map();
+    const pending = new Set(Object.keys(officeRouteGraph));
+    distances.set(start, 0);
+    while (pending.size) {
+      let current = null;
+      pending.forEach((key) => { if (current === null || distances.get(key) < distances.get(current)) current = key; });
+      if (current === null || !Number.isFinite(distances.get(current))) break;
+      pending.delete(current);
+      if (current === destination) break;
+      officeRouteGraph[current].links.forEach((next) => {
+        if (!pending.has(next)) return;
+        const a = officeRouteGraph[current], b = officeRouteGraph[next];
+        const cost = Math.hypot(a.x - b.x, a.z - b.z);
+        const alt = distances.get(current) + cost;
+        if (alt < distances.get(next)) { distances.set(next, alt); previous.set(next, current); }
+      });
+    }
+    if (start !== destination && !previous.has(destination)) return [];
+    const route = [destination];
+    while (route[0] !== start) {
+      const parent = previous.get(route[0]);
+      if (!parent) return [];
+      route.unshift(parent);
+    }
+    return route;
+  }
+  const officeNavigation = {
+    destinations: ["entrance", "lounge", "meeting-room", "cafe", "hub"],
+    registerAgent(id, object3D, speed = 1.15) {
+      if (id == null || !object3D || !object3D.position) return false;
+      officeAgents.set(String(id), { object: object3D, speed: Math.max(0.25, Math.min(2.5, speed)), route: [], routeIndex: 0, state: "idle" });
+      updateOfficeAgentPosition(id, object3D.position.x, object3D.position.z);
+      return true;
+    },
+    navigateTo(id, destination) {
+      const agent = officeAgents.get(String(id));
+      if (!agent || !officeRouteGraph[destination]) return false;
+      const nearest = Object.keys(officeRouteGraph).reduce((best, key) => {
+        const node = officeRouteGraph[key], p = agent.object.position;
+        return Math.hypot(node.x - p.x, node.z - p.z) < Math.hypot(officeRouteGraph[best].x - p.x, officeRouteGraph[best].z - p.z) ? key : best;
+      }, Object.keys(officeRouteGraph)[0]);
+      agent.route = findOfficeRoute(nearest, destination);
+      agent.routeIndex = agent.route.length > 1 ? 1 : 0;
+      agent.state = agent.route.length > 1 ? "walking" : "idle";
+      return agent.route.length > 0;
+    },
+    pause(id) { const a = officeAgents.get(String(id)); if (a) a.state = "paused"; },
+    resume(id) { const a = officeAgents.get(String(id)); if (a && a.routeIndex < a.route.length) a.state = "walking"; },
+    stop(id) { const a = officeAgents.get(String(id)); if (a) { a.route = []; a.routeIndex = 0; a.state = "idle"; } },
+    unregisterAgent(id) { officeAgents.delete(String(id)); removeOfficeAgent(id); },
+    getState(id) { const a = officeAgents.get(String(id)); return a ? a.state : "not-registered"; }
+  };
+  window.officeNavigation = officeNavigation;
   // Warm ceiling light strips and acoustic wall panels inside the meeting room.
   addBox(1.95, 0.045, 0.10, -4.75, 3.28, -2.0, matWarmLED, root, 0, 0, 0, false);
   addBox(1.95, 0.045, 0.10, -4.75, 3.28, -1.1, matWarmLED, root, 0, 0, 0, false);
@@ -825,7 +930,7 @@
       const hit = doorRaycaster.intersectObjects(doorControllers.map((door) => door.hitArea), false)[0];
       if (hit && hit.object.userData.doorController) {
         const door = hit.object.userData.doorController;
-        door.target = Math.abs(door.target) < 0.01 ? door.openAngle : 0;
+        toggleDoorController(door);
       }
     }
     try { dom.releasePointerCapture(e.pointerId); } catch (_) {}
@@ -866,16 +971,38 @@
     if (now - lastFrame < (isMobile ? 25 : 24)) return;
     lastFrame = now;
     if (st.rot && !st.drag) st.gTh += 0.0028;
-    // AI proximity automation: approach opens the door; leaving closes it.
+    // Update registered AI navigation at a capped, lightweight movement rate.
+    const agentDelta = Math.min((now - (animate.lastAgentTime || now)) / 1000, 0.05);
+    animate.lastAgentTime = now;
+    officeAgents.forEach((agent, id) => {
+      if (agent.state === "walking" && agent.routeIndex < agent.route.length) {
+        const node = officeRouteGraph[agent.route[agent.routeIndex]];
+        const pos = agent.object.position;
+        const dx = node.x - pos.x, dz = node.z - pos.z;
+        const distance = Math.hypot(dx, dz);
+        const step = agent.speed * agentDelta;
+        if (distance <= Math.max(step, 0.09)) {
+          pos.x = node.x; pos.z = node.z;
+          agent.routeIndex += 1;
+          if (agent.routeIndex >= agent.route.length) agent.state = "idle";
+        } else if (distance > 0.0001) {
+          pos.x += (dx / distance) * step;
+          pos.z += (dz / distance) * step;
+          if (agent.object.rotation) agent.object.rotation.y = Math.atan2(dx, dz);
+        }
+      }
+      updateOfficeAgentPosition(id, agent.object.position.x, agent.object.position.z);
+    });
+    // AI proximity opens doors; manual taps/buttons remain open briefly and reliably.
     doorControllers.forEach((door) => {
       let someoneAtDoor = false;
       officeDoorAgents.forEach((agent) => {
         const distance = Math.hypot(agent.x - door.doorwayX, agent.z - door.doorwayZ);
-        if (distance <= door.autoOpenRadius) someoneAtDoor = true;
+        if (distance <= (door.agentPresence ? door.autoCloseRadius : door.autoOpenRadius)) someoneAtDoor = true;
       });
+      door.agentPresence = someoneAtDoor;
       if (someoneAtDoor) door.target = door.openAngle;
-      else if (door.agentsNear.size || Math.abs(door.pivot.rotation.y) > 0.04) door.target = 0;
-      door.agentsNear.clear();
+      else if (now >= door.manualOverrideUntil) door.target = 0;
       // Smooth, lightweight hinge interpolation; no physics engine is needed.
       const delta = door.target - door.pivot.rotation.y;
       if (Math.abs(delta) > 0.001) door.pivot.rotation.y += delta * 0.16;
