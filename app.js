@@ -995,6 +995,113 @@
   managementSuite.add(managementLabel);
   window.officeManagementSuite = { agentId: 2, role: "Manajer Operasional", separateRoom: true, connectedToOffice: true };
 
+  // LIGHTWEIGHT 3D ANIME OFFICE CHARACTERS — distinct faces, hair and outfit palettes.
+  // Characters are seated at their assigned desks; animation and walking routes are a later stage.
+  const characterPalette = [
+    { skin:0xf2c6a5, hair:0x26364a, outfit:0x477caa, pants:0x27394f, accent:0xe6b85c },
+    { skin:0xd9a27f, hair:0x392b28, outfit:0x8b6bb1, pants:0x34344c, accent:0xe9d5ff },
+    { skin:0xf0c9a8, hair:0x6b4432, outfit:0x2d8b83, pants:0x263e4b, accent:0xf4c95d },
+    { skin:0xc98f70, hair:0x20232c, outfit:0xb86c72, pants:0x443343, accent:0xffd4dc },
+    { skin:0xf3d0b2, hair:0x8a5b32, outfit:0x52749b, pants:0x34445b, accent:0xf2c879 },
+    { skin:0xd8a17e, hair:0x252b38, outfit:0x4c8c72, pants:0x293f3a, accent:0xd9f0df },
+    { skin:0xf0c4a0, hair:0x49342c, outfit:0xc18a52, pants:0x4a3d35, accent:0xffe0a6 },
+    { skin:0xb97d62, hair:0x171b24, outfit:0x5671b8, pants:0x2c3452, accent:0xcbd8ff },
+    { skin:0xf4cfb3, hair:0xa06a3e, outfit:0x9b668d, pants:0x443447, accent:0xf7d7ee },
+    { skin:0xd7a184, hair:0x302a28, outfit:0x3c829d, pants:0x293f50, accent:0xbdebf5 },
+    { skin:0xf1c5a5, hair:0x5a3929, outfit:0x7e8b55, pants:0x3d4531, accent:0xe6edb8 },
+    { skin:0xc88d70, hair:0x20202a, outfit:0x4b6e8f, pants:0x2d3c50, accent:0xd7e8ff },
+    { skin:0xf0c8aa, hair:0x765037, outfit:0xb47755, pants:0x4b3933, accent:0xffdfc5 },
+    { skin:0xd9a486, hair:0x292633, outfit:0x477c75, pants:0x2c4542, accent:0xc9eee8 }
+  ];
+  const characterMaterials = new Map();
+  const characterGeometries = {
+    head: new THREE.SphereGeometry(0.27, 12, 10),
+    hair: new THREE.SphereGeometry(0.285, 12, 8),
+    body: new THREE.SphereGeometry(1, 10, 8),
+    eye: new THREE.SphereGeometry(0.043, 8, 6),
+    pupil: new THREE.SphereGeometry(0.022, 8, 6),
+    hand: new THREE.SphereGeometry(0.09, 8, 6),
+    shoe: new THREE.SphereGeometry(1, 8, 6),
+    limb: new THREE.CylinderGeometry(0.075, 0.085, 1, 8),
+    neck: new THREE.CylinderGeometry(0.075, 0.085, 0.16, 8)
+  };
+  function characterMaterial(color, roughness = 0.78) {
+    const key = String(color) + ":" + roughness;
+    if (!characterMaterials.has(key)) characterMaterials.set(key, new THREE.MeshStandardMaterial({ color, roughness }));
+    return characterMaterials.get(key);
+  }
+  function createAnimeOfficeCharacter(profile, x, z, paletteIndex, parent = root) {
+    const palette = characterPalette[paletteIndex % characterPalette.length];
+    const group = new THREE.Group();
+    group.name = "Karakter AI " + String(profile.id).padStart(2,"0") + " — " + profile.role;
+    group.position.set(x, 0, z);
+    const addPart = (geometry, color, px, py, pz, sx=1, sy=1, sz=1) => {
+      const mesh = new THREE.Mesh(geometry, characterMaterial(color));
+      mesh.position.set(px,py,pz); mesh.scale.set(sx,sy,sz);
+      mesh.castShadow = !isMobile; mesh.receiveShadow = false;
+      group.add(mesh); return mesh;
+    };
+    const addLimb = (a,b,radius,color) => {
+      const start = new THREE.Vector3(a[0],a[1],a[2]), end = new THREE.Vector3(b[0],b[1],b[2]);
+      const delta = new THREE.Vector3().subVectors(end,start);
+      const mesh = new THREE.Mesh(characterGeometries.limb, characterMaterial(color));
+      mesh.position.copy(start).add(end).multiplyScalar(0.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.clone().normalize());
+      mesh.scale.set(radius/0.08,delta.length(),radius/0.08);
+      mesh.castShadow = !isMobile; group.add(mesh);
+    };
+    // Seated pose, facing the monitor (toward the front of the desk).
+    addPart(characterGeometries.body,palette.outfit,0,1.08,0.02,0.31,0.39,0.25);
+    addPart(characterGeometries.neck,palette.skin,0,1.43,-0.01,1,1,1);
+    addPart(characterGeometries.head,palette.skin,0,1.73,-0.04,1,1,0.94);
+    addPart(characterGeometries.hair,palette.hair,0,1.91,-0.015,1.02,0.55,1.02);
+    // Individual fringe and side locks vary the silhouette across all staff.
+    const hairStyle = profile.id % 4;
+    addPart(characterGeometries.body,palette.hair,hairStyle===1?-0.13:0.12,1.79,-0.265,0.42,0.18,0.18);
+    if (hairStyle===0 || hairStyle===2) addPart(characterGeometries.body,palette.hair,-0.25,1.75,0.015,0.22,0.42,0.23);
+    if (hairStyle===1 || hairStyle===3) addPart(characterGeometries.body,palette.hair,0.25,1.75,0.015,0.22,0.42,0.23);
+    if (hairStyle===2) addPart(characterGeometries.body,palette.hair,0.18,2.02,0.12,0.22,0.30,0.22);
+    // Large friendly anime eyes with small highlights and a subtle smile.
+    [-0.095,0.095].forEach((ex) => {
+      addPart(characterGeometries.eye,0xf8fbff,ex,1.755,-0.282,1,1,0.72);
+      addPart(characterGeometries.pupil,0x29364a,ex,1.755,-0.311,1,1,0.72);
+      addPart(characterGeometries.pupil,0xffffff,ex-0.012,1.772,-0.326,0.38,0.38,0.38);
+    });
+    addPart(characterGeometries.body,0x9c5960,0,1.655,-0.292,0.13,0.025,0.025);
+    // Shoulders, sleeves and hands reaching toward the keyboard.
+    [-1,1].forEach((side) => {
+      addLimb([side*0.22,1.29,0.00],[side*0.29,1.08,-0.36],0.105,palette.outfit);
+      addPart(characterGeometries.hand,palette.skin,side*0.29,1.055,-0.38,0.78,0.78,0.78);
+      // Seated thighs and lower legs.
+      addLimb([side*0.14,0.82,0.10],[side*0.16,0.53,-0.34],0.12,palette.pants);
+      addLimb([side*0.16,0.53,-0.34],[side*0.16,0.22,-0.34],0.095,palette.pants);
+      addPart(characterGeometries.shoe,0x253044,side*0.16,0.15,-0.43,0.16,0.09,0.24);
+    });
+    // Small collar accent gives each outfit a polished office-uniform finish.
+    addPart(characterGeometries.body,palette.accent,0,1.365,-0.235,0.11,0.12,0.045);
+    parent.add(group);
+    return group;
+  }
+  const officeCharacterRecords = [];
+  workstationInstances.forEach((desk, index) => {
+    const profile = workstationProfiles.find((item) => item.id === desk.id);
+    if (!profile) return;
+    const character = createAnimeOfficeCharacter(profile,desk.x,desk.z+0.91,index);
+    officeCharacterRecords.push({id:profile.id,role:profile.role,group:character,location:desk.group});
+  });
+  const managerProfile = workstationProfiles.find((item) => item.id === 2);
+  if (managerProfile) {
+    const managerCharacter = createAnimeOfficeCharacter(managerProfile,9.78,19.40,13,managementSuite);
+    officeCharacterRecords.push({id:2,role:managerProfile.role,group:managerCharacter,location:"Ruang Manajemen"});
+  }
+  window.officeCharacters = {
+    count: officeCharacterRecords.length,
+    style: "Anime 3D imut",
+    bossPendingDedicatedRoom: true,
+    characters: officeCharacterRecords.map((item) => ({id:item.id,role:item.role,location:item.location}))
+  };
+
+
 
   // Slim group-name panels are readable from the office overview camera.
   workstationGroups.forEach((group) => {
