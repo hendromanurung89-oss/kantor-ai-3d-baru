@@ -1171,7 +1171,7 @@
   window.officeCharacters = {
     count: officeCharacterRecords.length,
     style: "Anime 3D imut",
-    bossPendingDedicatedRoom: true,
+    bossPendingDedicatedRoom: false,
     genderCounts: { male: officeCharacterRecords.filter((item) => item.gender === "Laki-laki").length, female: officeCharacterRecords.filter((item) => item.gender === "Perempuan").length },
     characters: officeCharacterRecords.map((item) => ({id:item.id,role:item.role,gender:item.gender,location:item.location}))
   };
