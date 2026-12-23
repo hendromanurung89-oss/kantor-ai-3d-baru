@@ -95,18 +95,18 @@
   const matRug = new THREE.MeshStandardMaterial({ color: 0xa89f90, roughness: 0.96 });
   const matScreenFrame = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.32, metalness: 0.45 });
   const matScreenUI = new THREE.MeshStandardMaterial({ map: makeScreenTexture(), emissive: 0x1d4ed8, emissiveIntensity: 0.25, roughness: 0.35 });
-  const matWarmLED = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 0.45 });
-  const matCyanGlow = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.1, roughness: 0.2 });
+  const matWarmLED = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 0.62 });
+  const matCyanGlow = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.2, roughness: 0.2 });
   const matHolo = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false });
   const matHoloSoft = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false });
   const matGlass = new THREE.MeshPhysicalMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.26, roughness: 0.1, depthWrite: false });
-  const matWindowPane = new THREE.MeshStandardMaterial({ color: 0xdbeafe, emissive: 0xbfdbfe, emissiveIntensity: 0.12, roughness: 0.2 });
+  const matWindowPane = new THREE.MeshStandardMaterial({ color: 0xdbeafe, emissive: 0xbfdbfe, emissiveIntensity: 0.18, roughness: 0.2 });
 
   // Static Architectural Lighting (Day / Dusk / Night presets)
-  const hemiLight = new THREE.HemisphereLight(0xfffdf8, 0x9c958b, 0.58);
+  const hemiLight = new THREE.HemisphereLight(0xfffdf8, 0x9c958b, 0.66);
   scene.add(hemiLight);
 
-  const dirLight = new THREE.DirectionalLight(0xfff5e4, 0.84);
+  const dirLight = new THREE.DirectionalLight(0xfff5e4, 0.78);
   dirLight.position.set(-14, 22, 13);
   dirLight.castShadow = !isMobile;
   dirLight.shadow.mapSize.set(isMobile ? 512 : 1024, isMobile ? 512 : 1024);
@@ -118,7 +118,7 @@
   dirLight.shadow.bias = -0.0005;
   scene.add(dirLight);
 
-  const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.22);
+  const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.28);
   fillLight.position.set(14, 10, -12);
   scene.add(fillLight);
 
@@ -697,8 +697,8 @@
     const dark = mode !== 'day';
     document.body.classList.toggle('dark-ui', dark);
     if (mode === 'day') {
-      scene.background.set(0xede7dc); hemiLight.intensity = 0.58; dirLight.color.set(0xfff5e4); dirLight.intensity = 0.84;
-      fillLight.intensity = 0.22; lampLights.forEach((l) => l.intensity = isMobile ? 0 : 0.25); matWarmLED.emissiveIntensity = 0.45;
+      scene.background.set(0xede7dc); hemiLight.intensity = 0.66; dirLight.color.set(0xfff5e4); dirLight.intensity = 0.78;
+      fillLight.intensity = 0.28; lampLights.forEach((l) => l.intensity = isMobile ? 0 : 0.25); matWarmLED.emissiveIntensity = 0.62;
       holoLight.intensity = holoOn && !isMobile ? 0.95 : 0; matScreenUI.emissiveIntensity = 0.25;
     } else if (mode === 'dusk') {
       scene.background.set(0x334155); hemiLight.intensity = 0.35; dirLight.color.set(0xfdba74); dirLight.intensity = 0.6;
