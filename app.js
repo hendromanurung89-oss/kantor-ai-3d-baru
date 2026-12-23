@@ -734,9 +734,15 @@
   dom.addEventListener('pointerdown', (e) => { st.drag = true; st.lx = e.clientX; st.ly = e.clientY; dom.setPointerCapture(e.pointerId); });
   dom.addEventListener('pointermove', (e) => { if (!st.drag) return; st.gTh -= (e.clientX - st.lx) * 0.0075; st.gPh = Math.max(0.28, Math.min(1.42, st.gPh - (e.clientY - st.ly) * 0.0065)); st.lx = e.clientX; st.ly = e.clientY; });
   dom.addEventListener('pointerup', (e) => { st.drag = false; try { dom.releasePointerCapture(e.pointerId); } catch (_) {} });
+  // Recover cleanly if Android/Chrome interrupts a drag or loses pointer capture.
+  const endCameraGesture = () => { st.drag = false; st.pinch = 0; };
+  dom.addEventListener('pointercancel', endCameraGesture);
+  dom.addEventListener('lostpointercapture', endCameraGesture);
   dom.addEventListener('wheel', (e) => { e.preventDefault(); st.gR = Math.max(6.5, Math.min(48, st.gR + e.deltaY * 0.015)); }, { passive: false });
   dom.addEventListener('touchstart', (e) => { if (e.touches.length === 2) { st.drag = false; st.pinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); } }, { passive: true });
   dom.addEventListener('touchmove', (e) => { if (e.touches.length === 2) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (st.pinch > 0) st.gR = Math.max(6.5, Math.min(48, st.gR - (d - st.pinch) * 0.045)); st.pinch = d; } }, { passive: true });
+  dom.addEventListener('touchend', (e) => { if (e.touches.length < 2) st.pinch = 0; }, { passive: true });
+  dom.addEventListener('touchcancel', endCameraGesture, { passive: true });
 
   document.querySelectorAll('.zone-btn').forEach((b) => {
     b.addEventListener('click', () => {
