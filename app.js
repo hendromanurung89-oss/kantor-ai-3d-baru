@@ -73,7 +73,7 @@
   const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 160);
   const isMobile = window.matchMedia('(max-width: 800px), (pointer: coarse)').matches;
   const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, powerPreference: 'high-performance', alpha: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 0.9 : 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 0.8 : 1.5));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = !isMobile;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -398,7 +398,7 @@
 
   // Lounge: large animated holographic display mounted behind the sofa.
   const loungeDisplayCanvas = document.createElement('canvas');
-  const loungeDisplayScale = isMobile ? 1 : 2;
+  const loungeDisplayScale = isMobile ? 0.75 : 2;
   loungeDisplayCanvas.width = 1024 * loungeDisplayScale; loungeDisplayCanvas.height = 512 * loungeDisplayScale;
   const loungeDisplayCtx = loungeDisplayCanvas.getContext('2d');
   const loungeDisplayTexture = new THREE.CanvasTexture(loungeDisplayCanvas);
@@ -748,7 +748,7 @@
   });
   document.getElementById('toggle-rotate').addEventListener('click', (e) => { st.rot = !st.rot; e.currentTarget.classList.toggle('active-cyan', st.rot); });
   document.getElementById('reset-cam').addEventListener('click', () => document.querySelector('[data-zone="all"]').click());
-  window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.0 : 1.5)); renderer.setSize(window.innerWidth, window.innerHeight); });
+  window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 0.8 : 1.5)); renderer.setSize(window.innerWidth, window.innerHeight); });
 
   let lastFrame = 0;
   let lastDisplayPaint = -1000;
@@ -757,12 +757,12 @@
   function animate(now) {
     requestAnimationFrame(animate);
     if (!pageVisible) return;
-    if (now - lastFrame < (isMobile ? 33 : 24)) return;
+    if (now - lastFrame < (isMobile ? 40 : 24)) return;
     lastFrame = now;
     if (st.rot && !st.drag) st.gTh += 0.0028;
     // All holograms animate on Android too; effects use lightweight geometry, no heavy bloom/post-processing.
     const displayTime = now * 0.001;
-    if (now - lastDisplayPaint > (isMobile ? 240 : 150)) { drawLoungeDisplay(displayTime); lastDisplayPaint = now; }
+    if (now - lastDisplayPaint > (isMobile ? 420 : 150)) { drawLoungeDisplay(displayTime); lastDisplayPaint = now; }
     const time = now * 0.001;
     holoModel.rotation.y = time * 0.24;
     holoModel.position.y = 1.48 + Math.sin(time * 1.25) * 0.055;
