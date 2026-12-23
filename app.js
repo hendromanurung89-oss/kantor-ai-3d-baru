@@ -753,10 +753,14 @@
   let lastFrame = 0;
   let lastDisplayPaint = -1000;
   let pageVisible = !document.hidden;
-  document.addEventListener('visibilitychange', () => { pageVisible = !document.hidden; });
+  let animationFrameId = 0;
+  document.addEventListener('visibilitychange', () => {
+    pageVisible = !document.hidden;
+    if (pageVisible && !animationFrameId) animationFrameId = requestAnimationFrame(animate);
+  });
   function animate(now) {
-    requestAnimationFrame(animate);
-    if (!pageVisible) return;
+    if (!pageVisible) { animationFrameId = 0; return; }
+    animationFrameId = requestAnimationFrame(animate);
     if (now - lastFrame < (isMobile ? 25 : 24)) return;
     lastFrame = now;
     if (st.rot && !st.drag) st.gTh += 0.0028;
@@ -789,7 +793,7 @@
     camera.lookAt(st.t);
     renderer.render(scene, camera);
   }
-  animate(0);
+  animationFrameId = requestAnimationFrame(animate);
   } catch (error) {
     const status = document.getElementById('runtime-status');
     if (status) {
