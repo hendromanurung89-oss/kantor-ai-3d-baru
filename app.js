@@ -1107,17 +1107,17 @@
   ];
   const characterMaterials = new Map();
   const characterGeometries = {
-    head: new THREE.SphereGeometry(0.27, 12, 10),
-    hair: new THREE.SphereGeometry(0.285, 12, 8),
-    body: new THREE.SphereGeometry(1, 10, 8),
-    eye: new THREE.SphereGeometry(0.043, 8, 6),
-    pupil: new THREE.SphereGeometry(0.022, 8, 6),
-    hand: new THREE.SphereGeometry(0.09, 8, 6),
-    shoe: new THREE.SphereGeometry(1, 8, 6),
-    limb: new THREE.CylinderGeometry(0.075, 0.085, 1, 8),
-    neck: new THREE.CylinderGeometry(0.075, 0.085, 0.16, 8)
+    head: new THREE.SphereGeometry(0.27, 32, 24),
+    hair: new THREE.SphereGeometry(0.285, 28, 20),
+    body: new THREE.SphereGeometry(1, 24, 18),
+    eye: new THREE.SphereGeometry(0.043, 20, 16),
+    pupil: new THREE.SphereGeometry(0.022, 18, 14),
+    hand: new THREE.SphereGeometry(0.09, 18, 14),
+    shoe: new THREE.SphereGeometry(1, 20, 16),
+    limb: new THREE.CylinderGeometry(0.075, 0.085, 1, 14),
+    neck: new THREE.CylinderGeometry(0.075, 0.085, 0.16, 18)
   };
-  function characterMaterial(color, roughness = 0.78) {
+  function characterMaterial(color, roughness = 0.48) {
     const key = String(color) + ":" + roughness;
     if (!characterMaterials.has(key)) characterMaterials.set(key, new THREE.MeshStandardMaterial({ color, roughness }));
     return characterMaterials.get(key);
@@ -1156,14 +1156,19 @@
     addPart(characterGeometries.hair,palette.hair,0,2.02,0.015,1.52,0.86,1.42);
     const hairStyle=profile.id%5;
     if(isMale){
-      addPart(characterGeometries.body,palette.hair,0.02,2.18,-0.18,0.44,0.25,0.22);
-      addPart(characterGeometries.body,palette.hair,hairStyle%2===0?-0.27:0.27,1.91,-0.02,0.28,0.35,0.27);
+      addPart(characterGeometries.body,palette.hair,0.02,2.18,-0.18,0.48,0.28,0.25);
+      addPart(characterGeometries.body,palette.hair,hairStyle%2===0?-0.27:0.27,1.91,-0.02,0.30,0.38,0.29);
+      addPart(characterGeometries.body,palette.hair,-0.035,2.235,-0.235,0.36,0.20,0.13);
       if(hairStyle===1||hairStyle===4)addPart(characterGeometries.body,palette.hair,-0.06,2.30,0.04,0.28,0.20,0.24);
     }else{
-      // Long wavy side locks, with different parting and bun/ponytail variations.
-      addPart(characterGeometries.body,palette.hair,-0.29,1.77,0.02,0.25,0.80,0.27);
-      addPart(characterGeometries.body,palette.hair,0.29,1.77,0.02,0.25,0.80,0.27);
+      // Full, flowing hair silhouette with individual sculpted locks.
+      addPart(characterGeometries.body,palette.hair,-0.29,1.77,0.02,0.27,0.82,0.29);
+      addPart(characterGeometries.body,palette.hair,0.29,1.77,0.02,0.27,0.82,0.29);
+      addPart(characterGeometries.body,palette.hair,-0.20,1.60,-0.005,0.16,0.52,0.20);
+      addPart(characterGeometries.body,palette.hair,0.20,1.60,-0.005,0.16,0.52,0.20);
       addPart(characterGeometries.body,palette.hair,hairStyle%2===0?-0.12:0.12,2.15,-0.19,0.52,0.25,0.22);
+      addPart(characterGeometries.body,palette.hair,-0.13,2.22,-0.24,0.31,0.20,0.12);
+      addPart(characterGeometries.body,palette.hair,0.12,2.18,-0.23,0.30,0.18,0.12);
       if(hairStyle===2||hairStyle===4)addPart(characterGeometries.body,palette.hair,0.04,2.35,0.08,0.27,0.29,0.27);
     }
     // Large brown irises and bright catchlights.
@@ -1178,10 +1183,21 @@
       const rim=new THREE.Mesh(new THREE.TorusGeometry(0.115,0.014,6,20),characterMaterial(0x202735));
       rim.position.set(ex,1.80,-0.455); rim.scale.set(1.24,1.18,1); group.add(rim);
     });
-    addPart(characterGeometries.body,0xefa58f,0,1.67,-0.405,0.085,0.075,0.065);
-    addPart(characterGeometries.body,0xf19b9b,-0.255,1.68,-0.335,0.17,0.11,0.045);
-    addPart(characterGeometries.body,0xf19b9b,0.255,1.68,-0.335,0.17,0.11,0.045);
-    addPart(characterGeometries.body,palette.hair,0,1.59,-0.395,0.12,0.018,0.018);
+    // Refined chibi face: ears, shaped brows, soft nose, smile and layered cheek shading.
+    addPart(characterGeometries.body,palette.skin,-0.292,1.70,-0.015,0.22,0.30,0.20);
+    addPart(characterGeometries.body,palette.skin,0.292,1.70,-0.015,0.22,0.30,0.20);
+    addPart(characterGeometries.body,0xe99583,-0.302,1.68,-0.135,0.10,0.13,0.07);
+    addPart(characterGeometries.body,0xe99583,0.302,1.68,-0.135,0.10,0.13,0.07);
+    addPart(characterGeometries.body,0xefa58f,0,1.665,-0.435,0.075,0.065,0.075);
+    addPart(characterGeometries.body,0xf19b9b,-0.255,1.68,-0.355,0.15,0.09,0.035);
+    addPart(characterGeometries.body,0xf19b9b,0.255,1.68,-0.355,0.15,0.09,0.035);
+    [-1,1].forEach(side=>{
+      const brow=addPart(characterGeometries.body,palette.hair,side*0.145,1.965,-0.385,0.16,0.026,0.025);
+      brow.rotation.z=side*0.10;
+    });
+    const smile=new THREE.Mesh(new THREE.TorusGeometry(0.055,0.006,8,24,Math.PI),characterMaterial(0x9a514d,0.62));
+    smile.position.set(0,1.585,-0.427); smile.rotation.z=Math.PI; group.add(smile);
+    addPart(characterGeometries.body,0xffd5cb,0,1.575,-0.422,0.045,0.012,0.012);
     // Shoulders, sleeves and hands reaching toward the keyboard.
     [-1,1].forEach((side) => {
       addLimb([side*(isMale?0.24:0.22),1.29,0.00],[side*0.29,1.08,-0.36],0.105,palette.outfit);
@@ -1202,6 +1218,17 @@
       addPart(characterGeometries.body,palette.accent,0,1.31,-0.285,0.035,0.14,0.03);
       addPart(characterGeometries.body,0xf8f7f4,-0.12,1.30,-0.27,0.075,0.15,0.035);
       addPart(characterGeometries.body,0xf8f7f4,0.12,1.30,-0.27,0.075,0.15,0.035);
+      // Tailored fitted blazer fronts and a pencil-skirt silhouette.
+      addPart(characterGeometries.body,palette.outfit,-0.19,1.17,-0.19,0.17,0.29,0.105);
+      addPart(characterGeometries.body,palette.outfit,0.19,1.17,-0.19,0.17,0.29,0.105);
+      const skirt=new THREE.Mesh(new THREE.CylinderGeometry(0.205,0.245,0.40,24,1,false),characterMaterial(palette.pants,0.58));
+      skirt.position.set(0,0.77,0.02); skirt.castShadow=!isMobile; group.add(skirt);
+      addPart(characterGeometries.body,0x202735,0,0.99,-0.255,0.19,0.025,0.025);
+      // Small blue staff lanyard and ID badge.
+      const cord=new THREE.Mesh(new THREE.TorusGeometry(0.065,0.008,6,24,Math.PI),characterMaterial(0x2774c8,0.5));
+      cord.position.set(0,1.35,-0.31); cord.rotation.x=Math.PI; group.add(cord);
+      addPart(characterGeometries.body,0xeaf3ff,0,1.12,-0.31,0.075,0.085,0.025);
+      addPart(characterGeometries.body,0x2774c8,0,1.13,-0.342,0.026,0.034,0.012);
     }
     group.userData.liveLimbs=liveLimbs; group.userData.liveHands=liveHands; group.userData.liveEyes=liveEyes;
     parent.add(group);
