@@ -1107,11 +1107,11 @@
   ];
   const characterMaterials = new Map();
   const characterGeometries = {
-    head: new THREE.SphereGeometry(0.27, 32, 24),
-    hair: new THREE.SphereGeometry(0.285, 28, 20),
-    body: new THREE.SphereGeometry(1, 24, 18),
-    eye: new THREE.SphereGeometry(0.043, 20, 16),
-    pupil: new THREE.SphereGeometry(0.022, 18, 14),
+    head: new THREE.SphereGeometry(0.27, 48, 36),
+    hair: new THREE.SphereGeometry(0.285, 40, 32),
+    body: new THREE.SphereGeometry(1, 36, 28),
+    eye: new THREE.SphereGeometry(0.043, 32, 24),
+    pupil: new THREE.SphereGeometry(0.022, 28, 20),
     hand: new THREE.SphereGeometry(0.09, 18, 14),
     shoe: new THREE.SphereGeometry(1, 20, 16),
     limb: new THREE.CylinderGeometry(0.075, 0.085, 1, 14),
@@ -1119,7 +1119,7 @@
   };
   function characterMaterial(color, roughness = 0.48) {
     const key = String(color) + ":" + roughness;
-    if (!characterMaterials.has(key)) characterMaterials.set(key, new THREE.MeshStandardMaterial({ color, roughness }));
+    if (!characterMaterials.has(key)) characterMaterials.set(key, new THREE.MeshStandardMaterial({ color, roughness: Math.min(roughness,0.34), metalness:0.015 }));
     return characterMaterials.get(key);
   }
   function createAnimeOfficeCharacter(profile, x, z, paletteIndex, parent = root) {
@@ -1150,10 +1150,10 @@
     // Chibi 3D reference look: oversized round head, large glossy eyes, rosy cheeks and polished office clothes.
     addPart(characterGeometries.body,palette.outfit,0,1.03,0.02,isMale?0.34:0.32,0.38,0.25);
     addPart(characterGeometries.neck,palette.skin,0,1.39,-0.01,1,1,1);
-    const headMesh=addPart(characterGeometries.head,palette.skin,0,1.76,-0.04,isMale?1.42:1.46,1.42,1.28);
+    const headMesh=addPart(characterGeometries.head,palette.skin,0,1.79,-0.04,isMale?1.72:1.76,1.68,1.48);
     group.userData.liveHead=headMesh;
     // Soft round hair cap with a large swept forelock, matching the supplied chibi references.
-    addPart(characterGeometries.hair,palette.hair,0,2.02,0.015,1.52,0.86,1.42);
+    addPart(characterGeometries.hair,palette.hair,0,2.08,0.015,1.78,0.91,1.55);
     const hairStyle=profile.id%5;
     if(isMale){
       addPart(characterGeometries.body,palette.hair,0.02,2.18,-0.18,0.48,0.28,0.25);
@@ -1171,33 +1171,44 @@
       addPart(characterGeometries.body,palette.hair,0.12,2.18,-0.23,0.30,0.18,0.12);
       if(hairStyle===2||hairStyle===4)addPart(characterGeometries.body,palette.hair,0.04,2.35,0.08,0.27,0.29,0.27);
     }
+    // Individual sculpted locks create fuller, less repetitive hairstyles across the roster.
+    for(let strand=0;strand<3;strand++){
+      const side=strand-1;
+      if(isMale){
+        const lock=addPart(characterGeometries.body,palette.hair,side*0.16,2.16+((profile.id+strand)%2)*0.045,-0.205,0.105,0.22,0.12);
+        lock.rotation.z=side*0.28;
+      }else{
+        const lock=addPart(characterGeometries.body,palette.hair,side*0.30,1.82,-0.055,0.12,0.48,0.13);
+        lock.rotation.z=side*0.12;
+      }
+    }
     // Large brown irises and bright catchlights.
     [-0.145,0.145].forEach((ex)=>{
-      liveEyes.push(addPart(characterGeometries.eye,0xfffbf6,ex,1.80,-0.365,1.28,1.35,0.78));
-      addPart(characterGeometries.pupil,0x4b2b20,ex,1.80,-0.405,1.28,1.28,0.82);
-      addPart(characterGeometries.pupil,0xc88732,ex,1.765,-0.421,0.88,0.58,0.42);
-      addPart(characterGeometries.pupil,0x151b2a,ex,1.815,-0.438,0.75,0.88,0.45);
-      addPart(characterGeometries.pupil,0xffffff,ex-0.035,1.855,-0.452,0.30,0.30,0.30);
-      addPart(characterGeometries.body,palette.hair,ex,2.00,-0.355,0.34,0.045,0.045);
+      liveEyes.push(addPart(characterGeometries.eye,0xfffbf6,ex*1.13,1.81,-0.405,1.58,1.62,0.94));
+      addPart(characterGeometries.pupil,0x4b2b20,ex*1.13,1.81,-0.445,1.55,1.58,0.96);
+      addPart(characterGeometries.pupil,0xc88732,ex*1.13,1.77,-0.466,1.08,0.78,0.52);
+      addPart(characterGeometries.pupil,0x151b2a,ex*1.13,1.825,-0.478,0.92,1.02,0.56);
+      addPart(characterGeometries.pupil,0xffffff,ex*1.13-0.035,1.875,-0.495,0.40,0.40,0.40);
+      addPart(characterGeometries.body,palette.hair,ex*1.13,2.045,-0.405,0.38,0.05,0.045);
       // Thick round eyeglass rims and bridge.
-      const rim=new THREE.Mesh(new THREE.TorusGeometry(0.115,0.014,6,20),characterMaterial(0x202735));
-      rim.position.set(ex,1.80,-0.455); rim.scale.set(1.24,1.18,1); group.add(rim);
+      const rim=new THREE.Mesh(new THREE.TorusGeometry(0.145,0.018,10,32),characterMaterial(0x202735,0.24));
+      rim.position.set(ex*1.13,1.81,-0.505); rim.scale.set(1.24,1.20,1); group.add(rim);
     });
     // Refined chibi face: ears, shaped brows, soft nose, smile and layered cheek shading.
     addPart(characterGeometries.body,palette.skin,-0.292,1.70,-0.015,0.22,0.30,0.20);
     addPart(characterGeometries.body,palette.skin,0.292,1.70,-0.015,0.22,0.30,0.20);
     addPart(characterGeometries.body,0xe99583,-0.302,1.68,-0.135,0.10,0.13,0.07);
     addPart(characterGeometries.body,0xe99583,0.302,1.68,-0.135,0.10,0.13,0.07);
-    addPart(characterGeometries.body,0xefa58f,0,1.665,-0.435,0.075,0.065,0.075);
-    addPart(characterGeometries.body,0xf19b9b,-0.255,1.68,-0.355,0.15,0.09,0.035);
-    addPart(characterGeometries.body,0xf19b9b,0.255,1.68,-0.355,0.15,0.09,0.035);
+    addPart(characterGeometries.body,0xefa58f,0,1.665,-0.475,0.085,0.075,0.085);
+    addPart(characterGeometries.body,0xf19b9b,-0.285,1.67,-0.405,0.18,0.105,0.04);
+    addPart(characterGeometries.body,0xf19b9b,0.285,1.67,-0.405,0.18,0.105,0.04);
     [-1,1].forEach(side=>{
-      const brow=addPart(characterGeometries.body,palette.hair,side*0.145,1.965,-0.385,0.16,0.026,0.025);
+      const brow=addPart(characterGeometries.body,palette.hair,side*0.17,2.015,-0.435,0.19,0.032,0.03);
       brow.rotation.z=side*0.10;
     });
-    const smile=new THREE.Mesh(new THREE.TorusGeometry(0.055,0.006,8,24,Math.PI),characterMaterial(0x9a514d,0.62));
-    smile.position.set(0,1.585,-0.427); smile.rotation.z=Math.PI; group.add(smile);
-    addPart(characterGeometries.body,0xffd5cb,0,1.575,-0.422,0.045,0.012,0.012);
+    const smile=new THREE.Mesh(new THREE.TorusGeometry(0.066,0.009,10,32,Math.PI),characterMaterial(0x9a514d,0.42));
+    smile.position.set(0,1.57,-0.47); smile.rotation.z=Math.PI; group.add(smile);
+    addPart(characterGeometries.body,0xffd5cb,0,1.555,-0.465,0.052,0.014,0.014);
     // Shoulders, sleeves and hands reaching toward the keyboard.
     [-1,1].forEach((side) => {
       addLimb([side*(isMale?0.24:0.22),1.29,0.00],[side*0.29,1.08,-0.36],0.105,palette.outfit);
@@ -1315,7 +1326,8 @@
 
   window.officeCharacters = {
     count: officeCharacterRecords.length,
-    style: "Anime 3D imut",
+    style: "High-detail 3D chibi anime — enlarged sculpted face, glossy eyes, round glasses, layered hair",
+    renderQuality: "HD mobile-optimized high geometry",
     bossPendingDedicatedRoom: false,
     genderCounts: { male: officeCharacterRecords.filter((item) => item.gender === "Laki-laki").length, female: officeCharacterRecords.filter((item) => item.gender === "Perempuan").length },
     characters: officeCharacterRecords.map((item) => ({id:item.id,role:item.role,gender:item.gender,location:item.location}))
