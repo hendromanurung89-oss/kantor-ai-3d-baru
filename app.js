@@ -852,6 +852,135 @@
     addBox(0.12, 3.52, 0.055, 6.40, 1.84, z, matMetal, root, 0, 0, 0, false);
   });
 
+  // OFFICE WORKSTATION WING — STAGE 1
+  // Preserve the original office; add a connected east/rear wing for the 14 employee workstations.
+  const workstationWing = new THREE.Group();
+  workstationWing.name = "14 AI Workstation Wing";
+  root.add(workstationWing);
+  const wingCenterX = 15.25, wingCenterZ = 8.90;
+  addBox(17.80, 0.44, 12.50, wingCenterX, -0.26, wingCenterZ, matPlinth, workstationWing, 0, 0, 0, false);
+  addBox(17.80, 0.16, 12.50, wingCenterX, 0.02, wingCenterZ, matConcrete, workstationWing, 0, 0, 0, false);
+  // Full-height transparent perimeter glazing; the west-side passage stays open to the original office.
+  glassFacadeX(6.35, 24.15, 2.65, 3.55);
+  glassFacadeX(6.35, 24.15, 15.15, 3.55);
+  glassFacadeZ(24.15, 2.65, 15.15, 3.55);
+  glassFacadeZ(6.40, 6.25, 15.15, 3.55);
+  addBox(17.80, 0.12, 0.16, wingCenterX, -0.20, 2.65, matMetal, workstationWing, 0, 0, 0, false);
+  addBox(17.80, 0.12, 0.16, wingCenterX, -0.20, 15.15, matMetal, workstationWing, 0, 0, 0, false);
+  addBox(0.16, 0.12, 12.50, 24.15, -0.20, wingCenterZ, matMetal, workstationWing, 0, 0, 0, false);
+
+  const workstationGroups = [
+    { name: "Manajemen", center: 8.15, agents: [{ id: 2, x: 0, z: 8.95 }] },
+    { name: "Penelitian", center: 11.50, agents: [{ id: 3, x: -0.68, z: 7.35 }, { id: 4, x: 0.68, z: 7.35 }, { id: 5, x: 0, z: 10.55 }] },
+    { name: "Penulisan", center: 14.85, agents: [{ id: 6, x: -0.68, z: 7.35 }, { id: 7, x: 0.68, z: 7.35 }, { id: 8, x: 0, z: 10.55 }] },
+    { name: "Kreativitas", center: 18.20, agents: [{ id: 9, x: -0.68, z: 7.35 }, { id: 10, x: 0.68, z: 7.35 }, { id: 11, x: 0, z: 10.55 }] },
+    { name: "Produksi", center: 21.55, agents: [{ id: 12, x: -0.68, z: 7.35 }, { id: 13, x: 0.68, z: 7.35 }, { id: 14, x: -0.68, z: 10.55 }, { id: 15, x: 0.68, z: 10.55 }] }
+  ];
+  const workstationProfiles = [
+    { id: 2, role: "Manajer Operasional" },
+    { id: 3, role: "Peneliti Tema" }, { id: 4, role: "Peneliti Informasi" }, { id: 5, role: "Pemeriksa Fakta" },
+    { id: 6, role: "Penulis Cerita" }, { id: 7, role: "Penulis Naskah" }, { id: 8, role: "Sutradara" },
+    { id: 9, role: "Desainer Visual" }, { id: 10, role: "Ilustrator" }, { id: 11, role: "Animator" },
+    { id: 12, role: "Pengisi Suara AI" }, { id: 13, role: "Editor Video" }, { id: 14, role: "Pemeriksa Kualitas" }, { id: 15, role: "Spesialis Thumbnail & Judul" }
+  ];
+  const workstationInstances = [];
+  workstationGroups.forEach((group) => {
+    const groupZ = 8.90;
+    // Low transparent glass partitions define each team without blocking the top-down view.
+    const sideGlassMat = matGlass;
+    const sideGeo = new THREE.BoxGeometry(0.055, 1.08, 5.80);
+    const endGeo = new THREE.BoxGeometry(3.10, 1.08, 0.055);
+    const leftSide = new THREE.Mesh(sideGeo, sideGlassMat);
+    leftSide.position.set(group.center - 1.55, 0.64, groupZ);
+    workstationWing.add(leftSide);
+    const rightSide = new THREE.Mesh(sideGeo, sideGlassMat);
+    rightSide.position.set(group.center + 1.55, 0.64, groupZ);
+    workstationWing.add(rightSide);
+    const frontSide = new THREE.Mesh(endGeo, sideGlassMat);
+    frontSide.position.set(group.center, 0.64, 6.00);
+    workstationWing.add(frontSide);
+    const rearSide = new THREE.Mesh(endGeo, sideGlassMat);
+    rearSide.position.set(group.center, 0.64, 11.80);
+    workstationWing.add(rearSide);
+    group.agents.forEach((agent) => workstationInstances.push({
+      id: agent.id, x: group.center + agent.x, z: agent.z, group: group.name
+    }));
+  });
+
+  // Repeated furniture uses InstancedMesh to keep draw calls low on Android devices.
+  function addOfficeInstances(name, geometry, material, transforms, colorForItem) {
+    if (!transforms.length) return null;
+    const mesh = new THREE.InstancedMesh(geometry, material, transforms.length);
+    mesh.name = name;
+    const dummy = new THREE.Object3D();
+    transforms.forEach((item, index) => {
+      dummy.position.set(item.x, item.y, item.z);
+      dummy.rotation.set(item.rx || 0, item.ry || 0, item.rz || 0);
+      dummy.scale.set(item.sx || 1, item.sy || 1, item.sz || 1);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(index, dummy.matrix);
+      if (colorForItem) mesh.setColorAt(index, new THREE.Color(colorForItem(item, index)));
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.castShadow = !isMobile;
+    mesh.receiveShadow = !isMobile;
+    workstationWing.add(mesh);
+    return mesh;
+  }
+  const deskTops = [], deskFrames = [], deskLegs = [], monitorFrames = [], monitorScreens = [], monitorStands = [], keyboards = [];
+  const chairSeats = [], chairBacks = [], chairPosts = [], chairBases = [];
+  workstationInstances.forEach((desk) => {
+    const x = desk.x, z = desk.z;
+    deskTops.push({ x, y: 0.99, z });
+    deskFrames.push({ x, y: 0.935, z });
+    [[-0.55,-0.29],[0.55,-0.29],[-0.55,0.29],[0.55,0.29]].forEach(([dx,dz]) => deskLegs.push({ x:x+dx, y:0.49, z:z+dz }));
+    monitorFrames.push({ x, y: 1.34, z: z - 0.265 });
+    monitorScreens.push({ x, y: 1.34, z: z - 0.229 });
+    monitorStands.push({ x, y: 1.115, z: z - 0.265 });
+    keyboards.push({ x, y: 1.045, z: z + 0.12 });
+    chairSeats.push({ x, y: 0.59, z: z + 0.91 });
+    chairBacks.push({ x, y: 0.96, z: z + 1.16 });
+    chairPosts.push({ x, y: 0.31, z: z + 0.91 });
+    chairBases.push({ x, y: 0.105, z: z + 0.91 });
+  });
+  const deskGlassMat = new THREE.MeshPhysicalMaterial({ color: 0xd7efff, transparent: true, opacity: 0.56, roughness: 0.08, metalness: 0.04, clearcoat: 0.9, clearcoatRoughness: 0.08, depthWrite: false });
+  const chairBackMat = new THREE.MeshStandardMaterial({ color: 0x526b82, roughness: 0.82 });
+  addOfficeInstances("14 glass desk tops", new THREE.BoxGeometry(1.22, 0.075, 0.72), deskGlassMat, deskTops);
+  addOfficeInstances("14 metal desk frames", new THREE.BoxGeometry(1.30, 0.055, 0.80), matMetal, deskFrames);
+  addOfficeInstances("56 desk legs", new THREE.BoxGeometry(0.055, 0.82, 0.055), matMetal, deskLegs);
+  addOfficeInstances("14 monitor frames", new THREE.BoxGeometry(0.78, 0.48, 0.055), matScreenFrame, monitorFrames);
+  addOfficeInstances("14 monitor displays", new THREE.BoxGeometry(0.71, 0.40, 0.012), matScreenUI, monitorScreens);
+  addOfficeInstances("14 monitor stands", new THREE.BoxGeometry(0.075, 0.22, 0.075), matMetal, monitorStands);
+  addOfficeInstances("14 keyboards", new THREE.BoxGeometry(0.48, 0.025, 0.15), matScreenFrame, keyboards);
+  addOfficeInstances("14 ergonomic chair seats", new THREE.BoxGeometry(0.60, 0.13, 0.56), matSofa, chairSeats);
+  addOfficeInstances("14 ergonomic chair backs", new THREE.BoxGeometry(0.60, 0.68, 0.12), chairBackMat, chairBacks);
+  addOfficeInstances("14 chair posts", new THREE.CylinderGeometry(0.075, 0.09, 0.43, 8), matMetal, chairPosts);
+  addOfficeInstances("14 chair bases", new THREE.CylinderGeometry(0.29, 0.29, 0.07, 12), matMetal, chairBases);
+
+  // Slim group-name panels are readable from the office overview camera.
+  workstationGroups.forEach((group) => {
+    const labelCanvas = document.createElement("canvas");
+    labelCanvas.width = 512; labelCanvas.height = 128;
+    const ctx = labelCanvas.getContext("2d");
+    ctx.fillStyle = "rgba(15,23,42,0.88)"; ctx.fillRect(0,0,512,128);
+    ctx.fillStyle = "#7dd3fc"; ctx.font = "bold 34px system-ui"; ctx.fillText("AREA " + group.name.toUpperCase(), 24, 52);
+    ctx.fillStyle = "#e2e8f0"; ctx.font = "26px system-ui";
+    const ids = group.agents.map((agent) => "AI " + String(agent.id).padStart(2,"0")).join("  ·  ");
+    ctx.fillText(ids, 24, 94);
+    const texture = new THREE.CanvasTexture(labelCanvas);
+    texture.encoding = THREE.sRGBEncoding;
+    const label = new THREE.Mesh(new THREE.PlaneGeometry(2.35,0.59), new THREE.MeshBasicMaterial({ map:texture, transparent:true, side:THREE.DoubleSide }));
+    label.position.set(group.center, 1.35, 5.98);
+    workstationWing.add(label);
+  });
+  window.officeWorkstations = {
+    count: workstationInstances.length,
+    groups: workstationGroups.map((group) => ({ name: group.name, agents: group.agents.map((agent) => agent.id) })),
+    profiles: workstationProfiles.map((profile) => ({ id: profile.id, role: profile.role }))
+  };
+  // END OFFICE WORKSTATION WING — STAGE 1
+
   // Lighting Mode Presets
   let holoOn = true;
   function setMode(mode) {
