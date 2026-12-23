@@ -203,7 +203,14 @@
     );
     hitArea.position.set(0, height * 0.5, 0.09);
     leaf.add(hitArea);
-    const controller = { name, pivot, target: 0, openAngle, hitArea };
+    const controller = {
+      name, pivot, target: 0, openAngle, hitArea,
+      doorwayX: hingeX + direction * width * 0.5,
+      doorwayZ: hingeZ,
+      autoOpenRadius: 1.65,
+      autoCloseRadius: 2.35,
+      agentsNear: new Set()
+    };
     hitArea.userData.doorController = controller;
     doorControllers.push(controller);
     root.add(pivot);
@@ -407,6 +414,29 @@
   addBox(0.055, 3.18, 0.10, -4.15, 1.72, 1.68, matMetal);
   addBox(0.98, 0.075, 0.10, -4.65, 3.32, 1.68, matMetal);
   createHingedDoor("Pintu ruang rapat", -5.12, 0.10, 1.69, 0.94, 3.12, 1, -1.08);
+
+  // Public bridge for future AI navigation: agents report their world position here.
+  // A door opens when an agent approaches and closes after all agents leave.
+  const officeDoorAgents = new Map();
+  function setOfficeDoor(name, isOpen) {
+    const door = doorControllers.find((item) => item.name === name);
+    if (!door) return false;
+    door.target = isOpen ? door.openAngle : 0;
+    return true;
+  }
+  function updateOfficeAgentPosition(agentId, x, z) {
+    if (agentId == null || !Number.isFinite(x) || !Number.isFinite(z)) return;
+    officeDoorAgents.set(String(agentId), { x, z });
+  }
+  function removeOfficeAgent(agentId) {
+    officeDoorAgents.delete(String(agentId));
+  }
+  window.officeDoorSystem = {
+    setDoor: setOfficeDoor,
+    updateAgentPosition: updateOfficeAgentPosition,
+    removeAgent: removeOfficeAgent,
+    getDoors: () => doorControllers.map((door) => ({ name: door.name, isOpen: Math.abs(door.target) > 0.01 }))
+  };
   // Warm ceiling light strips and acoustic wall panels inside the meeting room.
   addBox(1.95, 0.045, 0.10, -4.75, 3.28, -2.0, matWarmLED, root, 0, 0, 0, false);
   addBox(1.95, 0.045, 0.10, -4.75, 3.28, -1.1, matWarmLED, root, 0, 0, 0, false);
@@ -836,8 +866,17 @@
     if (now - lastFrame < (isMobile ? 25 : 24)) return;
     lastFrame = now;
     if (st.rot && !st.drag) st.gTh += 0.0028;
-    // Smooth, lightweight hinge interpolation; no physics engine is needed.
+    // AI proximity automation: approach opens the door; leaving closes it.
     doorControllers.forEach((door) => {
+      let someoneAtDoor = false;
+      officeDoorAgents.forEach((agent) => {
+        const distance = Math.hypot(agent.x - door.doorwayX, agent.z - door.doorwayZ);
+        if (distance <= door.autoOpenRadius) someoneAtDoor = true;
+      });
+      if (someoneAtDoor) door.target = door.openAngle;
+      else if (door.agentsNear.size || Math.abs(door.pivot.rotation.y) > 0.04) door.target = 0;
+      door.agentsNear.clear();
+      // Smooth, lightweight hinge interpolation; no physics engine is needed.
       const delta = door.target - door.pivot.rotation.y;
       if (Math.abs(delta) > 0.001) door.pivot.rotation.y += delta * 0.16;
       else door.pivot.rotation.y = door.target;
