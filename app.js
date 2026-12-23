@@ -100,6 +100,11 @@
   const matHolo = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false });
   const matHoloSoft = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false });
   const matGlass = new THREE.MeshPhysicalMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.26, roughness: 0.1, depthWrite: false });
+  const matGlassEtch = new THREE.MeshPhysicalMaterial({
+    color: 0xdff7ff, transparent: true, opacity: 0.20,
+    roughness: 0.24, metalness: 0.02, depthWrite: false,
+    side: THREE.DoubleSide
+  });
   const matWindowPane = new THREE.MeshStandardMaterial({ color: 0xdbeafe, emissive: 0xbfdbfe, emissiveIntensity: 0.18, roughness: 0.2 });
 
   // Static Architectural Lighting (Day / Dusk / Night presets)
@@ -413,11 +418,6 @@
 
   // GLASS MEETING ROOM — final architectural detailing (lightweight, no furniture).
   // Subtle etched privacy bands make the glass partition and door read clearly.
-  const matGlassEtch = new THREE.MeshPhysicalMaterial({
-    color: 0xdff7ff, transparent: true, opacity: 0.20,
-    roughness: 0.24, metalness: 0.02, depthWrite: false,
-    side: THREE.DoubleSide
-  });
   addBox(0.018, 0.105, 6.12, -3.005, 1.08, -1.45, matGlassEtch, root, 0, 0, 0, false);
   addBox(0.018, 0.055, 6.12, -3.005, 2.42, -1.45, matGlassEtch, root, 0, 0, 0, false);
   // Fine satin bands on the two fixed glass sidelights and the central door leaf.
