@@ -969,8 +969,7 @@
   glassFacadeX(6.35, 13.20, 22.20, 3.55);
   glassFacadeZ(6.35, 15.15, 22.20, 3.55);
   glassFacadeZ(13.20, 15.15, 22.20, 3.55);
-  glassFacadeX(6.35, 10.45, 15.15, 3.55);
-  glassFacadeX(12.35, 13.20, 15.15, 3.55);
+  // The split south-side facade above is also the room's glass front; keep it single-layered.
   // Executive desk, dual displays and ergonomic manager chair.
   addBox(2.55, 0.10, 1.25, 9.78, 1.02, 18.20, deskGlassMat, managementSuite, 0, 0, 0, false);
   addBox(2.62, 0.055, 1.32, 9.78, 0.94, 18.20, matMetal, managementSuite, 0, 0, 0, false);
