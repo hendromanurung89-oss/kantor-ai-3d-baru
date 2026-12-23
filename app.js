@@ -437,6 +437,8 @@
     });
   }
   const meetingDoor = doorControllers.find((door) => door.name === "Pintu ruang rapat");
+  const managerEntry = doorControllers.find((door) => door.name === "Pintu Ruang Manajer");
+  const bossEntry = doorControllers.find((door) => door.name === "Pintu Ruang Bos AI");
   const bindDoorButton = (id, doors, label) => {
     const button = document.getElementById(id);
     if (!button) return;
@@ -458,7 +460,9 @@
     },
     updateAgentPosition: updateOfficeAgentPosition,
     removeAgent: removeOfficeAgent,
-    getDoors: () => doorControllers.map((door) => ({ name: door.name, isOpen: Math.abs(door.target) > 0.01 }))
+    getDoors: () => doorControllers.map((door) => ({ name: door.name, isOpen: Math.abs(door.target) > 0.01 })),
+    openManagerDoor: (isOpen) => setOfficeDoor("Pintu Ruang Manajer", Boolean(isOpen)),
+    openBossDoor: (isOpen) => setOfficeDoor("Pintu Ruang Bos AI", Boolean(isOpen))
   };
 
   // Lightweight waypoint navigation for future AI character objects.
@@ -967,11 +971,17 @@
   root.add(managementSuite);
   addBox(6.85, 0.42, 7.05, 9.78, -0.25, 18.68, matPlinth, managementSuite, 0, 0, 0, false);
   addBox(6.85, 0.15, 7.05, 9.78, 0.02, 18.68, matConcrete, managementSuite, 0, 0, 0, false);
-  // Glass walls, with a clear opening on the south side aligned to the connecting passage.
+  // Glass walls and a real central entry door on the south side.
+  glassFacadeX(6.35, 9.00, 15.15, 3.55);
+  glassFacadeX(10.55, 13.20, 15.15, 3.55);
   glassFacadeX(6.35, 13.20, 22.20, 3.55);
   glassFacadeZ(6.35, 15.15, 22.20, 3.55);
   glassFacadeZ(13.20, 15.15, 22.20, 3.55);
-  // The split south-side facade above is also the room's glass front; keep it single-layered.
+  addBox(0.10, 3.55, 0.14, 9.00, 1.855, 15.15, matMetal, managementSuite, 0, 0, 0, false);
+  addBox(0.10, 3.55, 0.14, 10.55, 1.855, 15.15, matMetal, managementSuite, 0, 0, 0, false);
+  addBox(1.55, 0.10, 0.16, 9.775, 3.63, 15.15, matMetal, managementSuite, 0, 0, 0, false);
+  addBox(1.55, 0.07, 0.18, 9.775, 0.12, 15.15, matMetal, managementSuite, 0, 0, 0, false);
+  const managementEntryDoor = createHingedDoor("Pintu Ruang Manajer", 9.00, 0.10, 15.15, 1.55, 3.42, 1, -1.12);
   // Executive desk, dual displays and ergonomic manager chair.
   addBox(2.55, 0.10, 1.25, 9.78, 1.02, 18.20, deskGlassMat, managementSuite, 0, 0, 0, false);
   addBox(2.62, 0.055, 1.32, 9.78, 0.94, 18.20, matMetal, managementSuite, 0, 0, 0, false);
@@ -1039,6 +1049,14 @@
   glassFacadeX(14.00,25.50,25.50,3.75);
   glassFacadeZ(14.00,15.15,25.50,3.75);
   glassFacadeZ(25.50,15.15,25.50,3.75);
+  // Wide executive glass entrance with a hinged, touch-operated door leaf.
+  addBox(0.10,3.75,0.14,17.75,1.955,15.15,matFacadeGlass,bossSuite,0,0,0,false);
+  addBox(0.10,3.75,0.14,20.05,1.955,15.15,matFacadeGlass,bossSuite,0,0,0,false);
+  addBox(0.10,3.75,0.14,17.80,1.955,15.15,matMetal,bossSuite,0,0,0,false);
+  addBox(0.10,3.75,0.14,20.00,1.955,15.15,matMetal,bossSuite,0,0,0,false);
+  addBox(2.20,0.10,0.16,18.90,3.83,15.15,matMetal,bossSuite,0,0,0,false);
+  addBox(2.20,0.07,0.18,18.90,0.13,15.15,matMetal,bossSuite,0,0,0,false);
+  const bossEntryDoor = createHingedDoor("Pintu Ruang Bos AI",17.80,0.10,15.15,2.20,3.62,1,-1.12);
   addBox(3.70,0.10,0.10,15.85,0.13,15.15,matMetal,bossSuite,0,0,0,false);
   addBox(5.40,0.10,0.10,22.80,0.13,15.15,matMetal,bossSuite,0,0,0,false);
   // Glass executive desk, dual displays and director chair.
