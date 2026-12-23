@@ -13,7 +13,7 @@
     <div class="panel brand-card"><div class="brand-row"><span class="dot"></span><h1>Kantor AI 3D</h1></div><p class="subtitle">Geser untuk putar · Cubit untuk zoom · Ketuk pintu untuk buka/tutup</p></div>
     <div class="panel mode-bar"><button type="button" data-mode="day" class="mode-btn active">Siang</button><button type="button" data-mode="dusk" class="mode-btn">Senja</button><button type="button" data-mode="night" class="mode-btn">Malam</button></div>
   </header>
-  <main class="hud-bottom"><div class="panel zone-bar"><div class="zone-list"><button type="button" data-zone="all" class="zone-btn active">Semua</button><button type="button" data-zone="meeting" class="zone-btn">Ruang Kaca</button><button type="button" data-zone="lounge" class="zone-btn">Lounge</button><button type="button" data-zone="cafe" class="zone-btn">Kafe &amp; Booth</button><button type="button" data-zone="workstations" class="zone-btn">Area Kerja 14 AI</button></div><div class="zone-actions"><button type="button" id="toggle-holo" class="btn-ghost active-cyan">Hologram: ON</button><button type="button" id="toggle-rotate" class="btn-ghost">Auto-Putar</button><button type="button" id="reset-cam" class="btn-ghost">Reset</button><button type="button" id="door-meeting-toggle" class="btn-ghost door-action">Pintu Rapat: Buka</button></div></div></main>
+  <main class="hud-bottom"><div class="panel zone-bar"><div class="zone-list"><button type="button" data-zone="all" class="zone-btn active">Semua</button><button type="button" data-zone="meeting" class="zone-btn">Ruang Kaca</button><button type="button" data-zone="lounge" class="zone-btn">Lounge</button><button type="button" data-zone="cafe" class="zone-btn">Kafe &amp; Booth</button><button type="button" data-zone="workstations" class="zone-btn">Area Kerja 14 AI</button><button type="button" data-zone="management" class="zone-btn">Ruang Manajemen</button></div><div class="zone-actions"><button type="button" id="toggle-holo" class="btn-ghost active-cyan">Hologram: ON</button><button type="button" id="toggle-rotate" class="btn-ghost">Auto-Putar</button><button type="button" id="reset-cam" class="btn-ghost">Reset</button><button type="button" id="door-meeting-toggle" class="btn-ghost door-action">Pintu Rapat: Buka</button></div></div></main>
   <div id="runtime-status" role="status" style="position:fixed;left:12px;right:12px;top:72px;z-index:30;padding:10px 12px;border-radius:10px;background:#fff;color:#7c2d12;font:12px/1.45 system-ui;display:none;box-shadow:0 3px 14px #0002"></div>
   <script>
     (function () {
@@ -35,7 +35,7 @@
         const script = document.createElement("script");
         script.src = sources[index];
         script.onload = function () {
-          const app = document.createElement("script"); app.src = "app.js?v=45";
+          const app = document.createElement("script"); app.src = "app.js?v=46";
           app.onload = function () { setTimeout(function () { if (!document.querySelector("#canvas-container canvas") && !status.textContent) show("File mesin 3D termuat, tetapi kanvas belum dibuat. Periksa dukungan WebGL pada Chrome Android."); }, 4000); };
           app.onerror = function () { show("File app.js tidak berhasil dimuat dari GitHub Pages."); };
           document.body.appendChild(app);
