@@ -757,7 +757,7 @@
   function animate(now) {
     requestAnimationFrame(animate);
     if (!pageVisible) return;
-    if (now - lastFrame < (isMobile ? 40 : 24)) return;
+    if (now - lastFrame < (isMobile ? 25 : 24)) return;
     lastFrame = now;
     if (st.rot && !st.drag) st.gTh += 0.0028;
     // All holograms animate on Android too; effects use lightweight geometry, no heavy bloom/post-processing.
