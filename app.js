@@ -1249,7 +1249,34 @@
     group.userData.baseY=group.position.y;
     record.live=true;
   });
-  window.officeLiveAI={enabled:true,count:officeCharacterRecords.length,emotions:aiEmotionSet.map(e=>e.key),mode:"idle-motion-and-emotion-reactions"};
+
+  // AUTONOMOUS OFFICE ROUTINE — staggered work, walking, lounge and cafe breaks.
+  const activityBubbles=[{key:"jalan",emoji:"🚶",label:"Berjalan"},{key:"istirahat",emoji:"😌",label:"Istirahat"},{key:"santai",emoji:"☕",label:"Santai"},{key:"kerja",emoji:"💻",label:"Kembali kerja"}];
+  activityBubbles.forEach(e=>{const c=document.createElement("canvas");c.width=256;c.height=128;const x=c.getContext("2d");x.fillStyle="rgba(255,255,255,.97)";x.beginPath();x.roundRect(8,8,240,112,30);x.fill();x.strokeStyle="#7dd3fc";x.lineWidth=6;x.stroke();x.font="64px system-ui, Apple Color Emoji, Segoe UI Emoji";x.textAlign="center";x.textBaseline="middle";x.fillText(e.emoji,70,66);x.fillStyle="#17324f";x.font="bold 25px system-ui";x.fillText(e.label,166,67);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;aiEmotionTextures.set(e.key,t);});
+  const activityPlans=new Map();
+  const activitySpots={lounge:[{x:-1.25,z:-3.05},{x:-0.25,z:-2.65},{x:0.75,z:-3.10},{x:-1.15,z:-4.35},{x:0.55,z:-4.35}],cafe:[{x:3.45,z:-3.15},{x:4.35,z:-2.85},{x:4.95,z:-3.75},{x:3.55,z:-4.35}]};
+  function routeToSharedArea(record,place,index){
+    const p=record.group.position,home={x:p.x,z:p.z};let exit=[];
+    if(record.id===1)exit=[{x:19.75,z:15.75},{x:19.75,z:13.25},{x:7.15,z:13.25}];
+    else if(record.id===2)exit=[{x:9.78,z:15.75},{x:9.78,z:13.25},{x:7.15,z:13.25}];
+    else exit=[{x:Math.max(7.05,Math.min(8.2,home.x)),z:home.z},{x:7.1,z:5}];
+    const common=[{x:6.65,z:4.25},{x:5,z:2.75},{x:3.15,z:1},{x:1.65,z:-1.25}];
+    const spot=activitySpots[place][index%activitySpots[place].length];
+    return {home,path:[...exit,...common,...(place==="lounge"?[{x:.55,z:-2.25},spot]:[{x:3.1,z:-2.35},spot])]};
+  }
+  function activityMood(record,key){const live=record.group.userData.liveAI,e=activityBubbles.find(v=>v.key===key);if(!live||!e)return;live.emotion=key;live.bubble.material.map=aiEmotionTextures.get(key);live.bubble.material.needsUpdate=true;live.bubble.visible=true;live.talkUntil=performance.now()+2600;}
+  function startActivityWalk(record,path,after){const p=activityPlans.get(record.id);p.path=path;p.pathIndex=0;p.afterState=after;p.state="walking";activityMood(record,"jalan");}
+  function homeRoute(plan){return [...plan.path.slice(0,-1).reverse(),plan.home];}
+  officeCharacterRecords.forEach((record,i)=>{const p=record.group.position;activityPlans.set(record.id,{home:{x:p.x,z:p.z},path:[],pathIndex:0,state:"working",afterState:"resting",nextAt:performance.now()+18000+i*3100,until:0,spotIndex:i%5,destination:i%3===0?"cafe":"lounge"});});
+  function tickActivity(record,now){
+    const p=activityPlans.get(record.id);if(!p)return;
+    if(p.state==="working"&&now>=p.nextAt){p.destination=record.id%4===0?"cafe":"lounge";p.spotIndex=(record.id*3+Math.floor(now/1000))%activitySpots[p.destination].length;const r=routeToSharedArea(record,p.destination,p.spotIndex);p.home=r.home;startActivityWalk(record,r.path,"resting");}
+    else if(p.state==="resting"&&now>=p.until)startActivityWalk(record,homeRoute(p),"returning");
+    else if(p.state==="returning"&&now>=p.until){p.state="working";p.nextAt=now+42000+(record.id*791)%26000;activityMood(record,"kerja");}
+  }
+  window.officeActivitySystem={enabled:true,count:officeCharacterRecords.length,getStates:()=>officeCharacterRecords.map(r=>({id:r.id,state:activityPlans.get(r.id)?.state||"working"})),sendToBreak:(id,place="lounge")=>{const r=officeCharacterRecords.find(v=>v.id===Number(id)),p=activityPlans.get(Number(id));if(!r||!p||!activitySpots[place])return false;p.destination=place;p.spotIndex=Number(id)%activitySpots[place].length;const route=routeToSharedArea(r,place,p.spotIndex);p.home=route.home;startActivityWalk(r,route.path,"resting");return true;}};
+  window.officeLiveAI={enabled:true,count:officeCharacterRecords.length,emotions:aiEmotionSet.map(e=>e.key).concat(activityBubbles.map(e=>e.key)),mode:"autonomous-work-walk-break-cafe-routine"};
+
   window.officeCharacters = {
     count: officeCharacterRecords.length,
     style: "Anime 3D imut",
@@ -1422,14 +1449,35 @@
     officeCharacterRecords.forEach((record,index)=>{
       const group=record.group, live=group.userData.liveAI;
       if(!live) return;
+      const activityPlan=activityPlans.get(record.id);
+      if(activityPlan){
+        tickActivity(record,now);
+        if(activityPlan.state==="walking"){
+          const target=activityPlan.path[activityPlan.pathIndex];
+          if(target){const dx=target.x-group.position.x,dz=target.z-group.position.z,dist=Math.hypot(dx,dz),step=1.48*agentDelta;
+            if(dist<=Math.max(step,.075)){group.position.x=target.x;group.position.z=target.z;activityPlan.pathIndex++;
+              if(activityPlan.pathIndex>=activityPlan.path.length){activityPlan.state=activityPlan.afterState;activityPlan.until=now+(activityPlan.afterState==="resting"?18000+(record.id*1700)%16000:900);if(activityPlan.state==="resting")activityMood(record,activityPlan.destination==="cafe"?"santai":"istirahat");}
+            }else if(dist>.0001){group.position.x+=(dx/dist)*step;group.position.z+=(dz/dist)*step;group.rotation.y=Math.atan2(dx,dz);}
+          }
+        }
+        group.userData.liveAI.activity=activityPlan.state;
+      }
       const phase=liveClock*1.45+live.phase;
       group.position.y=group.userData.baseY+Math.sin(phase)*0.018;
       group.rotation.z=Math.sin(liveClock*0.72+live.phase)*0.018;
       if(group.userData.liveHead){group.userData.liveHead.rotation.y=Math.sin(liveClock*0.9+live.phase)*0.14;group.userData.liveHead.rotation.x=Math.sin(liveClock*0.65+live.phase*1.2)*0.065;}
       const typing=Math.sin(liveClock*8.5+live.phase);
+      const activityState=activityPlans.get(record.id)?.state||"working";
       const arms=group.userData.liveLimbs||[];
-      if(arms[0]) arms[0].rotation.x=typing*0.16;
-      if(arms[1]) arms[1].rotation.x=-typing*0.16;
+      if(arms[0]) arms[0].rotation.x=activityState==="walking"?Math.sin(liveClock*7+live.phase)*0.42:typing*0.16;
+      if(arms[1]) arms[1].rotation.x=activityState==="walking"?-Math.sin(liveClock*7+live.phase)*0.42:-typing*0.16;
+      if(activityState==="walking"){
+        if(arms[2]) arms[2].rotation.x=Math.sin(liveClock*8+live.phase)*0.48;
+        if(arms[3]) arms[3].rotation.x=Math.sin(liveClock*8+live.phase+Math.PI)*0.48;
+        if(arms[5]) arms[5].rotation.x=Math.sin(liveClock*8+live.phase+Math.PI)*0.48;
+        if(arms[6]) arms[6].rotation.x=Math.sin(liveClock*8+live.phase)*0.48;
+        group.position.y=group.userData.baseY+Math.abs(Math.sin(liveClock*8+live.phase))*.045;
+      }
       const hands=group.userData.liveHands||[];
       hands.forEach((hand,handIndex)=>{hand.position.y=1.055+Math.max(0,Math.sin(liveClock*8.5+live.phase+handIndex*Math.PI))*0.035;});
       const eyes=group.userData.liveEyes||[];
