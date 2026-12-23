@@ -370,6 +370,32 @@
   addBox(2.05, 0.035, 4.85, -4.75, 0.13, -1.70, matRug, root, 0, 0, 0, false);
   addBox(1.35, 0.62, 0.42, -5.65, 0.43, -2.85, matWoodDark, root, 0, 0, 0, true, true);
 
+  // GLASS MEETING ROOM — final architectural detailing (lightweight, no furniture).
+  // Subtle etched privacy bands make the glass partition and door read clearly.
+  const matGlassEtch = new THREE.MeshPhysicalMaterial({
+    color: 0xdff7ff, transparent: true, opacity: 0.20,
+    roughness: 0.24, metalness: 0.02, depthWrite: false,
+    side: THREE.DoubleSide
+  });
+  addBox(0.018, 0.105, 6.12, -3.005, 1.08, -1.45, matGlassEtch, root, 0, 0, 0, false);
+  addBox(0.018, 0.055, 6.12, -3.005, 2.42, -1.45, matGlassEtch, root, 0, 0, 0, false);
+  // Fine satin bands on the two fixed glass sidelights and the central door leaf.
+  addBox(0.78, 0.105, 0.018, -5.72, 1.60, 1.716, matGlassEtch, root, 0, 0, 0, false);
+  addBox(0.78, 0.105, 0.018, -3.58, 1.60, 1.716, matGlassEtch, root, 0, 0, 0, false);
+  addBox(0.70, 0.095, 0.018, -4.65, 1.60, 1.650, matGlassEtch, root, 0, 0, 0, false);
+  // Refined door threshold, slim frame returns and concealed-looking hinge caps.
+  addBox(1.02, 0.028, 0.14, -4.65, 0.205, 1.66, matMetal, root, 0, 0, 0, false);
+  addBox(0.045, 0.075, 0.12, -5.15, 0.225, 1.66, matWallCap, root, 0, 0, 0, false);
+  addBox(0.045, 0.075, 0.12, -4.15, 0.225, 1.66, matWallCap, root, 0, 0, 0, false);
+  addBox(0.075, 0.11, 0.045, -5.08, 2.86, 1.625, matMetal, root, 0, 0, 0, false);
+  addBox(0.075, 0.11, 0.045, -5.08, 0.72, 1.625, matMetal, root, 0, 0, 0, false);
+  // Discreet floor inlay frames the meeting-room carpet without adding furniture.
+  const matFloorInlay = new THREE.MeshStandardMaterial({ color: 0x777f89, roughness: 0.72, metalness: 0.18 });
+  addBox(0.022, 0.012, 5.02, -5.78, 0.169, -1.70, matFloorInlay, root, 0, 0, 0, false);
+  addBox(0.022, 0.012, 5.02, -3.72, 0.169, -1.70, matFloorInlay, root, 0, 0, 0, false);
+  addBox(2.08, 0.012, 0.022, -4.75, 0.169, -4.21, matFloorInlay, root, 0, 0, 0, false);
+  addBox(2.08, 0.012, 0.022, -4.75, 0.169, 0.81, matFloorInlay, root, 0, 0, 0, false);
+
   // Lounge: large animated holographic display mounted behind the sofa.
   const loungeDisplayCanvas = document.createElement('canvas');
   const loungeDisplayScale = isMobile ? 1 : 2;
