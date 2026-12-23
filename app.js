@@ -193,7 +193,7 @@
     addBox(width, 0.045, 0.10, 0, height - 0.025, 0, matMetal, leaf, 0, 0, 0, false);
     addBox(width, 0.035, 0.10, 0, 0.025, 0, matMetal, leaf, 0, 0, 0, false);
     addBox(width * 0.78, 0.095, 0.018, 0, height * 0.48, 0.052, matGlassEtch, leaf, 0, 0, 0, false);
-    const handleX = -direction * width * 0.30;
+    const handleX = direction * width * 0.30;
     addBox(0.035, 0.52, 0.065, handleX, height * 0.50, 0.075, matMetal, leaf, 0, 0, 0, false);
     addBox(0.13, 0.045, 0.07, handleX, height * 0.50 + 0.22, 0.075, matMetal, leaf, 0, 0, 0, false);
     // Invisible, raycastable touch surface keeps interaction reliable on phones.
