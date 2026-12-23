@@ -1137,6 +1137,7 @@
       mesh.castShadow = !isMobile; mesh.receiveShadow = false;
       group.add(mesh); return mesh;
     };
+    const liveLimbs = [], liveHands = [], liveEyes = [];
     const addLimb = (a,b,radius,color) => {
       const start = new THREE.Vector3(a[0],a[1],a[2]), end = new THREE.Vector3(b[0],b[1],b[2]);
       const delta = new THREE.Vector3().subVectors(end,start);
@@ -1144,7 +1145,7 @@
       mesh.position.copy(start).add(end).multiplyScalar(0.5);
       mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.clone().normalize());
       mesh.scale.set(radius/0.08,delta.length(),radius/0.08);
-      mesh.castShadow = !isMobile; group.add(mesh);
+      mesh.castShadow = !isMobile; group.add(mesh); liveLimbs.push(mesh); return mesh;
     };
     // Seated pose, facing the monitor (toward the front of the desk).
     addPart(characterGeometries.body,palette.outfit,0,1.08,0.02,isMale?0.35:0.31,0.39,0.25);
@@ -1169,7 +1170,7 @@
     }
     // Friendly anime eyes; male eyes are slightly narrower, with distinct brows.
     [-0.095,0.095].forEach((ex) => {
-      addPart(characterGeometries.eye,0xf8fbff,ex,1.755,-0.282,isMale?0.92:1,1,isMale?0.70:0.72);
+      liveEyes.push(addPart(characterGeometries.eye,0xf8fbff,ex,1.755,-0.282,isMale?0.92:1,1,isMale?0.70:0.72));
       addPart(characterGeometries.pupil,0x29364a,ex,1.755,-0.311,isMale?0.92:1,1,0.72);
       addPart(characterGeometries.pupil,0xffffff,ex-0.012,1.772,-0.326,0.38,0.38,0.38);
       if (isMale) addPart(characterGeometries.body,palette.hair,ex,1.825,-0.285,0.70,0.035,0.035);
@@ -1178,7 +1179,7 @@
     // Shoulders, sleeves and hands reaching toward the keyboard.
     [-1,1].forEach((side) => {
       addLimb([side*(isMale?0.24:0.22),1.29,0.00],[side*0.29,1.08,-0.36],0.105,palette.outfit);
-      addPart(characterGeometries.hand,palette.skin,side*0.29,1.055,-0.38,0.78,0.78,0.78);
+      liveHands.push(addPart(characterGeometries.hand,palette.skin,side*0.29,1.055,-0.38,0.78,0.78,0.78));
       addLimb([side*0.14,0.82,0.10],[side*0.16,0.53,-0.34],0.12,palette.pants);
       addLimb([side*0.16,0.53,-0.34],[side*0.16,0.22,-0.34],0.095,palette.pants);
       addPart(characterGeometries.shoe,0x253044,side*0.16,0.15,-0.43,0.16,0.09,0.24);
@@ -1193,6 +1194,7 @@
       addPart(characterGeometries.body,0xf4f6fa,-0.12,1.30,-0.232,0.075,0.15,0.035);
       addPart(characterGeometries.body,0xf4f6fa,0.12,1.30,-0.232,0.075,0.15,0.035);
     }
+    group.userData.liveLimbs=liveLimbs; group.userData.liveHands=liveHands; group.userData.liveEyes=liveEyes;
     parent.add(group);
     return group;
   }
@@ -1423,7 +1425,17 @@
       const phase=liveClock*1.45+live.phase;
       group.position.y=group.userData.baseY+Math.sin(phase)*0.018;
       group.rotation.z=Math.sin(liveClock*0.72+live.phase)*0.018;
-      if(group.userData.liveHead){group.userData.liveHead.rotation.y=Math.sin(liveClock*0.9+live.phase)*0.10;group.userData.liveHead.rotation.x=Math.sin(liveClock*0.65+live.phase*1.2)*0.045;}
+      if(group.userData.liveHead){group.userData.liveHead.rotation.y=Math.sin(liveClock*0.9+live.phase)*0.14;group.userData.liveHead.rotation.x=Math.sin(liveClock*0.65+live.phase*1.2)*0.065;}
+      const typing=Math.sin(liveClock*8.5+live.phase);
+      const arms=group.userData.liveLimbs||[];
+      if(arms[0]) arms[0].rotation.x=typing*0.16;
+      if(arms[1]) arms[1].rotation.x=-typing*0.16;
+      const hands=group.userData.liveHands||[];
+      hands.forEach((hand,handIndex)=>{hand.position.y=1.055+Math.max(0,Math.sin(liveClock*8.5+live.phase+handIndex*Math.PI))*0.035;});
+      const eyes=group.userData.liveEyes||[];
+      const blinkWave=Math.sin(liveClock*1.7+live.phase*2.1);
+      const blink=Math.pow(Math.max(0,Math.cos(liveClock*0.73+live.phase*3.7)),34);
+      eyes.forEach(eye=>{eye.scale.y=1-blink*0.88;});
       if(now>=live.nextMoodAt){
         live.moodIndex=(live.moodIndex+1+Math.floor(Math.random()*3))%aiEmotionSet.length;
         const mood=aiEmotionSet[live.moodIndex];
