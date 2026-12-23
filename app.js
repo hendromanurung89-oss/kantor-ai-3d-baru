@@ -1015,7 +1015,7 @@
   // Orbit Camera Controls
   const getRespR = (b) => { const a = window.innerWidth / window.innerHeight; return a < 0.75 ? b * 1.2 : a < 1 ? b * 1.1 : b; };
   const views = {
-    all: { t: new THREE.Vector3(0,0.9,-0.15), th: Math.PI/4, ph: 0.88, r: 19.5 },
+    all: { t: new THREE.Vector3(9.0,0.9,5.1), th: Math.PI/4, ph: 0.62, r: 62 },
     meeting: { t: new THREE.Vector3(-4.6,1.1,-0.3), th: -0.65, ph: 1.02, r: 10.5 },
     lounge: { t: new THREE.Vector3(-0.3,1.1,-3.9), th: 0.45, ph: 1.08, r: 10.2 },
     cafe: { t: new THREE.Vector3(4.1,1.1,-3.4), th: 0.85, ph: 1.02, r: 11.2 },
@@ -1057,9 +1057,9 @@
   const endCameraGesture = () => { st.drag = false; st.pinch = 0; };
   dom.addEventListener('pointercancel', endCameraGesture);
   dom.addEventListener('lostpointercapture', endCameraGesture);
-  dom.addEventListener('wheel', (e) => { e.preventDefault(); st.gR = Math.max(6.5, Math.min(48, st.gR + e.deltaY * 0.015)); }, { passive: false });
+  dom.addEventListener('wheel', (e) => { e.preventDefault(); st.gR = Math.max(0.4, Math.min(100, st.gR + e.deltaY * 0.015)); }, { passive: false });
   dom.addEventListener('touchstart', (e) => { if (e.touches.length === 2) { st.drag = false; st.pinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); } }, { passive: true });
-  dom.addEventListener('touchmove', (e) => { if (e.touches.length === 2) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (st.pinch > 0) st.gR = Math.max(6.5, Math.min(48, st.gR - (d - st.pinch) * 0.045)); st.pinch = d; } }, { passive: true });
+  dom.addEventListener('touchmove', (e) => { if (e.touches.length === 2) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (st.pinch > 0) st.gR = Math.max(0.4, Math.min(100, st.gR - (d - st.pinch) * 0.045)); st.pinch = d; } }, { passive: true });
   dom.addEventListener('touchend', (e) => { if (e.touches.length < 2) st.pinch = 0; }, { passive: true });
   dom.addEventListener('touchcancel', endCameraGesture, { passive: true });
 
