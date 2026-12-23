@@ -864,11 +864,13 @@
   glassFacadeX(6.35, 24.15, 2.65, 3.55);
   // Rear facade is split to create a dedicated access passage into the separate management suite.
   glassFacadeX(6.35, 10.45, 15.15, 3.55);
-  glassFacadeX(12.35, 24.15, 15.15, 3.55);
+  glassFacadeX(12.35, 17.70, 15.15, 3.55);
+  glassFacadeX(20.10, 24.15, 15.15, 3.55);
   glassFacadeZ(24.15, 2.65, 15.15, 3.55);
   glassFacadeZ(6.40, 6.25, 15.15, 3.55);
   addBox(17.80, 0.12, 0.16, wingCenterX, -0.20, 2.65, matMetal, workstationWing, 0, 0, 0, false);
-  addBox(17.80, 0.12, 0.16, wingCenterX, -0.20, 15.15, matMetal, workstationWing, 0, 0, 0, false);
+  addBox(5.35, 0.12, 0.16, 9.675, -0.20, 15.15, matMetal, workstationWing, 0, 0, 0, false);
+  addBox(4.05, 0.12, 0.16, 22.125, -0.20, 15.15, matMetal, workstationWing, 0, 0, 0, false);
   addBox(0.16, 0.12, 12.50, 24.15, -0.20, wingCenterZ, matMetal, workstationWing, 0, 0, 0, false);
 
   const workstationGroups = [
@@ -995,6 +997,53 @@
   managementSuite.add(managementLabel);
   window.officeManagementSuite = { agentId: 2, role: "Manajer Operasional", separateRoom: true, connectedToOffice: true };
 
+  // DEDICATED BOSS SUITE — separate executive wing connected to the same office.
+  const bossSuite = new THREE.Group();
+  bossSuite.name = "Ruang Khusus Bos AI 01";
+  root.add(bossSuite);
+  addBox(11.50, 0.46, 10.35, 19.75, -0.27, 20.325, matPlinth, bossSuite, 0, 0, 0, false);
+  addBox(11.50, 0.16, 10.35, 19.75, 0.02, 20.325, matConcrete, bossSuite, 0, 0, 0, false);
+  glassFacadeX(14.00,17.70,15.15,3.75);
+  glassFacadeX(20.10,25.50,15.15,3.75);
+  glassFacadeX(14.00,25.50,25.50,3.75);
+  glassFacadeZ(14.00,15.15,25.50,3.75);
+  glassFacadeZ(25.50,15.15,25.50,3.75);
+  addBox(3.70,0.10,0.10,15.85,0.13,15.15,matMetal,bossSuite,0,0,0,false);
+  addBox(5.40,0.10,0.10,22.80,0.13,15.15,matMetal,bossSuite,0,0,0,false);
+  // Glass executive desk, dual displays and director chair.
+  addBox(3.85,0.12,1.62,19.75,1.05,18.00,deskGlassMat,bossSuite,0,0,0,false);
+  addBox(3.92,0.06,1.70,19.75,0.96,18.00,matMetal,bossSuite,0,0,0,false);
+  [[-1.68,-0.68],[1.68,-0.68],[-1.68,0.68],[1.68,0.68]].forEach(([dx,dz])=>addBox(0.08,0.88,0.08,19.75+dx,0.49,18.00+dz,matMetal,bossSuite,0,0,0,false));
+  [-0.93,0.93].forEach((dx)=>{
+    addBox(1.02,0.64,0.075,19.75+dx,1.53,17.38,matScreenFrame,bossSuite,0,0,0,false);
+    addBox(0.92,0.53,0.016,19.75+dx,1.53,17.335,matScreenUI,bossSuite,0,0,0,false);
+  });
+  addBox(0.82,0.18,0.72,19.75,0.70,19.55,matSofa,bossSuite,0,0,0,false);
+  addBox(0.82,0.82,0.16,19.75,1.10,19.86,chairBackMat,bossSuite,0,0,0,false);
+  addCyl(0.10,0.10,0.46,10,19.75,0.34,19.55,matMetal,bossSuite,false);
+  addCyl(0.34,0.34,0.08,14,19.75,0.08,19.55,matMetal,bossSuite,false);
+  // Executive wall dashboard with three displays.
+  [17.35,19.75,22.15].forEach((x)=>{
+    addBox(1.92,1.12,0.10,x,2.02,24.92,matScreenFrame,bossSuite,0,0,0,false);
+    addBox(1.76,0.94,0.016,x,2.02,24.855,matScreenUI,bossSuite,0,0,0,false);
+  });
+  addBox(5.25,0.045,0.10,19.75,3.30,24.72,matWarmLED,bossSuite,0,0,0,false);
+  // Private lounge with modular seating and a glass coffee table.
+  addBox(2.45,0.18,0.72,16.55,0.66,22.70,matSofa,bossSuite,0,0.10,0,false);
+  addBox(0.22,0.68,0.78,15.42,0.91,22.70,matSofaDark,bossSuite,0,0,0,false);
+  addBox(0.22,0.68,0.78,17.68,0.91,22.70,matSofaDark,bossSuite,0,0,0,false);
+  addBox(1.45,0.10,0.88,19.75,0.58,22.62,deskGlassMat,bossSuite,0,0,0,false);
+  addBox(1.48,0.055,0.92,19.75,0.49,22.62,matMetal,bossSuite,0,0,0,false);
+  const bossLabelCanvas=document.createElement("canvas"); bossLabelCanvas.width=640; bossLabelCanvas.height=144;
+  const bossLabelCtx=bossLabelCanvas.getContext("2d");
+  bossLabelCtx.fillStyle="rgba(15,23,42,0.94)"; bossLabelCtx.fillRect(0,0,640,144);
+  bossLabelCtx.fillStyle="#7dd3fc"; bossLabelCtx.font="bold 42px system-ui"; bossLabelCtx.fillText("RUANG KHUSUS BOS AI",22,58);
+  bossLabelCtx.fillStyle="#e2e8f0"; bossLabelCtx.font="28px system-ui"; bossLabelCtx.fillText("AI 01 • DIREKTUR UTAMA",22,108);
+  const bossLabelTexture=new THREE.CanvasTexture(bossLabelCanvas); bossLabelTexture.encoding=THREE.sRGBEncoding;
+  const bossLabel=new THREE.Mesh(new THREE.PlaneGeometry(3.9,0.88),new THREE.MeshBasicMaterial({map:bossLabelTexture,transparent:true,side:THREE.DoubleSide}));
+  bossLabel.position.set(19.75,2.18,15.27); bossSuite.add(bossLabel);
+  window.officeBossSuite={agentId:1,role:"Bos AI",separateRoom:true,connectedToOffice:true,area:119.025};
+
   // LIGHTWEIGHT 3D ANIME OFFICE CHARACTERS — distinct faces, hair and outfit palettes.
   // Characters are seated at their assigned desks; animation and walking routes are a later stage.
   const characterPalette = [
@@ -1033,7 +1082,7 @@
   function createAnimeOfficeCharacter(profile, x, z, paletteIndex, parent = root) {
     const palette = characterPalette[paletteIndex % characterPalette.length];
     // Balanced roster: even-numbered staff are male; odd-numbered staff are female.
-    const gender = profile.id % 2 === 0 ? "Laki-laki" : "Perempuan";
+    const gender = profile.gender || (profile.id % 2 === 0 ? "Laki-laki" : "Perempuan");
     const isMale = gender === "Laki-laki";
     const group = new THREE.Group();
     group.name = "Karakter AI " + String(profile.id).padStart(2,"0") + " — " + gender + " — " + profile.role;
@@ -1115,6 +1164,10 @@
     const managerCharacter = createAnimeOfficeCharacter(managerProfile,9.78,19.40,13,managementSuite);
     officeCharacterRecords.push({id:2,role:managerProfile.role,gender:managerCharacter.userData.gender,group:managerCharacter,location:"Ruang Manajemen"});
   }
+  const bossProfile={id:1,role:"Bos AI",gender:"Laki-laki"};
+  const bossCharacter=createAnimeOfficeCharacter(bossProfile,19.75,19.55,2,bossSuite);
+  bossCharacter.name="Karakter Bos AI 01 — Laki-laki";
+  officeCharacterRecords.push({id:1,role:"Bos AI",gender:bossCharacter.userData.gender,group:bossCharacter,location:"Ruang Khusus Bos"});
   window.officeCharacters = {
     count: officeCharacterRecords.length,
     style: "Anime 3D imut",
@@ -1187,7 +1240,8 @@
     lounge: { t: new THREE.Vector3(-0.3,1.1,-3.9), th: 0.45, ph: 1.08, r: 10.2 },
     cafe: { t: new THREE.Vector3(4.1,1.1,-3.4), th: 0.85, ph: 1.02, r: 11.2 },
     workstations: { t: new THREE.Vector3(17.2,1.05,9.1), th: 0.72, ph: 0.92, r: 23.5 },
-    management: { t: new THREE.Vector3(9.8,1.05,18.6), th: 0.72, ph: 0.92, r: 10.5 }
+    management: { t: new THREE.Vector3(9.8,1.05,18.6), th: 0.72, ph: 0.92, r: 10.5 },
+    boss: { t: new THREE.Vector3(19.75,1.05,20.3), th: 0.72, ph: 0.94, r: 13.2 }
   };
   const st = { th: views.all.th, ph: views.all.ph, r: getRespR(views.all.r), t: views.all.t.clone(), gTh: views.all.th, gPh: views.all.ph, gR: getRespR(views.all.r), gT: views.all.t.clone(), rot: false, drag: false, lx: 0, ly: 0, pinch: 0 };
   const dom = renderer.domElement;
