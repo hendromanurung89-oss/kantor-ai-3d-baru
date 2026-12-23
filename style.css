@@ -227,3 +227,19 @@ button:focus-visible {
   .hud-top { align-items: flex-start; flex-direction: column; } .mode-bar { align-self: flex-end; margin-top: -2px; }
   .zone-list { scrollbar-width: none; } .zone-list::-webkit-scrollbar, .zone-actions::-webkit-scrollbar { display: none; }
 }
+
+/* Door controls: large enough to operate reliably on Android touch screens. */
+.door-action {
+  background: rgba(2, 132, 199, 0.12);
+  color: #075985;
+  border: 1px solid rgba(2, 132, 199, 0.22);
+  min-height: 36px;
+}
+body.dark-ui .door-action {
+  background: rgba(56, 189, 248, 0.18);
+  color: #bae6fd;
+}
+@media (max-width: 800px) {
+  .zone-actions { flex-wrap: wrap; }
+  .door-action { flex: 1 1 auto; min-height: 38px; }
+}
