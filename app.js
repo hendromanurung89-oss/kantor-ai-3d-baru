@@ -1018,7 +1018,8 @@
     all: { t: new THREE.Vector3(0,0.9,-0.15), th: Math.PI/4, ph: 0.88, r: 19.5 },
     meeting: { t: new THREE.Vector3(-4.6,1.1,-0.3), th: -0.65, ph: 1.02, r: 10.5 },
     lounge: { t: new THREE.Vector3(-0.3,1.1,-3.9), th: 0.45, ph: 1.08, r: 10.2 },
-    cafe: { t: new THREE.Vector3(4.1,1.1,-3.4), th: 0.85, ph: 1.02, r: 11.2 }
+    cafe: { t: new THREE.Vector3(4.1,1.1,-3.4), th: 0.85, ph: 1.02, r: 11.2 },
+    workstations: { t: new THREE.Vector3(15.2,1.05,8.9), th: 0.72, ph: 0.92, r: 25.5 }
   };
   const st = { th: views.all.th, ph: views.all.ph, r: getRespR(views.all.r), t: views.all.t.clone(), gTh: views.all.th, gPh: views.all.ph, gR: getRespR(views.all.r), gT: views.all.t.clone(), rot: false, drag: false, lx: 0, ly: 0, pinch: 0 };
   const dom = renderer.domElement;
