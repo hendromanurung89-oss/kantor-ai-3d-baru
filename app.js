@@ -280,8 +280,6 @@
   addBox(2.65, 0.13, 0.88, 0, 3.82, -6.52, matWhite, root, 0, 0, 0, false, true);
   addBox(2.30, 0.035, 0.055, 0, 3.73, -6.53, matWarmLED, root, 0, 0, 0, false);
   addBox(2.04, 0.035, 0.18, 0, 0.19, -6.2, matMetal, root, 0, 0, 0, false);
-  createHingedDoor("Pintu masuk utama kiri", -1.0, 0.20, -6.18, 0.95, 3.28, 1, -1.02);
-  createHingedDoor("Pintu masuk utama kanan", 1.0, 0.20, -6.18, 0.95, 3.28, -1, 1.02);
   glassFacadeZ(6.4, -6.1, -2.2, 3.55);
 
   const addRail = (x1, z1, x2, z2) => {
@@ -446,7 +444,6 @@
       door.manualOverrideUntil = performance.now() + 5000;
     });
   }
-  const mainEntranceDoors = doorControllers.filter((door) => door.name.startsWith("Pintu masuk utama"));
   const meetingDoor = doorControllers.find((door) => door.name === "Pintu ruang rapat");
   const bindDoorButton = (id, doors, label) => {
     const button = document.getElementById(id);
@@ -458,7 +455,6 @@
       button.setAttribute("aria-pressed", String(open));
     });
   };
-  bindDoorButton("door-main-toggle", mainEntranceDoors, "Pintu Utama");
   bindDoorButton("door-meeting-toggle", meetingDoor ? [meetingDoor] : [], "Pintu Ruang Rapat");
   window.officeDoorSystem = {
     setDoor: (name, isOpen) => {
