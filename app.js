@@ -1147,35 +1147,41 @@
       mesh.scale.set(radius/0.08,delta.length(),radius/0.08);
       mesh.castShadow = !isMobile; group.add(mesh); liveLimbs.push(mesh); return mesh;
     };
-    // Seated pose, facing the monitor (toward the front of the desk).
-    addPart(characterGeometries.body,palette.outfit,0,1.08,0.02,isMale?0.35:0.31,0.39,0.25);
-    addPart(characterGeometries.neck,palette.skin,0,1.43,-0.01,isMale?1.08:0.92,1,1);
-    const headMesh=addPart(characterGeometries.head,palette.skin,0,1.73,-0.04,isMale?0.96:1.0,0.98,0.94);
+    // Chibi 3D reference look: oversized round head, large glossy eyes, rosy cheeks and polished office clothes.
+    addPart(characterGeometries.body,palette.outfit,0,1.03,0.02,isMale?0.34:0.32,0.38,0.25);
+    addPart(characterGeometries.neck,palette.skin,0,1.39,-0.01,1,1,1);
+    const headMesh=addPart(characterGeometries.head,palette.skin,0,1.76,-0.04,isMale?1.42:1.46,1.42,1.28);
     group.userData.liveHead=headMesh;
-    addPart(characterGeometries.hair,palette.hair,0,1.91,-0.015,isMale?1.00:1.02,isMale?0.46:0.55,1.02);
-    const hairStyle = profile.id % 4;
-    if (isMale) {
-      // Clearly masculine short cuts: side part, textured crop, swept fringe or short quiff.
-      addPart(characterGeometries.body,palette.hair,hairStyle===1?-0.12:0.10,1.80,-0.255,0.42,0.13,0.15);
-      if (hairStyle===0) addPart(characterGeometries.body,palette.hair,-0.23,1.78,0.005,0.14,0.23,0.18);
-      if (hairStyle===1) addPart(characterGeometries.body,palette.hair,0.23,1.78,0.005,0.14,0.23,0.18);
-      if (hairStyle===2) addPart(characterGeometries.body,palette.hair,0.02,2.02,0.08,0.22,0.20,0.18);
-      if (hairStyle===3) addPart(characterGeometries.body,palette.hair,-0.08,2.00,0.10,0.20,0.17,0.17);
-    } else {
-      // Feminine styles: longer side locks and varied fringe silhouettes.
-      addPart(characterGeometries.body,palette.hair,hairStyle===1?-0.13:0.12,1.79,-0.265,0.42,0.18,0.18);
-      if (hairStyle===0 || hairStyle===2) addPart(characterGeometries.body,palette.hair,-0.25,1.66,0.015,0.22,0.58,0.23);
-      if (hairStyle===1 || hairStyle===3) addPart(characterGeometries.body,palette.hair,0.25,1.66,0.015,0.22,0.58,0.23);
-      if (hairStyle===2) addPart(characterGeometries.body,palette.hair,0.18,2.02,0.12,0.22,0.30,0.22);
+    // Soft round hair cap with a large swept forelock, matching the supplied chibi references.
+    addPart(characterGeometries.hair,palette.hair,0,2.02,0.015,1.52,0.86,1.42);
+    const hairStyle=profile.id%5;
+    if(isMale){
+      addPart(characterGeometries.body,palette.hair,0.02,2.18,-0.18,0.44,0.25,0.22);
+      addPart(characterGeometries.body,palette.hair,hairStyle%2===0?-0.27:0.27,1.91,-0.02,0.28,0.35,0.27);
+      if(hairStyle===1||hairStyle===4)addPart(characterGeometries.body,palette.hair,-0.06,2.30,0.04,0.28,0.20,0.24);
+    }else{
+      // Long wavy side locks, with different parting and bun/ponytail variations.
+      addPart(characterGeometries.body,palette.hair,-0.29,1.77,0.02,0.25,0.80,0.27);
+      addPart(characterGeometries.body,palette.hair,0.29,1.77,0.02,0.25,0.80,0.27);
+      addPart(characterGeometries.body,palette.hair,hairStyle%2===0?-0.12:0.12,2.15,-0.19,0.52,0.25,0.22);
+      if(hairStyle===2||hairStyle===4)addPart(characterGeometries.body,palette.hair,0.04,2.35,0.08,0.27,0.29,0.27);
     }
-    // Friendly anime eyes; male eyes are slightly narrower, with distinct brows.
-    [-0.095,0.095].forEach((ex) => {
-      liveEyes.push(addPart(characterGeometries.eye,0xf8fbff,ex,1.755,-0.282,isMale?0.92:1,1,isMale?0.70:0.72));
-      addPart(characterGeometries.pupil,0x29364a,ex,1.755,-0.311,isMale?0.92:1,1,0.72);
-      addPart(characterGeometries.pupil,0xffffff,ex-0.012,1.772,-0.326,0.38,0.38,0.38);
-      if (isMale) addPart(characterGeometries.body,palette.hair,ex,1.825,-0.285,0.70,0.035,0.035);
+    // Large brown irises and bright catchlights.
+    [-0.145,0.145].forEach((ex)=>{
+      liveEyes.push(addPart(characterGeometries.eye,0xfffbf6,ex,1.80,-0.365,1.28,1.35,0.78));
+      addPart(characterGeometries.pupil,0x4b2b20,ex,1.80,-0.405,1.28,1.28,0.82);
+      addPart(characterGeometries.pupil,0xc88732,ex,1.765,-0.421,0.88,0.58,0.42);
+      addPart(characterGeometries.pupil,0x151b2a,ex,1.815,-0.438,0.75,0.88,0.45);
+      addPart(characterGeometries.pupil,0xffffff,ex-0.035,1.855,-0.452,0.30,0.30,0.30);
+      addPart(characterGeometries.body,palette.hair,ex,2.00,-0.355,0.34,0.045,0.045);
+      // Thick round eyeglass rims and bridge.
+      const rim=new THREE.Mesh(new THREE.TorusGeometry(0.115,0.014,6,20),characterMaterial(0x202735));
+      rim.position.set(ex,1.80,-0.455); rim.scale.set(1.24,1.18,1); group.add(rim);
     });
-    addPart(characterGeometries.body,0x9c5960,0,1.655,-0.292,0.13,0.025,0.025);
+    addPart(characterGeometries.body,0xefa58f,0,1.67,-0.405,0.085,0.075,0.065);
+    addPart(characterGeometries.body,0xf19b9b,-0.255,1.68,-0.335,0.17,0.11,0.045);
+    addPart(characterGeometries.body,0xf19b9b,0.255,1.68,-0.335,0.17,0.11,0.045);
+    addPart(characterGeometries.body,palette.hair,0,1.59,-0.395,0.12,0.018,0.018);
     // Shoulders, sleeves and hands reaching toward the keyboard.
     [-1,1].forEach((side) => {
       addLimb([side*(isMale?0.24:0.22),1.29,0.00],[side*0.29,1.08,-0.36],0.105,palette.outfit);
@@ -1185,14 +1191,17 @@
       addPart(characterGeometries.shoe,0x253044,side*0.16,0.15,-0.43,0.16,0.09,0.24);
     });
     // Tailored outfit details make both character designs read clearly at a glance.
-    if (isMale) {
-      addPart(characterGeometries.body,palette.accent,0,1.245,-0.238,0.055,0.22,0.045);
-      addPart(characterGeometries.body,0xf4f6fa,-0.075,1.365,-0.236,0.075,0.10,0.035);
-      addPart(characterGeometries.body,0xf4f6fa,0.075,1.365,-0.236,0.075,0.10,0.035);
-    } else {
-      addPart(characterGeometries.body,palette.accent,0,1.365,-0.235,0.11,0.12,0.045);
-      addPart(characterGeometries.body,0xf4f6fa,-0.12,1.30,-0.232,0.075,0.15,0.035);
-      addPart(characterGeometries.body,0xf4f6fa,0.12,1.30,-0.232,0.075,0.15,0.035);
+    if(isMale){
+      // White shirt, jacket lapels and a clear red tie like the male reference.
+      addPart(characterGeometries.body,0xf8f7f4,0,1.20,-0.235,0.17,0.24,0.035);
+      addPart(characterGeometries.body,0xc94b39,0,1.20,-0.285,0.055,0.20,0.035);
+      addPart(characterGeometries.body,0xf8f7f4,-0.075,1.39,-0.27,0.08,0.10,0.035);
+      addPart(characterGeometries.body,0xf8f7f4,0.075,1.39,-0.27,0.08,0.10,0.035);
+    }else{
+      addPart(characterGeometries.body,0xf8f7f4,0,1.22,-0.235,0.18,0.23,0.035);
+      addPart(characterGeometries.body,palette.accent,0,1.31,-0.285,0.035,0.14,0.03);
+      addPart(characterGeometries.body,0xf8f7f4,-0.12,1.30,-0.27,0.075,0.15,0.035);
+      addPart(characterGeometries.body,0xf8f7f4,0.12,1.30,-0.27,0.075,0.15,0.035);
     }
     group.userData.liveLimbs=liveLimbs; group.userData.liveHands=liveHands; group.userData.liveEyes=liveEyes;
     parent.add(group);
