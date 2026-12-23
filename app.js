@@ -269,17 +269,9 @@
     [z1, z2].forEach(z => addBox(0.12, height, 0.10, x, height / 2 + 0.08, z, matMetal));
     for (let z = z1 + 1.55; z < z2 - 0.4; z += 1.55) addBox(0.12, height, 0.055, x, height / 2 + 0.08, z, matMetal);
   }
-  // Split the front glazing around a real double-leaf entrance.
-  glassFacadeX(-6.25, -1.08, -6.2, 3.55);
-  glassFacadeX(1.08, 6.25, -6.2, 3.55);
+  // Continuous front glass facade: the main entrance has no door and no open gap.
+  glassFacadeX(-6.25, 6.25, -6.2, 3.55);
   glassFacadeZ(-6.4, -6.1, 2.7, 3.55);
-  // Main entrance portal, recessed threshold and a compact architectural canopy.
-  addBox(0.12, 3.58, 0.16, -1.06, 1.86, -6.2, matMetal, root, 0, 0, 0, false);
-  addBox(0.12, 3.58, 0.16, 1.06, 1.86, -6.2, matMetal, root, 0, 0, 0, false);
-  addBox(2.24, 0.14, 0.18, 0, 3.58, -6.2, matMetal, root, 0, 0, 0, false);
-  addBox(2.65, 0.13, 0.88, 0, 3.82, -6.52, matWhite, root, 0, 0, 0, false, true);
-  addBox(2.30, 0.035, 0.055, 0, 3.73, -6.53, matWarmLED, root, 0, 0, 0, false);
-  addBox(2.04, 0.035, 0.18, 0, 0.19, -6.2, matMetal, root, 0, 0, 0, false);
   glassFacadeZ(6.4, -6.1, -2.2, 3.55);
 
   const addRail = (x1, z1, x2, z2) => {
