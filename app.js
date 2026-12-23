@@ -465,6 +465,12 @@
 
   // Lounge
   addBox(3.2, 0.03, 2.6, -0.3, 0.125, -3.8, matRug, root, 0, 0, 0, false);
+  // Subtle inset border defines the lounge rug without adding furniture or clutter.
+  const loungeRugEdge = new THREE.MeshStandardMaterial({ color: 0x7e8994, roughness: 0.96 });
+  addBox(3.02, 0.012, 0.025, -0.3, 0.146, -5.075, loungeRugEdge, root, 0, 0, 0, false);
+  addBox(3.02, 0.012, 0.025, -0.3, 0.146, -2.525, loungeRugEdge, root, 0, 0, 0, false);
+  addBox(0.025, 0.012, 2.55, -1.81, 0.146, -3.8, loungeRugEdge, root, 0, 0, 0, false);
+  addBox(0.025, 0.012, 2.55, 1.21, 0.146, -3.8, loungeRugEdge, root, 0, 0, 0, false);
   // Former lounge green wall and foliage removed; wall area left clear.
 
   // Curved three-module blue-grey lounge sofa, facing the holographic display.
@@ -525,6 +531,22 @@
     loungeSofa.add(arm);
   });
 
+  // Fine upholstery stitching and a low-profile curved base reveal finish the lounge sofa.
+  const sofaStitchMat = new THREE.MeshStandardMaterial({ color: 0xb5c2ce, roughness: 0.88 });
+  [-0.88, 0, 0.88].forEach((angle) => {
+    const seam = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.012, 0.014), sofaStitchMat);
+    seam.position.set(Math.sin(angle) * 0.82, 0.515, Math.cos(angle) * 0.82);
+    seam.rotation.y = angle;
+    loungeSofa.add(seam);
+  });
+  const sofaBaseReveal = new THREE.Mesh(
+    new THREE.TorusGeometry(1.37, 0.022, 6, 40, Math.PI),
+    loungeSofaBaseMat
+  );
+  sofaBaseReveal.rotation.x = Math.PI / 2;
+  sofaBaseReveal.position.y = 0.075;
+  loungeSofa.add(sofaBaseReveal);
+
   root.add(loungeSofa);
 
   // Low modern coffee table placed directly in front of the lounge sofa.
@@ -544,6 +566,15 @@
   coffeeFoot.position.y = 0.075;
   coffeeFoot.castShadow = coffeeFoot.receiveShadow = true;
   loungeCoffeeTable.add(coffeeFoot);
+  // A slim metal perimeter ring makes the transparent glass edge legible from above.
+  const coffeeGlassRim = new THREE.Mesh(new THREE.TorusGeometry(0.685, 0.018, 6, 40), coffeeBaseMat);
+  coffeeGlassRim.rotation.x = Math.PI / 2;
+  coffeeGlassRim.position.y = 0.545;
+  loungeCoffeeTable.add(coffeeGlassRim);
+  // Small machined collar between the pedestal and the glass top.
+  const coffeeCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.045, 20), matWallCap);
+  coffeeCollar.position.y = 0.425;
+  loungeCoffeeTable.add(coffeeCollar);
   root.add(loungeCoffeeTable);
   // Cafe kitchen storage: two compact cabinet modules against the rear glass wall.
   [3.55, 5.05].forEach((bx, idx) => {
