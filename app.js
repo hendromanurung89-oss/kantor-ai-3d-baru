@@ -984,15 +984,46 @@
   addBox(0.66,0.62,0.14,9.78,0.91,19.66,chairBackMat,managementSuite,0,0,0,false);
   addCyl(0.08,0.08,0.42,8,9.78,0.30,19.40,matMetal,managementSuite,false);
   addCyl(0.28,0.28,0.07,12,9.78,0.08,19.40,matMetal,managementSuite,false);
-  const managementLabelCanvas = document.createElement("canvas");
-  managementLabelCanvas.width = 512; managementLabelCanvas.height = 128;
-  const managementLabelCtx = managementLabelCanvas.getContext("2d");
-  managementLabelCtx.fillStyle = "rgba(15,23,42,0.92)"; managementLabelCtx.fillRect(0,0,512,128);
-  managementLabelCtx.fillStyle = "#7dd3fc"; managementLabelCtx.font = "bold 38px system-ui"; managementLabelCtx.fillText("RUANG MANAJEMEN",20,52);
-  managementLabelCtx.fillStyle = "#e2e8f0"; managementLabelCtx.font = "27px system-ui"; managementLabelCtx.fillText("AI 02 • MANAJER OPERASIONAL",20,96);
-  const managementLabelTexture = new THREE.CanvasTexture(managementLabelCanvas);
-  managementLabelTexture.encoding = THREE.sRGBEncoding;
-  const managementLabel = new THREE.Mesh(new THREE.PlaneGeometry(3.25,0.82),new THREE.MeshBasicMaterial({map:managementLabelTexture,transparent:true,side:THREE.DoubleSide}));
+  // Transparent typography helper: labels are text only, never mounted on dark boards.
+  function createFloatingOfficeLabel(lines, planeWidth, planeHeight, fontSizes) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 768; canvas.height = 192;
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const first = lines[0] || "";
+    const second = lines[1] || "";
+    const drawOutlined = (text, y, font, color) => {
+      ctx.font = font;
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 12;
+      ctx.strokeStyle = "rgba(255,255,255,0.96)";
+      ctx.strokeText(text,384,y,720);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "rgba(15,35,58,0.88)";
+      ctx.strokeText(text,384,y,720);
+      ctx.fillStyle = color;
+      ctx.fillText(text,384,y,720);
+    };
+    drawOutlined(first,62,"bold " + (fontSizes?.[0] || 46) + "px system-ui","#087ca8");
+    if (second) {
+      let size = fontSizes?.[1] || 34;
+      ctx.font = "600 " + size + "px system-ui";
+      while (ctx.measureText(second).width > 710 && size > 19) {
+        size -= 1;
+        ctx.font = "600 " + size + "px system-ui";
+      }
+      drawOutlined(second,137,"600 " + size + "px system-ui","#172b43");
+    }
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.encoding = THREE.sRGBEncoding;
+    texture.minFilter = THREE.LinearFilter;
+    const material = new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide,depthWrite:false,toneMapped:false});
+    return new THREE.Mesh(new THREE.PlaneGeometry(planeWidth,planeHeight),material);
+  }
+
+  const managementLabel = createFloatingOfficeLabel(["RUANG MANAJEMEN","AI 02 • MANAJER OPERASIONAL"],3.45,0.86,[46,32]);
   managementLabel.position.set(9.78,2.15,15.28);
   managementSuite.add(managementLabel);
   window.officeManagementSuite = { agentId: 2, role: "Manajer Operasional", separateRoom: true, connectedToOffice: true };
@@ -1034,13 +1065,7 @@
   addBox(0.22,0.68,0.78,17.68,0.91,22.70,matSofaDark,bossSuite,0,0,0,false);
   addBox(1.45,0.10,0.88,19.75,0.58,22.62,deskGlassMat,bossSuite,0,0,0,false);
   addBox(1.48,0.055,0.92,19.75,0.49,22.62,matMetal,bossSuite,0,0,0,false);
-  const bossLabelCanvas=document.createElement("canvas"); bossLabelCanvas.width=640; bossLabelCanvas.height=144;
-  const bossLabelCtx=bossLabelCanvas.getContext("2d");
-  bossLabelCtx.fillStyle="rgba(15,23,42,0.94)"; bossLabelCtx.fillRect(0,0,640,144);
-  bossLabelCtx.fillStyle="#7dd3fc"; bossLabelCtx.font="bold 42px system-ui"; bossLabelCtx.fillText("RUANG KHUSUS BOS AI",22,58);
-  bossLabelCtx.fillStyle="#e2e8f0"; bossLabelCtx.font="28px system-ui"; bossLabelCtx.fillText("AI 01 • DIREKTUR UTAMA",22,108);
-  const bossLabelTexture=new THREE.CanvasTexture(bossLabelCanvas); bossLabelTexture.encoding=THREE.sRGBEncoding;
-  const bossLabel=new THREE.Mesh(new THREE.PlaneGeometry(3.9,0.88),new THREE.MeshBasicMaterial({map:bossLabelTexture,transparent:true,side:THREE.DoubleSide}));
+  const bossLabel=createFloatingOfficeLabel(["RUANG KHUSUS BOS AI","AI 01 • DIREKTUR UTAMA"],4.0,0.90,[48,34]);
   bossLabel.position.set(19.75,2.18,15.27); bossSuite.add(bossLabel);
   window.officeBossSuite={agentId:1,role:"Bos AI",separateRoom:true,connectedToOffice:true,area:119.025};
 
@@ -1178,21 +1203,23 @@
 
 
 
-  // Slim group-name panels are readable from the office overview camera.
+  // Group titles are clean floating typography with transparent backgrounds.
   workstationGroups.forEach((group) => {
-    const labelCanvas = document.createElement("canvas");
-    labelCanvas.width = 512; labelCanvas.height = 128;
-    const ctx = labelCanvas.getContext("2d");
-    ctx.fillStyle = "rgba(15,23,42,0.88)"; ctx.fillRect(0,0,512,128);
-    ctx.fillStyle = "#7dd3fc"; ctx.font = "bold 34px system-ui"; ctx.fillText("AREA " + group.name.toUpperCase(), 24, 52);
-    ctx.fillStyle = "#e2e8f0"; ctx.font = "26px system-ui";
     const ids = group.agents.map((agent) => "AI " + String(agent.id).padStart(2,"0")).join("  ·  ");
-    ctx.fillText(ids, 24, 94);
-    const texture = new THREE.CanvasTexture(labelCanvas);
-    texture.encoding = THREE.sRGBEncoding;
-    const label = new THREE.Mesh(new THREE.PlaneGeometry(2.35,0.59), new THREE.MeshBasicMaterial({ map:texture, transparent:true, side:THREE.DoubleSide }));
-    label.position.set(group.center, 1.35, 5.98);
+    const label = createFloatingOfficeLabel(["AREA " + group.name.toUpperCase(),ids],2.55,0.62,[38,27]);
+    label.position.set(group.center,1.40,5.98);
     workstationWing.add(label);
+  });
+
+  // Every AI receives a clear floating name/role label above the character.
+  officeCharacterRecords.forEach((record) => {
+    const label = createFloatingOfficeLabel(
+      ["AI " + String(record.id).padStart(2,"0"),record.role],
+      1.62,0.43,[34,25]
+    );
+    label.position.set(0,2.42,-0.18);
+    record.group.add(label);
+    record.nameLabel = label;
   });
   window.officeWorkstations = {
     count: workstationInstances.length,
