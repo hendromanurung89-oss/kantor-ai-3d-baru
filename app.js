@@ -1149,7 +1149,8 @@
     // Seated pose, facing the monitor (toward the front of the desk).
     addPart(characterGeometries.body,palette.outfit,0,1.08,0.02,isMale?0.35:0.31,0.39,0.25);
     addPart(characterGeometries.neck,palette.skin,0,1.43,-0.01,isMale?1.08:0.92,1,1);
-    addPart(characterGeometries.head,palette.skin,0,1.73,-0.04,isMale?0.96:1.0,0.98,0.94);
+    const headMesh=addPart(characterGeometries.head,palette.skin,0,1.73,-0.04,isMale?0.96:1.0,0.98,0.94);
+    group.userData.liveHead=headMesh;
     addPart(characterGeometries.hair,palette.hair,0,1.91,-0.015,isMale?1.00:1.02,isMale?0.46:0.55,1.02);
     const hairStyle = profile.id % 4;
     if (isMale) {
@@ -1211,6 +1212,42 @@
   const bossCharacter=createAnimeOfficeCharacter(bossProfile,19.75,19.55,2,bossSuite);
   bossCharacter.name="Karakter Bos AI 01 — Laki-laki";
   officeCharacterRecords.push({id:1,role:"Bos AI",gender:bossCharacter.userData.gender,group:bossCharacter,location:"Ruang Khusus Bos"});
+  // LIVE AI LIFE SYSTEM — subtle idle motion and expressive reaction bubbles for all 15 AI.
+  const aiEmotionSet = [
+    {key:"bicara",emoji:"💬",label:"Berbicara"},
+    {key:"senang",emoji:"😊",label:"Senang"},
+    {key:"gembira",emoji:"😄",label:"Gembira"},
+    {key:"ketawa",emoji:"😂",label:"Tertawa"},
+    {key:"berpikir",emoji:"🤔",label:"Berpikir"},
+    {key:"fokus",emoji:"🎯",label:"Fokus"},
+    {key:"ngantuk",emoji:"😴",label:"Mengantuk"},
+    {key:"capek",emoji:"😮‍💨",label:"Lelah"},
+    {key:"sedih",emoji:"😢",label:"Sedih"},
+    {key:"marah",emoji:"😠",label:"Kesal"},
+    {key:"terkejut",emoji:"😲",label:"Terkejut"},
+    {key:"semangat",emoji:"✨",label:"Semangat"}
+  ];
+  const aiEmotionTextures = new Map();
+  aiEmotionSet.forEach((emotion) => {
+    const canvas = document.createElement("canvas"); canvas.width=256; canvas.height=128;
+    const ctx=canvas.getContext("2d");
+    ctx.fillStyle="rgba(255,255,255,0.96)"; ctx.beginPath(); ctx.roundRect(8,8,240,112,30); ctx.fill();
+    ctx.strokeStyle="#7dd3fc"; ctx.lineWidth=6; ctx.stroke();
+    ctx.font="64px system-ui, Apple Color Emoji, Segoe UI Emoji"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText(emotion.emoji,70,66);
+    ctx.fillStyle="#17324f"; ctx.font="bold 25px system-ui"; ctx.fillText(emotion.label,166,67);
+    const texture=new THREE.CanvasTexture(canvas); texture.encoding=THREE.sRGBEncoding;
+    aiEmotionTextures.set(emotion.key,texture);
+  });
+  officeCharacterRecords.forEach((record,index) => {
+    const group=record.group;
+    const bubble=new THREE.Sprite(new THREE.SpriteMaterial({map:aiEmotionTextures.get("fokus"),transparent:true,depthWrite:false}));
+    bubble.scale.set(1.12,0.56,1); bubble.position.set(0,3.02,-0.16); bubble.visible=false; group.add(bubble);
+    group.userData.liveAI={phase:index*1.73,bubble,nextMoodAt:performance.now()+1800+index*520,moodIndex:index%aiEmotionSet.length,emotion:"fokus",talkUntil:0};
+    group.userData.baseY=group.position.y;
+    record.live=true;
+  });
+  window.officeLiveAI={enabled:true,count:officeCharacterRecords.length,emotions:aiEmotionSet.map(e=>e.key),mode:"idle-motion-and-emotion-reactions"};
   window.officeCharacters = {
     count: officeCharacterRecords.length,
     style: "Anime 3D imut",
@@ -1377,6 +1414,26 @@
         }
       }
       updateOfficeAgentPosition(id, agent.object.position.x, agent.object.position.z);
+    });
+    // Gentle breathing, head movement and staggered emotion/talking reactions for every AI.
+    const liveClock=now/1000;
+    officeCharacterRecords.forEach((record,index)=>{
+      const group=record.group, live=group.userData.liveAI;
+      if(!live) return;
+      const phase=liveClock*1.45+live.phase;
+      group.position.y=group.userData.baseY+Math.sin(phase)*0.018;
+      group.rotation.z=Math.sin(liveClock*0.72+live.phase)*0.018;
+      if(group.userData.liveHead){group.userData.liveHead.rotation.y=Math.sin(liveClock*0.9+live.phase)*0.10;group.userData.liveHead.rotation.x=Math.sin(liveClock*0.65+live.phase*1.2)*0.045;}
+      if(now>=live.nextMoodAt){
+        live.moodIndex=(live.moodIndex+1+Math.floor(Math.random()*3))%aiEmotionSet.length;
+        const mood=aiEmotionSet[live.moodIndex];
+        live.emotion=mood.key; live.bubble.material.map=aiEmotionTextures.get(mood.key); live.bubble.material.needsUpdate=true;
+        live.bubble.visible=true; live.talkUntil=now+1800+Math.random()*1500;
+        live.nextMoodAt=now+5200+Math.random()*6500;
+      }
+      live.bubble.visible=now<live.talkUntil;
+      live.bubble.position.y=3.02+Math.sin(phase*1.8)*0.045;
+      live.bubble.material.rotation=Math.sin(phase*0.8)*0.035;
     });
     // AI proximity opens doors; manual taps/buttons remain open briefly and reliably.
     doorControllers.forEach((door) => {
