@@ -862,7 +862,9 @@
   addBox(17.80, 0.16, 12.50, wingCenterX, 0.02, wingCenterZ, matConcrete, workstationWing, 0, 0, 0, false);
   // Full-height transparent perimeter glazing; the west-side passage stays open to the original office.
   glassFacadeX(6.35, 24.15, 2.65, 3.55);
-  glassFacadeX(6.35, 24.15, 15.15, 3.55);
+  // Rear facade is split to create a dedicated access passage into the separate management suite.
+  glassFacadeX(6.35, 10.45, 15.15, 3.55);
+  glassFacadeX(12.35, 24.15, 15.15, 3.55);
   glassFacadeZ(24.15, 2.65, 15.15, 3.55);
   glassFacadeZ(6.40, 6.25, 15.15, 3.55);
   addBox(17.80, 0.12, 0.16, wingCenterX, -0.20, 2.65, matMetal, workstationWing, 0, 0, 0, false);
@@ -870,7 +872,6 @@
   addBox(0.16, 0.12, 12.50, 24.15, -0.20, wingCenterZ, matMetal, workstationWing, 0, 0, 0, false);
 
   const workstationGroups = [
-    { name: "Manajemen", center: 8.15, agents: [{ id: 2, x: 0, z: 8.95 }] },
     { name: "Penelitian", center: 11.50, agents: [{ id: 3, x: -0.68, z: 7.35 }, { id: 4, x: 0.68, z: 7.35 }, { id: 5, x: 0, z: 10.55 }] },
     { name: "Penulisan", center: 14.85, agents: [{ id: 6, x: -0.68, z: 7.35 }, { id: 7, x: 0.68, z: 7.35 }, { id: 8, x: 0, z: 10.55 }] },
     { name: "Kreativitas", center: 18.20, agents: [{ id: 9, x: -0.68, z: 7.35 }, { id: 10, x: 0.68, z: 7.35 }, { id: 11, x: 0, z: 10.55 }] },
@@ -957,6 +958,44 @@
   addOfficeInstances("14 ergonomic chair backs", new THREE.BoxGeometry(0.60, 0.68, 0.12), chairBackMat, chairBacks);
   addOfficeInstances("14 chair posts", new THREE.CylinderGeometry(0.075, 0.09, 0.43, 8), matMetal, chairPosts);
   addOfficeInstances("14 chair bases", new THREE.CylinderGeometry(0.29, 0.29, 0.07, 12), matMetal, chairBases);
+  
+  // DEDICATED MANAGEMENT SUITE — AI 02 (separate from the 13 employee desks, same office complex)
+  const managementSuite = new THREE.Group();
+  managementSuite.name = "Ruang Manajemen AI 02";
+  root.add(managementSuite);
+  addBox(6.85, 0.42, 7.05, 9.78, -0.25, 18.68, matPlinth, managementSuite, 0, 0, 0, false);
+  addBox(6.85, 0.15, 7.05, 9.78, 0.02, 18.68, matConcrete, managementSuite, 0, 0, 0, false);
+  // Glass walls, with a clear opening on the south side aligned to the connecting passage.
+  glassFacadeX(6.35, 13.20, 22.20, 3.55);
+  glassFacadeZ(6.35, 15.15, 22.20, 3.55);
+  glassFacadeZ(13.20, 15.15, 22.20, 3.55);
+  glassFacadeX(6.35, 10.45, 15.15, 3.55);
+  glassFacadeX(12.35, 13.20, 15.15, 3.55);
+  // Executive desk, dual displays and ergonomic manager chair.
+  addBox(2.55, 0.10, 1.25, 9.78, 1.02, 18.20, deskGlassMat, managementSuite, 0, 0, 0, false);
+  addBox(2.62, 0.055, 1.32, 9.78, 0.94, 18.20, matMetal, managementSuite, 0, 0, 0, false);
+  [[-1.12,-0.48],[1.12,-0.48],[-1.12,0.48],[1.12,0.48]].forEach(([dx,dz]) => addBox(0.07,0.86,0.07,9.78+dx,0.49,18.20+dz,matMetal,managementSuite,0,0,0,false));
+  [-0.62,0.62].forEach((dx) => {
+    addBox(0.72,0.46,0.06,9.78+dx,1.36,17.78,matScreenFrame,managementSuite,0,0,0,false);
+    addBox(0.64,0.37,0.014,9.78+dx,1.36,17.742,matScreenUI,managementSuite,0,0,0,false);
+  });
+  addBox(0.66,0.14,0.58,9.78,0.62,19.40,matSofa,managementSuite,0,0,0,false);
+  addBox(0.66,0.62,0.14,9.78,0.91,19.66,chairBackMat,managementSuite,0,0,0,false);
+  addCyl(0.08,0.08,0.42,8,9.78,0.30,19.40,matMetal,managementSuite,false);
+  addCyl(0.28,0.28,0.07,12,9.78,0.08,19.40,matMetal,managementSuite,false);
+  const managementLabelCanvas = document.createElement("canvas");
+  managementLabelCanvas.width = 512; managementLabelCanvas.height = 128;
+  const managementLabelCtx = managementLabelCanvas.getContext("2d");
+  managementLabelCtx.fillStyle = "rgba(15,23,42,0.92)"; managementLabelCtx.fillRect(0,0,512,128);
+  managementLabelCtx.fillStyle = "#7dd3fc"; managementLabelCtx.font = "bold 38px system-ui"; managementLabelCtx.fillText("RUANG MANAJEMEN",20,52);
+  managementLabelCtx.fillStyle = "#e2e8f0"; managementLabelCtx.font = "27px system-ui"; managementLabelCtx.fillText("AI 02 • MANAJER OPERASIONAL",20,96);
+  const managementLabelTexture = new THREE.CanvasTexture(managementLabelCanvas);
+  managementLabelTexture.encoding = THREE.sRGBEncoding;
+  const managementLabel = new THREE.Mesh(new THREE.PlaneGeometry(3.25,0.82),new THREE.MeshBasicMaterial({map:managementLabelTexture,transparent:true,side:THREE.DoubleSide}));
+  managementLabel.position.set(9.78,2.15,15.28);
+  managementSuite.add(managementLabel);
+  window.officeManagementSuite = { agentId: 2, role: "Manajer Operasional", separateRoom: true, connectedToOffice: true };
+
 
   // Slim group-name panels are readable from the office overview camera.
   workstationGroups.forEach((group) => {
@@ -1019,7 +1058,8 @@
     meeting: { t: new THREE.Vector3(-4.6,1.1,-0.3), th: -0.65, ph: 1.02, r: 10.5 },
     lounge: { t: new THREE.Vector3(-0.3,1.1,-3.9), th: 0.45, ph: 1.08, r: 10.2 },
     cafe: { t: new THREE.Vector3(4.1,1.1,-3.4), th: 0.85, ph: 1.02, r: 11.2 },
-    workstations: { t: new THREE.Vector3(15.2,1.05,8.9), th: 0.72, ph: 0.92, r: 25.5 }
+    workstations: { t: new THREE.Vector3(17.2,1.05,9.1), th: 0.72, ph: 0.92, r: 23.5 },
+    management: { t: new THREE.Vector3(9.8,1.05,18.6), th: 0.72, ph: 0.92, r: 10.5 }
   };
   const st = { th: views.all.th, ph: views.all.ph, r: getRespR(views.all.r), t: views.all.t.clone(), gTh: views.all.th, gPh: views.all.ph, gR: getRespR(views.all.r), gT: views.all.t.clone(), rot: false, drag: false, lx: 0, ly: 0, pinch: 0 };
   const dom = renderer.domElement;
