@@ -1024,7 +1024,7 @@
   }
 
   const managementLabel = createFloatingOfficeLabel(["RUANG MANAJEMEN","AI 02 • MANAJER OPERASIONAL"],3.45,0.86,[46,32]);
-  managementLabel.position.set(9.78,2.78,15.28);
+  managementLabel.position.set(9.78,3.63,15.28);
   managementSuite.add(managementLabel);
   window.officeManagementSuite = { agentId: 2, role: "Manajer Operasional", separateRoom: true, connectedToOffice: true };
 
@@ -1066,7 +1066,7 @@
   addBox(1.45,0.10,0.88,19.75,0.58,22.62,deskGlassMat,bossSuite,0,0,0,false);
   addBox(1.48,0.055,0.92,19.75,0.49,22.62,matMetal,bossSuite,0,0,0,false);
   const bossLabel=createFloatingOfficeLabel(["RUANG KHUSUS BOS AI","AI 01 • DIREKTUR UTAMA"],4.0,0.90,[48,34]);
-  bossLabel.position.set(19.75,2.80,15.27); bossSuite.add(bossLabel);
+  bossLabel.position.set(19.75,3.83,15.27); bossSuite.add(bossLabel);
   window.officeBossSuite={agentId:1,role:"Bos AI",separateRoom:true,connectedToOffice:true,area:119.025};
 
   // LIGHTWEIGHT 3D ANIME OFFICE CHARACTERS — distinct faces, hair and outfit palettes.
