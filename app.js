@@ -1470,12 +1470,12 @@
       const activityState=activityPlans.get(record.id)?.state||"working";
       const arms=group.userData.liveLimbs||[];
       if(arms[0]) arms[0].rotation.x=activityState==="walking"?Math.sin(liveClock*7+live.phase)*0.42:typing*0.16;
-      if(arms[1]) arms[1].rotation.x=activityState==="walking"?-Math.sin(liveClock*7+live.phase)*0.42:-typing*0.16;
+      if(arms[3]) arms[3].rotation.x=activityState==="walking"?-Math.sin(liveClock*7+live.phase)*0.42:-typing*0.16;
       if(activityState==="walking"){
-        if(arms[2]) arms[2].rotation.x=Math.sin(liveClock*8+live.phase)*0.48;
-        if(arms[3]) arms[3].rotation.x=Math.sin(liveClock*8+live.phase+Math.PI)*0.48;
-        if(arms[5]) arms[5].rotation.x=Math.sin(liveClock*8+live.phase+Math.PI)*0.48;
-        if(arms[6]) arms[6].rotation.x=Math.sin(liveClock*8+live.phase)*0.48;
+        if(arms[1]) arms[1].rotation.x=Math.sin(liveClock*8+live.phase)*0.48;
+        if(arms[2]) arms[2].rotation.x=Math.sin(liveClock*8+live.phase+Math.PI)*0.48;
+        if(arms[4]) arms[4].rotation.x=Math.sin(liveClock*8+live.phase+Math.PI)*0.48;
+        if(arms[5]) arms[5].rotation.x=Math.sin(liveClock*8+live.phase)*0.48;
         group.position.y=group.userData.baseY+Math.abs(Math.sin(liveClock*8+live.phase))*.045;
       }
       const hands=group.userData.liveHands||[];
