@@ -591,6 +591,10 @@
     addBox(0.035, 0.34, 0.035, 0.34, 1.02, 0.43, matMetal, g, 0, 0, 0, false);
     addBox(0.035, 0.28, 0.035, -0.34, 1.84, 0.43, matMetal, g, 0, 0, 0, false);
     addBox(0.035, 0.28, 0.035, 0.34, 1.84, 0.43, matMetal, g, 0, 0, 0, false);
+    // Fine vertical reveals and recessed toe-kick finish the cabinet joinery.
+    addBox(0.025, 1.72, 0.018, -0.49, 1.02, 0.375, matMetal, g, 0, 0, 0, false);
+    addBox(0.025, 1.72, 0.018, 0.49, 1.02, 0.375, matMetal, g, 0, 0, 0, false);
+    addBox(0.98, 0.10, 0.06, 0, 0.10, 0.36, matMetal, g, 0, 0, 0, false);
     if (idx === 0) {
       addBox(0.56, 0.44, 0.36, 0, 1.32, 0.14, matGlass, g, 0, 0, 0, false);
     } else {
@@ -602,16 +606,35 @@
   addBox(3.35, 0.92, 0.92, 4.15, 0.56, -3.45, matWoodDark, root, 0, 0, 0, true, true);
   addBox(3.48, 0.13, 1.02, 4.15, 1.08, -3.45, matWhite, root, 0, 0, 0, true, true);
   addBox(3.18, 0.055, 0.035, 4.15, 0.72, -2.975, matWarmLED, root, 0, 0, 0, false);
+  // Slim vertical reveals and a recessed metal kick plate finish the counter front.
+  [2.82, 3.48, 4.14, 4.80, 5.46].forEach((x) => {
+    addBox(0.025, 0.70, 0.018, x, 0.57, -2.982, matMetal, root, 0, 0, 0, false);
+  });
+  addBox(3.18, 0.10, 0.07, 4.15, 0.12, -2.90, matMetal, root, 0, 0, 0, false);
   // Coffee machine, grinder and a small serving display (no computer equipment).
   addBox(0.48, 0.52, 0.42, 3.15, 1.40, -3.48, matMetal, root, 0, 0, 0, true, true);
   addBox(0.34, 0.20, 0.08, 3.15, 1.50, -3.245, matCyanGlow, root, 0, 0, 0, false);
+  // Compact brew group, portafilter and steam wand make the espresso unit recognizable.
+  addCyl(0.105, 0.105, 0.12, 12, 3.15, 1.12, -3.22, matMetal, root, false);
+  addBox(0.22, 0.035, 0.035, 3.15, 1.08, -3.10, matMetal, root, 0, 0, 0, false);
+  addBox(0.025, 0.32, 0.025, 3.38, 1.28, -3.32, matMetal, root, 0, 0, 0, false);
+  addBox(0.12, 0.025, 0.025, 3.38, 1.12, -3.32, matMetal, root, 0, 0, 0, false);
+  // Grinder hopper and adjustment collar.
+  addCyl(0.12, 0.075, 0.18, 12, 4.15, 1.51, -3.48, matGlass, root, false);
+  addCyl(0.14, 0.14, 0.045, 12, 4.15, 1.40, -3.48, matMetal, root, false);
   addCyl(0.13, 0.13, 0.24, 12, 4.15, 1.28, -3.48, matMetal);
   addBox(0.58, 0.36, 0.38, 5.05, 1.32, -3.48, matGlass, root, 0, 0, 0, false);
   // Wall-mounted open shelves with restrained lighting.
   [1.62, 2.22, 2.82].forEach((y, i) => {
     addBox(2.35, 0.075, 0.42, 4.35, y, -5.82, matWoodDark, root, 0, 0, 0, true, true);
     addBox(2.20, 0.025, 0.035, 4.35, y - 0.08, -5.58, matWarmLED, root, 0, 0, 0, false);
-
+  });
+  // Compact illuminated menu fascia above the cafe shelves.
+  addBox(2.55, 0.48, 0.09, 4.35, 3.30, -5.83, matScreenFrame, root, 0, 0, 0, false);
+  addBox(2.37, 0.31, 0.018, 4.35, 3.30, -5.775, matScreenUI, root, 0, 0, 0, false);
+  addBox(1.90, 0.018, 0.012, 4.35, 3.36, -5.755, matCyanGlow, root, 0, 0, 0, false);
+  [3.55, 4.15, 4.75].forEach((x) => {
+    addBox(0.36, 0.018, 0.014, x, 3.24, -5.75, matWarmLED, root, 0, 0, 0, false);
   });
   // Three compact bar stools, evenly spaced along the guest side of the counter.
   [3.05, 4.15, 5.25].forEach((x) => {
