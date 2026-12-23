@@ -172,6 +172,39 @@
     return m;
   }
 
+  // Interactive hinged glass doors. Tap a door panel to toggle it open or closed.
+  const doorControllers = [];
+  function createHingedDoor(name, hingeX, hingeY, hingeZ, width, height, direction, openAngle) {
+    const pivot = new THREE.Group();
+    pivot.name = name + " hinge";
+    pivot.position.set(hingeX, hingeY, hingeZ);
+    const leaf = new THREE.Group();
+    leaf.position.x = direction * width * 0.5;
+    pivot.add(leaf);
+    addBox(width, height, 0.075, 0, height * 0.5, 0, matFacadeGlass, leaf, 0, 0, 0, false);
+    // Slim metal perimeter rails travel with the glass leaf.
+    addBox(0.045, height, 0.10, -width * 0.5 + 0.025, height * 0.5, 0, matMetal, leaf, 0, 0, 0, false);
+    addBox(0.045, height, 0.10, width * 0.5 - 0.025, height * 0.5, 0, matMetal, leaf, 0, 0, 0, false);
+    addBox(width, 0.045, 0.10, 0, height - 0.025, 0, matMetal, leaf, 0, 0, 0, false);
+    addBox(width, 0.035, 0.10, 0, 0.025, 0, matMetal, leaf, 0, 0, 0, false);
+    addBox(width * 0.78, 0.095, 0.018, 0, height * 0.48, 0.052, matGlassEtch, leaf, 0, 0, 0, false);
+    const handleX = -direction * width * 0.30;
+    addBox(0.035, 0.52, 0.065, handleX, height * 0.50, 0.075, matMetal, leaf, 0, 0, 0, false);
+    addBox(0.13, 0.045, 0.07, handleX, height * 0.50 + 0.22, 0.075, matMetal, leaf, 0, 0, 0, false);
+    // Invisible, raycastable touch surface keeps interaction reliable on phones.
+    const hitArea = new THREE.Mesh(
+      new THREE.PlaneGeometry(width * 0.94, height * 0.94),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.001, colorWrite: false, depthWrite: false, side: THREE.DoubleSide })
+    );
+    hitArea.position.set(0, height * 0.5, 0.09);
+    leaf.add(hitArea);
+    const controller = { name, pivot, target: 0, openAngle, hitArea };
+    hitArea.userData.doorController = controller;
+    doorControllers.push(controller);
+    root.add(pivot);
+    return controller;
+  }
+
   // Hexagonal Plinth & Split Floor
   function hexShape(inset = 0) {
     const s = new THREE.Shape();
@@ -221,8 +254,19 @@
     [z1, z2].forEach(z => addBox(0.12, height, 0.10, x, height / 2 + 0.08, z, matMetal));
     for (let z = z1 + 1.55; z < z2 - 0.4; z += 1.55) addBox(0.12, height, 0.055, x, height / 2 + 0.08, z, matMetal);
   }
-  glassFacadeX(-6.25, 6.25, -6.2, 3.55);
+  // Split the front glazing around a real double-leaf entrance.
+  glassFacadeX(-6.25, -1.08, -6.2, 3.55);
+  glassFacadeX(1.08, 6.25, -6.2, 3.55);
   glassFacadeZ(-6.4, -6.1, 2.7, 3.55);
+  // Main entrance portal, recessed threshold and a compact architectural canopy.
+  addBox(0.12, 3.58, 0.16, -1.06, 1.86, -6.2, matMetal, root, 0, 0, 0, false);
+  addBox(0.12, 3.58, 0.16, 1.06, 1.86, -6.2, matMetal, root, 0, 0, 0, false);
+  addBox(2.24, 0.14, 0.18, 0, 3.58, -6.2, matMetal, root, 0, 0, 0, false);
+  addBox(2.65, 0.13, 0.88, 0, 3.82, -6.52, matWhite, root, 0, 0, 0, false, true);
+  addBox(2.30, 0.035, 0.055, 0, 3.73, -6.53, matWarmLED, root, 0, 0, 0, false);
+  addBox(2.04, 0.035, 0.18, 0, 0.19, -6.2, matMetal, root, 0, 0, 0, false);
+  createHingedDoor("Pintu masuk utama kiri", -1.0, 0.20, -6.18, 0.95, 3.28, 1, -1.02);
+  createHingedDoor("Pintu masuk utama kanan", 1.0, 0.20, -6.18, 0.95, 3.28, -1, 1.02);
   glassFacadeZ(6.4, -6.1, -2.2, 3.55);
 
   const addRail = (x1, z1, x2, z2) => {
@@ -353,14 +397,11 @@
   // Back wall: two fixed glass sidelights with a central clear doorway.
   addBox(1.08, 3.3, 0.055, -5.72, 1.75, 1.75, matGlass, root, 0, 0, 0, false);
   addBox(1.08, 3.3, 0.055, -3.58, 1.75, 1.75, matGlass, root, 0, 0, 0, false);
-  // Door leaf is slightly offset from the fixed glazing so its outline reads clearly.
-  addBox(0.94, 3.12, 0.075, -4.65, 1.66, 1.69, matFacadeGlass, root, 0, 0, 0, false);
+  // Fixed jambs and head rail frame the animated glass meeting-room door.
   addBox(0.055, 3.18, 0.10, -5.15, 1.72, 1.68, matMetal);
   addBox(0.055, 3.18, 0.10, -4.15, 1.72, 1.68, matMetal);
   addBox(0.98, 0.075, 0.10, -4.65, 3.32, 1.68, matMetal);
-  // Slim brushed-metal handle on the right side of the glass door.
-  addBox(0.035, 0.52, 0.055, -4.28, 1.55, 1.60, matMetal);
-  addBox(0.13, 0.045, 0.055, -4.34, 1.78, 1.60, matMetal);
+  createHingedDoor("Pintu ruang rapat", -5.12, 0.10, 1.69, 0.94, 3.12, 1, -1.08);
   // Warm ceiling light strips and acoustic wall panels inside the meeting room.
   addBox(1.95, 0.045, 0.10, -4.75, 3.28, -2.0, matWarmLED, root, 0, 0, 0, false);
   addBox(1.95, 0.045, 0.10, -4.75, 3.28, -1.1, matWarmLED, root, 0, 0, 0, false);
@@ -382,7 +423,6 @@
   // Fine satin bands on the two fixed glass sidelights and the central door leaf.
   addBox(0.78, 0.105, 0.018, -5.72, 1.60, 1.716, matGlassEtch, root, 0, 0, 0, false);
   addBox(0.78, 0.105, 0.018, -3.58, 1.60, 1.716, matGlassEtch, root, 0, 0, 0, false);
-  addBox(0.70, 0.095, 0.018, -4.65, 1.60, 1.650, matGlassEtch, root, 0, 0, 0, false);
   // Refined door threshold, slim frame returns and concealed-looking hinge caps.
   addBox(1.02, 0.028, 0.14, -4.65, 0.205, 1.66, matMetal, root, 0, 0, 0, false);
   addBox(0.045, 0.075, 0.12, -5.15, 0.225, 1.66, matWallCap, root, 0, 0, 0, false);
@@ -651,7 +691,6 @@
   addBox(0.16, 3.34, 0.11, -3.02, 1.76, -4.62, matMetal, root, 0, 0, 0, false);
   addBox(0.16, 3.34, 0.11, -3.02, 1.76, 1.70, matMetal, root, 0, 0, 0, false);
   // Visible vertical pull handles and hinge plates on the meeting-room entry.
-  addBox(0.045, 0.66, 0.065, -4.28, 1.58, 1.57, matMetal, root, 0, 0, 0, false);
   addBox(0.045, 0.18, 0.08, -5.08, 2.85, 1.58, matMetal, root, 0, 0, 0, false);
   addBox(0.045, 0.18, 0.08, -5.08, 0.72, 1.58, matMetal, root, 0, 0, 0, false);
   // Extended meeting-room carpet and subtle perimeter piping; no desks or tables.
@@ -731,9 +770,36 @@
   };
   const st = { th: views.all.th, ph: views.all.ph, r: getRespR(views.all.r), t: views.all.t.clone(), gTh: views.all.th, gPh: views.all.ph, gR: getRespR(views.all.r), gT: views.all.t.clone(), rot: false, drag: false, lx: 0, ly: 0, pinch: 0 };
   const dom = renderer.domElement;
-  dom.addEventListener('pointerdown', (e) => { st.drag = true; st.lx = e.clientX; st.ly = e.clientY; dom.setPointerCapture(e.pointerId); });
-  dom.addEventListener('pointermove', (e) => { if (!st.drag) return; st.gTh -= (e.clientX - st.lx) * 0.0075; st.gPh = Math.max(0.28, Math.min(1.42, st.gPh - (e.clientY - st.ly) * 0.0065)); st.lx = e.clientX; st.ly = e.clientY; });
-  dom.addEventListener('pointerup', (e) => { st.drag = false; try { dom.releasePointerCapture(e.pointerId); } catch (_) {} });
+  let pointerStartX = 0, pointerStartY = 0, pointerMoved = false;
+  const doorRaycaster = new THREE.Raycaster();
+  const doorPointer = new THREE.Vector2();
+  dom.addEventListener('pointerdown', (e) => {
+    st.drag = true; st.lx = e.clientX; st.ly = e.clientY;
+    pointerStartX = e.clientX; pointerStartY = e.clientY; pointerMoved = false;
+    dom.setPointerCapture(e.pointerId);
+  });
+  dom.addEventListener('pointermove', (e) => {
+    if (!st.drag) return;
+    if (Math.hypot(e.clientX - pointerStartX, e.clientY - pointerStartY) > 8) pointerMoved = true;
+    st.gTh -= (e.clientX - st.lx) * 0.0075;
+    st.gPh = Math.max(0.28, Math.min(1.42, st.gPh - (e.clientY - st.ly) * 0.0065));
+    st.lx = e.clientX; st.ly = e.clientY;
+  });
+  dom.addEventListener('pointerup', (e) => {
+    const isTap = !pointerMoved && Math.hypot(e.clientX - pointerStartX, e.clientY - pointerStartY) <= 8;
+    st.drag = false;
+    if (isTap) {
+      const rect = dom.getBoundingClientRect();
+      doorPointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+      doorRaycaster.setFromCamera(doorPointer, camera);
+      const hit = doorRaycaster.intersectObjects(doorControllers.map((door) => door.hitArea), false)[0];
+      if (hit && hit.object.userData.doorController) {
+        const door = hit.object.userData.doorController;
+        door.target = Math.abs(door.target) < 0.01 ? door.openAngle : 0;
+      }
+    }
+    try { dom.releasePointerCapture(e.pointerId); } catch (_) {}
+  });
   // Recover cleanly if Android/Chrome interrupts a drag or loses pointer capture.
   const endCameraGesture = () => { st.drag = false; st.pinch = 0; };
   dom.addEventListener('pointercancel', endCameraGesture);
@@ -770,6 +836,12 @@
     if (now - lastFrame < (isMobile ? 25 : 24)) return;
     lastFrame = now;
     if (st.rot && !st.drag) st.gTh += 0.0028;
+    // Smooth, lightweight hinge interpolation; no physics engine is needed.
+    doorControllers.forEach((door) => {
+      const delta = door.target - door.pivot.rotation.y;
+      if (Math.abs(delta) > 0.001) door.pivot.rotation.y += delta * 0.16;
+      else door.pivot.rotation.y = door.target;
+    });
     // All holograms animate on Android too; effects use lightweight geometry, no heavy bloom/post-processing.
     const displayTime = now * 0.001;
     if (now - lastDisplayPaint > (isMobile ? 420 : 150)) { drawLoungeDisplay(displayTime); lastDisplayPaint = now; }
