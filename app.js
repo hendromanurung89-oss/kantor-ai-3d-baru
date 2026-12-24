@@ -1416,7 +1416,7 @@
       life.chatCooldown=Math.max(0,life.chatCooldown-dt);
       if(now>=aiLifeSaveAt){/* saved once below */}
     });
-    if(now>=aiLifeSaveAt){saveAILife();aiLifeSaveAt=now+10000;}
+    updateAISocial(now);\n    if(now>=aiLifeSaveAt){saveAILife();aiLifeSaveAt=now+10000;}
   }
   // A* pada graf jalur kantor: memilih rute berbiaya terendah dengan heuristik jarak.
   function findOfficeRouteAStar(start,destination){
@@ -1436,6 +1436,37 @@
   }
   // Rekam nama dan identitas lengkap pada objek 3D agar dapat dipakai dashboard.
   officeCharacterRecords.forEach(record=>{record.group.userData.aiName=record.name;record.group.userData.aiRole=record.role;record.group.userData.needs=aiLife.get(record.id).needs;});
+  const AI_ACTIONS={
+    hunger:{label:"Makan di kafe",place:"cafe",effects:{hunger:0.62,social:0.12}},
+    energy:{label:"Istirahat di lounge",place:"lounge",effects:{energy:0.52,happiness:0.18}},
+    hygiene:{label:"Menyegarkan diri",place:"lounge",effects:{hygiene:0.12,happiness:0.08}},
+    happiness:{label:"Bersantai",place:"lounge",effects:{happiness:0.18,energy:0.12}},
+    social:{label:"Bersosialisasi",place:"cafe",effects:{social:0.22,happiness:0.10}},
+    work:{label:"Bekerja",place:"desk",effects:{happiness:0.01,energy:-0.02,hunger:-0.015}}
+  };
+  let aiSocialCheckAt=performance.now()+1200;
+  function updateAISocial(now){
+    if(now<aiSocialCheckAt)return;aiSocialCheckAt=now+1200;
+    for(let i=0;i<officeCharacterRecords.length;i++)for(let j=i+1;j<officeCharacterRecords.length;j++){
+      const a=officeCharacterRecords[i],b=officeCharacterRecords[j],la=aiLife.get(a.id),lb=aiLife.get(b.id);
+      if(!la||!lb||la.chatCooldown>0||lb.chatCooldown>0)continue;
+      if(Math.hypot(a.group.position.x-b.group.position.x,a.group.position.z-b.group.position.z)>1.15)continue;
+      la.needs.social=Math.min(100,la.needs.social+2.2);lb.needs.social=Math.min(100,lb.needs.social+2.2);
+      la.needs.happiness=Math.min(100,la.needs.happiness+0.8);lb.needs.happiness=Math.min(100,lb.needs.happiness+0.8);
+      la.memory.friends[b.name]=(la.memory.friends[b.name]||0)+1;lb.memory.friends[a.name]=(lb.memory.friends[a.name]||0)+1;
+      la.memory.log.unshift("Berbincang dengan "+b.name);lb.memory.log.unshift("Berbincang dengan "+a.name);
+      la.memory.log=la.memory.log.slice(0,12);lb.memory.log=lb.memory.log.slice(0,12);
+      la.chatCooldown=18;lb.chatCooldown=18;
+      activityMood(a,"jalan");activityMood(b,"jalan");
+    }
+  }
+  window.addEventListener("beforeunload",saveAILife);
+  window.officeAILife={
+    enabled:true,count:officeCharacterRecords.length,needs:AI_NEEDS.slice(),actions:AI_ACTIONS,
+    getStates:()=>officeCharacterRecords.map(r=>({id:r.id,name:r.name,role:r.role,gender:r.gender,state:activityPlans.get(r.id)?.state||"working",needs:{...aiLife.get(r.id).needs},memory:aiLife.get(r.id).memory})),
+    getMemory:id=>aiLife.get(Number(id))?.memory||null,
+    resetMemory:()=>{aiLife.forEach(l=>{l.memory={places:{},friends:{},log:[]};l.needs={hunger:80,energy:80,hygiene:80,happiness:80,social:80};});saveAILife();return true;}
+  };
   window.officeActivitySystem={enabled:true,count:officeCharacterRecords.length,getStates:()=>officeCharacterRecords.map(r=>({id:r.id,state:activityPlans.get(r.id)?.state||"working"})),sendToBreak:(id,place="lounge")=>{const r=officeCharacterRecords.find(v=>v.id===Number(id)),p=activityPlans.get(Number(id));if(!r||!p||!activitySpots[place])return false;p.destination=place;p.spotIndex=Number(id)%activitySpots[place].length;const route=routeToSharedArea(r,place,p.spotIndex);p.home=route.home;startActivityWalk(r,route.path,"resting");return true;}};
   window.officeLiveAI={enabled:true,count:officeCharacterRecords.length,emotions:aiEmotionSet.map(e=>e.key).concat(activityBubbles.map(e=>e.key)),mode:"autonomous-work-walk-break-cafe-routine"};
 
