@@ -1178,9 +1178,9 @@
     const headMesh=addPart(characterGeometries.head,palette.skin,0,1.79,-0.04,isMale?1.72:1.76,1.68,1.48);
     group.userData.liveHead=headMesh;
     // Soft round hair cap with a large swept forelock, matching the supplied chibi references.
+    const hairStyle=profile.id%7; // Tujuh variasi siluet rambut per gender.
     const hairCapScale = [1.78,1.66,1.86,1.72,1.92,1.68,1.82][hairStyle];
     addPart(characterGeometries.hair,palette.hair,0,2.08,0.015,hairCapScale,0.91+(hairStyle%3)*0.055,1.42+(hairStyle%2)*0.12);
-    const hairStyle=profile.id%7; // Tujuh variasi siluet rambut per gender.
     if(isMale){
       // Variasi rambut pria: belah samping, quiff, crop, dan volume atas.
       addPart(characterGeometries.body,palette.hair,0.02,2.18+(hairStyle%3)*0.025,-0.18,0.42+(hairStyle%2)*0.10,0.24+(hairStyle%3)*0.045,0.25);
