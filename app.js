@@ -1322,25 +1322,29 @@
     parent.add(group);
     return group;
   }
-  // ANIMASI KARAKTER TERINTEGRASI — adaptasi buildCharacter/animateCharacter
-  // dari preset pengguna ke rig 3D kantor yang sudah ada (tanpa renderer/scene baru).
+  // ANIMASI KARAKTER — indeks mengikuti urutan addLimb() yang sebenarnya:
+  // [0] lengan kiri, [1-2] kaki kiri, [3] lengan kanan, [4-5] kaki kanan.
   function animateCharacter(H, t, mode = "idle") {
     if (!H || !H.userData) return;
     const limbs = H.userData.liveLimbs || [];
     const hands = H.userData.liveHands || [];
     const eyes = H.userData.liveEyes || [];
-    const phase = t * 5.5 + (H.userData.animationPhase || 0);
+    const phase = t * 6.2 + (H.userData.animationPhase || 0);
     const walking = mode === "walk";
     const talking = mode === "chat";
-    const swing = walking ? Math.sin(phase) : 0;
-    // Dua mesh lengan berada di urutan pertama, disusul empat segmen kaki.
-    if (limbs[0]) limbs[0].rotation.x = talking ? -0.12 : (walking ? swing * 0.34 : Math.sin(t * 1.3) * 0.035);
-    if (limbs[1]) limbs[1].rotation.x = talking ? -0.62 + Math.sin(t * 8) * 0.12 : (walking ? -swing * 0.34 : -Math.sin(t * 1.3) * 0.035);
-    for (let i = 2; i < limbs.length; i++) {
-      limbs[i].rotation.x = walking ? Math.sin(phase + (i % 2 ? Math.PI : 0)) * 0.16 : 0;
-    }
+    const step = Math.sin(phase);
+    const typing = Math.sin(t * 9.0 + (H.userData.animationPhase || 0));
+    // Kedua lengan: ayunan berlawanan ketika berjalan, gestur saat berbicara,
+    // dan gerakan kecil bergantian saat bekerja di meja.
+    if (limbs[0]) limbs[0].rotation.x = walking ? step * 0.58 : (talking ? -0.18 + Math.sin(t * 7.5) * 0.12 : typing * 0.12);
+    if (limbs[3]) limbs[3].rotation.x = walking ? -step * 0.58 : (talking ? -0.72 + Math.sin(t * 8.0) * 0.22 : -typing * 0.12);
+    // Empat segmen kaki: paha dan betis bergerak berlawanan agar langkah terbaca.
+    if (limbs[1]) limbs[1].rotation.x = walking ? -step * 0.42 : 0;
+    if (limbs[2]) limbs[2].rotation.x = walking ? Math.max(0, step) * 0.48 : 0;
+    if (limbs[4]) limbs[4].rotation.x = walking ? step * 0.42 : 0;
+    if (limbs[5]) limbs[5].rotation.x = walking ? Math.max(0, -step) * 0.48 : 0;
     hands.forEach((hand, i) => {
-      hand.position.y = 1.055 + (talking && i === 1 ? Math.sin(t * 8) * 0.045 : Math.max(0, Math.sin(t * 2.1 + i) * 0.012));
+      hand.position.y = 1.055 + (walking ? Math.max(0, Math.sin(phase + i * Math.PI)) * 0.035 : (talking && i === 1 ? Math.sin(t * 8) * 0.055 : Math.max(0, Math.sin(t * 8.5 + i * Math.PI) * 0.018)));
     });
     if (H.userData.liveHead) {
       H.userData.liveHead.rotation.y = Math.sin(t * 0.9 + (H.userData.animationPhase || 0)) * (talking ? 0.19 : 0.11);
