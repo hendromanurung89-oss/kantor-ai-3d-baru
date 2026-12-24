@@ -1217,7 +1217,8 @@
     const dark=robotDark, trim=robotTrim, secondary=palette.pants;
     // Torso berlapis seperti armor exosuit pada gambar: bahu lebar, pinggang ramping, dada berpanel.
     shell(dark,0,1.10,0.025,0.315,0.49,0.205);
-    shell(trim,0,1.20,-0.055,0.305,0.345,0.205);
+    shell(trim,0,1.20,-0.055,0.305,0.39,0.205);
+    shell(trim,0,1.055,-0.12,0.265,0.22,0.115);
     shell(secondary,0,0.835,0.025,0.205,0.19,0.155);
     shell(dark,0,0.705,0.035,0.245,0.115,0.17);
     // Dua pelat dada melengkung terpisah memberi bentuk anatomi armor, bukan balok.
@@ -1271,17 +1272,20 @@
       shell(trim,shoulderX,1.405,-0.065,0.145,0.125,0.115);
       glow(shoulderX,1.405,-0.174,0.045,0.035,0.018);
       const arm=addLimb([shoulderX,1.34,0.005],[side*0.345,1.075,-0.12],0.082,dark);
-      shell(trim,side*0.305,1.235,-0.055,0.105,0.19,0.10,arm);
-      shell(dark,side*0.345,1.095,-0.12,0.095,0.14,0.095,arm);
-      shell(trim,side*0.355,1.015,-0.16,0.075,0.11,0.075,arm);
-      const hand=shell(dark,side*0.36,0.985,-0.19,0.072,0.085,0.065,arm);
+      // Seluruh armor lengan memakai koordinat lokal pivot bahu agar tidak melayang.
+      const elbowX=side*(0.345-shoulderX);
+      shell(trim,elbowX*0.48,-0.105,-0.045,0.078,0.145,0.075,arm);
+      shell(dark,elbowX,-0.235,-0.105,0.082,0.105,0.075,arm);
+      shell(trim,elbowX,-0.292,-0.125,0.068,0.075,0.065,arm);
+      const hand=shell(dark,elbowX,-0.34,-0.15,0.065,0.075,0.06,arm);
       liveHands.push(hand);
-      glow(side*0.36,0.985,-0.248,0.035,0.025,0.012,arm);
+      glow(elbowX,-0.34,-0.205,0.032,0.022,0.012,arm);
       // Pelvis, paha berarmor, lutut bercahaya, tulang kering dan kaki berbentuk sepatu robot.
       shell(dark,side*0.145,0.765,0.02,0.15,0.16,0.15);
       const thigh=addLimb([side*0.145,0.78,0.055],[side*0.16,0.49,-0.11],0.095,dark);
-      shell(trim,0,0,0,0.115,0.19,0.105,thigh);
-      shell(dark,0,0.02,-0.095,0.085,0.13,0.035,thigh);
+      shell(trim,0,0,0,0.125,0.205,0.115,thigh);
+      shell(trim,0,0.025,-0.082,0.092,0.14,0.045,thigh);
+      shell(dark,0,0.02,-0.125,0.07,0.10,0.025,thigh);
       const shin=addLimb([side*0.16,0.49,-0.11],[side*0.16,0.19,-0.10],0.075,trim,thigh);
       shell(dark,0,0,0,0.095,0.17,0.09,shin);
       shell(trim,0,-0.10,-0.055,0.078,0.11,0.045,shin);
