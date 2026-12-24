@@ -1148,10 +1148,15 @@
     const styleIndex = paletteIndex % 6; // Aksesori berotasi merata di seluruh roster.
     const wearGlasses = [1,2,4,7,9,12,14].includes(profile.id);
     const eyeColors = [0x4b2b20,0x315b76,0x5a3827,0x41634b,0x65452f,0x3b4c69];
-    const eyeColor = eyeColors[(profile.id * 3) % eyeColors.length];
+    const eyeColor = eyeColors[(profile.id * 5) % eyeColors.length];
     // Balanced roster: even-numbered staff are male; odd-numbered staff are female.
     const gender = profile.gender || (profile.id % 2 === 0 ? "Laki-laki" : "Perempuan");
     const isMale = gender === "Laki-laki";
+    const faceStyle = profile.id % 5;
+    const eyeShape = [1.00,0.94,1.07,0.98,1.04][faceStyle];
+    const browWidth = [0.19,0.17,0.21,0.18,0.20][faceStyle];
+    const cheekColors = [0xf19b9b,0xe98f91,0xf2a6a0,0xe99583,0xf3a1aa];
+    const cheekColor = cheekColors[profile.id % cheekColors.length];
     const group = new THREE.Group();
     group.name = "Karakter AI " + String(profile.id).padStart(2,"0") + " — " + gender + " — " + profile.role;
     group.userData.gender = gender;
@@ -1232,8 +1237,8 @@
     }
     // Large brown irises and bright catchlights.
     [-0.145,0.145].forEach((ex)=>{
-      liveEyes.push(addPart(characterGeometries.eye,0xfffbf6,ex*1.13,1.81,-0.405,1.58,1.62,0.94));
-      addPart(characterGeometries.pupil,eyeColor,ex*1.13,1.81,-0.445,1.55,1.58,0.96);
+      liveEyes.push(addPart(characterGeometries.eye,0xfffbf6,ex*1.13,1.81,-0.405,1.58*eyeShape,1.62*(2-eyeShape),0.94));
+      addPart(characterGeometries.pupil,eyeColor,ex*1.13,1.81,-0.445,1.55*eyeShape,1.58*(2-eyeShape),0.96);
       addPart(characterGeometries.pupil,0xc88732,ex*1.13,1.77,-0.466,1.08,0.78,0.52);
       addPart(characterGeometries.pupil,0x151b2a,ex*1.13,1.825,-0.478,0.92,1.02,0.56);
       addPart(characterGeometries.pupil,0xffffff,ex*1.13-0.035,1.875,-0.495,0.40,0.40,0.40);
@@ -1259,13 +1264,13 @@
     addPart(characterGeometries.body,0xe99583,-0.302,1.68,-0.135,0.10,0.13,0.07);
     addPart(characterGeometries.body,0xe99583,0.302,1.68,-0.135,0.10,0.13,0.07);
     addPart(characterGeometries.body,0xefa58f,0,1.665,-0.475,0.085,0.075,0.085);
-    addPart(characterGeometries.body,0xf19b9b,-0.285,1.67,-0.405,0.18,0.105,0.04);
-    addPart(characterGeometries.body,0xf19b9b,0.285,1.67,-0.405,0.18,0.105,0.04);
+    addPart(characterGeometries.body,cheekColor,-0.285,1.67,-0.405,0.18,0.105,0.04);
+    addPart(characterGeometries.body,cheekColor,0.285,1.67,-0.405,0.18,0.105,0.04);
     [-1,1].forEach(side=>{
-      const brow=addPart(characterGeometries.body,palette.hair,side*0.17,2.015,-0.435,0.19,0.032,0.03);
+      const brow=addPart(characterGeometries.body,palette.hair,side*0.17,2.015+(faceStyle-2)*0.006,-0.435,browWidth,0.032+(faceStyle%2)*0.006,0.03);
       brow.rotation.z=side*0.10;
     });
-    const smile=new THREE.Mesh(new THREE.TorusGeometry(0.066,0.009,10,32,Math.PI),characterMaterial(0x9a514d,0.42));
+    const smile=new THREE.Mesh(new THREE.TorusGeometry(0.058+(faceStyle%3)*0.006,0.009,10,32,Math.PI),characterMaterial(0x9a514d,0.42));
     smile.position.set(0,1.57,-0.47); smile.rotation.z=Math.PI; group.add(smile);
     addPart(characterGeometries.body,0xffd5cb,0,1.555,-0.465,0.052,0.014,0.014);
     // Shoulders, sleeves and hands reaching toward the keyboard.
@@ -1285,7 +1290,7 @@
       addPart(characterGeometries.body,0xf8f7f4,-0.075,1.39,-0.27,0.08,0.10,0.035);
       addPart(characterGeometries.body,0xf8f7f4,0.075,1.39,-0.27,0.08,0.10,0.035);
       [-1,1].forEach(side=>{
-        const lapel=addPart(characterGeometries.body,0x263d59,side*0.105,1.285,-0.265,0.075,0.22,0.045);
+        const lapel=addPart(characterGeometries.body,palette.outfit,side*0.105,1.285,-0.265,0.075,0.22,0.045);
         lapel.rotation.z=side*0.20;
       });
     }else{
@@ -1332,6 +1337,8 @@
       addPart(characterGeometries.pupil,0xd6ad62,-0.19,1.27,-0.30,0.34,0.34,0.34);
     }
     group.userData.styleIndex=styleIndex;
+    group.userData.faceStyle=faceStyle;
+    group.userData.eyeColor=eyeColor;
     group.userData.wearGlasses=wearGlasses;
     group.userData.liveLimbs=liveLimbs; group.userData.liveHands=liveHands; group.userData.liveEyes=liveEyes;
     parent.add(group);
