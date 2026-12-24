@@ -1322,6 +1322,33 @@
     parent.add(group);
     return group;
   }
+  // ANIMASI KARAKTER TERINTEGRASI — adaptasi buildCharacter/animateCharacter
+  // dari preset pengguna ke rig 3D kantor yang sudah ada (tanpa renderer/scene baru).
+  function animateCharacter(H, t, mode = "idle") {
+    if (!H || !H.userData) return;
+    const limbs = H.userData.liveLimbs || [];
+    const hands = H.userData.liveHands || [];
+    const eyes = H.userData.liveEyes || [];
+    const phase = t * 5.5 + (H.userData.animationPhase || 0);
+    const walking = mode === "walk";
+    const talking = mode === "chat";
+    const swing = walking ? Math.sin(phase) : 0;
+    // Dua mesh lengan berada di urutan pertama, disusul empat segmen kaki.
+    if (limbs[0]) limbs[0].rotation.x = talking ? -0.12 : (walking ? swing * 0.34 : Math.sin(t * 1.3) * 0.035);
+    if (limbs[1]) limbs[1].rotation.x = talking ? -0.62 + Math.sin(t * 8) * 0.12 : (walking ? -swing * 0.34 : -Math.sin(t * 1.3) * 0.035);
+    for (let i = 2; i < limbs.length; i++) {
+      limbs[i].rotation.x = walking ? Math.sin(phase + (i % 2 ? Math.PI : 0)) * 0.16 : 0;
+    }
+    hands.forEach((hand, i) => {
+      hand.position.y = 1.055 + (talking && i === 1 ? Math.sin(t * 8) * 0.045 : Math.max(0, Math.sin(t * 2.1 + i) * 0.012));
+    });
+    if (H.userData.liveHead) {
+      H.userData.liveHead.rotation.y = Math.sin(t * 0.9 + (H.userData.animationPhase || 0)) * (talking ? 0.19 : 0.11);
+      H.userData.liveHead.rotation.x = Math.sin(t * 0.65 + (H.userData.animationPhase || 0)) * 0.045;
+    }
+    const blink = Math.pow(Math.max(0, Math.cos(t * 0.73 + (H.userData.animationPhase || 0) * 2.1)), 34);
+    eyes.forEach(eye => { eye.scale.y = 1 - blink * 0.88; });
+  }
   const officeCharacterRecords = [];
   workstationInstances.forEach((desk, index) => {
     const profile = workstationProfiles.find((item) => item.id === desk.id);
@@ -1698,25 +1725,12 @@
       const phase=liveClock*1.45+live.phase;
       group.position.y=group.userData.baseY+Math.sin(phase)*0.018;
       group.rotation.z=Math.sin(liveClock*0.72+live.phase)*0.018;
-      if(group.userData.liveHead){group.userData.liveHead.rotation.y=Math.sin(liveClock*0.9+live.phase)*0.14;group.userData.liveHead.rotation.x=Math.sin(liveClock*0.65+live.phase*1.2)*0.065;}
-      const typing=Math.sin(liveClock*8.5+live.phase);
       const activityState=activityPlans.get(record.id)?.state||"working";
-      const arms=group.userData.liveLimbs||[];
-      if(arms[0]) arms[0].rotation.x=activityState==="walking"?Math.sin(liveClock*7+live.phase)*0.42:typing*0.16;
-      if(arms[3]) arms[3].rotation.x=activityState==="walking"?-Math.sin(liveClock*7+live.phase)*0.42:-typing*0.16;
+      group.userData.animationPhase=live.phase;
+      animateCharacter(group,liveClock,activityState==="walking"?"walk":(now<live.talkUntil?"chat":"work"));
       if(activityState==="walking"){
-        if(arms[1]) arms[1].rotation.x=Math.sin(liveClock*8+live.phase)*0.48;
-        if(arms[2]) arms[2].rotation.x=Math.sin(liveClock*8+live.phase+Math.PI)*0.48;
-        if(arms[4]) arms[4].rotation.x=Math.sin(liveClock*8+live.phase+Math.PI)*0.48;
-        if(arms[5]) arms[5].rotation.x=Math.sin(liveClock*8+live.phase)*0.48;
-        group.position.y=group.userData.baseY+Math.abs(Math.sin(liveClock*8+live.phase))*.045;
+        group.position.y=group.userData.baseY+Math.abs(Math.sin(liveClock*8+live.phase))*.035;
       }
-      const hands=group.userData.liveHands||[];
-      hands.forEach((hand,handIndex)=>{hand.position.y=1.055+Math.max(0,Math.sin(liveClock*8.5+live.phase+handIndex*Math.PI))*0.035;});
-      const eyes=group.userData.liveEyes||[];
-      const blinkWave=Math.sin(liveClock*1.7+live.phase*2.1);
-      const blink=Math.pow(Math.max(0,Math.cos(liveClock*0.73+live.phase*3.7)),34);
-      eyes.forEach(eye=>{eye.scale.y=1-blink*0.88;});
       if(now>=live.nextMoodAt){
         live.moodIndex=(live.moodIndex+1+Math.floor(Math.random()*3))%aiEmotionSet.length;
         const mood=aiEmotionSet[live.moodIndex];
