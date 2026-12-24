@@ -1487,7 +1487,7 @@
         } else if (distance > 0.0001) {
           pos.x += (dx / distance) * step;
           pos.z += (dz / distance) * step;
-          if (agent.object.rotation) agent.object.rotation.y = Math.atan2(dx, dz);
+          if (agent.object.rotation) agent.object.rotation.y = Math.atan2(-dx, -dz);
         }
       }
       updateOfficeAgentPosition(id, agent.object.position.x, agent.object.position.z);
@@ -1505,7 +1505,7 @@
           if(target){const dx=target.x-group.position.x,dz=target.z-group.position.z,dist=Math.hypot(dx,dz),step=1.48*agentDelta;
             if(dist<=Math.max(step,.075)){group.position.x=target.x;group.position.z=target.z;activityPlan.pathIndex++;
               if(activityPlan.pathIndex>=activityPlan.path.length){activityPlan.state=activityPlan.afterState;activityPlan.until=now+(activityPlan.afterState==="resting"?18000+(record.id*1700)%16000:900);if(activityPlan.state==="resting")activityMood(record,activityPlan.destination==="cafe"?"santai":"istirahat");}
-            }else if(dist>.0001){group.position.x+=(dx/dist)*step;group.position.z+=(dz/dist)*step;group.rotation.y=Math.atan2(dx,dz);}
+            }else if(dist>.0001){group.position.x+=(dx/dist)*step;group.position.z+=(dz/dist)*step;group.rotation.y=Math.atan2(-dx,-dz);}
           }
         }
         group.userData.liveAI.activity=activityPlan.state;
