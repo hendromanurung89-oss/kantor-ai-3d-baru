@@ -1145,7 +1145,7 @@
     const basePalette = characterPalette[paletteIndex % characterPalette.length];
     const isBoss = profile.id === 1;
     const palette = isBoss ? {...basePalette, outfit:0x263b5c, pants:0x182a43, accent:0xd6ad62, hair:0x171b25} : basePalette;
-    const styleIndex = (profile.id * 7 + paletteIndex) % 6;
+    const styleIndex = paletteIndex % 6; // Aksesori berotasi merata di seluruh roster.
     const wearGlasses = [1,2,4,7,9,12,14].includes(profile.id);
     const eyeColors = [0x4b2b20,0x315b76,0x5a3827,0x41634b,0x65452f,0x3b4c69];
     const eyeColor = eyeColors[(profile.id * 3) % eyeColors.length];
@@ -1178,8 +1178,9 @@
     const headMesh=addPart(characterGeometries.head,palette.skin,0,1.79,-0.04,isMale?1.72:1.76,1.68,1.48);
     group.userData.liveHead=headMesh;
     // Soft round hair cap with a large swept forelock, matching the supplied chibi references.
-    addPart(characterGeometries.hair,palette.hair,0,2.08,0.015,1.78,0.91,1.55);
-    const hairStyle=profile.id%5;
+    const hairCapScale = [1.78,1.66,1.86,1.72,1.92,1.68,1.82][hairStyle];
+    addPart(characterGeometries.hair,palette.hair,0,2.08,0.015,hairCapScale,0.91+(hairStyle%3)*0.055,1.42+(hairStyle%2)*0.12);
+    const hairStyle=profile.id%7; // Tujuh variasi siluet rambut per gender.
     if(isMale){
       addPart(characterGeometries.body,palette.hair,0.02,2.18,-0.18,0.48,0.28,0.25);
       addPart(characterGeometries.body,palette.hair,hairStyle%2===0?-0.27:0.27,1.91,-0.02,0.30,0.38,0.29);
