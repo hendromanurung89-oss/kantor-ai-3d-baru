@@ -1173,13 +1173,20 @@
     };
     const liveLimbs = [], liveHands = [], liveEyes = [];
     const addLimb = (a,b,radius,color) => {
+      // Pivot di pangkal anggota tubuh agar ayunan terjadi pada sendi.
       const start = new THREE.Vector3(a[0],a[1],a[2]), end = new THREE.Vector3(b[0],b[1],b[2]);
       const delta = new THREE.Vector3().subVectors(end,start);
-      const mesh = new THREE.Mesh(characterGeometries.limb, characterMaterial(color));
-      mesh.position.copy(start).add(end).multiplyScalar(0.5);
-      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.clone().normalize());
-      mesh.scale.set(radius/0.08,delta.length(),radius/0.08);
-      mesh.castShadow = !isMobile; group.add(mesh); liveLimbs.push(mesh); return mesh;
+      const joint = new THREE.Group();
+      joint.position.copy(start);
+      const segment = new THREE.Mesh(characterGeometries.limb, characterMaterial(color));
+      segment.position.y = delta.length() * 0.5;
+      segment.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.clone().normalize());
+      segment.scale.set(radius/0.08,delta.length(),radius/0.08);
+      segment.castShadow = !isMobile;
+      joint.add(segment);
+      group.add(joint);
+      liveLimbs.push(joint);
+      return joint;
     };
     // Chibi 3D reference look: oversized round head, large glossy eyes, rosy cheeks and polished office clothes.
     addPart(characterGeometries.body,palette.outfit,0,1.03,0.02,isMale?0.34:0.32,0.38,0.25);
@@ -1359,20 +1366,22 @@
     const limbs = H.userData.liveLimbs || [];
     const hands = H.userData.liveHands || [];
     const eyes = H.userData.liveEyes || [];
-    const phase = t * 6.2 + (H.userData.animationPhase || 0);
+    const phase = t * 7.0 + (H.userData.animationPhase || 0);
     const walking = mode === "walk";
     const talking = mode === "chat";
     const step = Math.sin(phase);
+    const stride = walking ? step * 0.46 : 0;
+    const armSwing = walking ? -step * 0.34 : 0;
     const typing = Math.sin(t * 9.0 + (H.userData.animationPhase || 0));
     // Kedua lengan: ayunan berlawanan ketika berjalan, gestur saat berbicara,
     // dan gerakan kecil bergantian saat bekerja di meja.
-    if (limbs[0]) limbs[0].rotation.x = walking ? step * 0.58 : (talking ? -0.18 + Math.sin(t * 7.5) * 0.12 : typing * 0.12);
-    if (limbs[3]) limbs[3].rotation.x = walking ? -step * 0.58 : (talking ? -0.72 + Math.sin(t * 8.0) * 0.22 : -typing * 0.12);
-    // Empat segmen kaki: paha dan betis bergerak berlawanan agar langkah terbaca.
-    if (limbs[1]) limbs[1].rotation.x = walking ? -step * 0.42 : 0;
-    if (limbs[2]) limbs[2].rotation.x = walking ? Math.max(0, step) * 0.48 : 0;
-    if (limbs[4]) limbs[4].rotation.x = walking ? step * 0.42 : 0;
-    if (limbs[5]) limbs[5].rotation.x = walking ? Math.max(0, -step) * 0.48 : 0;
+    if (limbs[0]) limbs[0].rotation.x = walking ? armSwing : (talking ? -0.18 + Math.sin(t * 7.5) * 0.12 : typing * 0.035);
+    if (limbs[3]) limbs[3].rotation.x = walking ? -armSwing : (talking ? -0.42 + Math.sin(t * 8.0) * 0.12 : -typing * 0.035);
+    // Kaki bergerak dari pangkal paha dan lutut, bukan berputar di tengah silinder.
+    if (limbs[1]) limbs[1].rotation.x = walking ? stride : 0;
+    if (limbs[2]) limbs[2].rotation.x = walking ? Math.max(0, -step) * 0.58 : 0;
+    if (limbs[4]) limbs[4].rotation.x = walking ? -stride : 0;
+    if (limbs[5]) limbs[5].rotation.x = walking ? Math.max(0, step) * 0.58 : 0;
     hands.forEach((hand, i) => {
       hand.position.y = 1.055 + (walking ? Math.max(0, Math.sin(phase + i * Math.PI)) * 0.035 : (talking && i === 1 ? Math.sin(t * 8) * 0.055 : Math.max(0, Math.sin(t * 8.5 + i * Math.PI) * 0.018)));
     });
