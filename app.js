@@ -1193,176 +1193,68 @@
       liveLimbs.push(joint);
       return joint;
     };
-    // Chibi 3D reference look: oversized round head, large glossy eyes, rosy cheeks and polished office clothes.
-    addPart(characterGeometries.body,palette.outfit,0,1.03,0.02,isMale?0.34:0.32,0.38,0.25);
-    addPart(characterGeometries.neck,palette.skin,0,1.39,-0.01,1,1,1);
-    const headMesh=addPart(characterGeometries.head,palette.skin,0,1.79,-0.04,isMale?1.72:1.76,1.68,1.48);
-    group.userData.liveHead=headMesh;
-    // Soft round hair cap with a large swept forelock, matching the supplied chibi references.
-    const hairStyle=profile.id%7; // Tujuh variasi siluet rambut per gender.
-    const hairCapScale = [1.78,1.66,1.86,1.72,1.92,1.68,1.82][hairStyle];
-    addPart(characterGeometries.hair,palette.hair,0,2.08,0.015,hairCapScale,0.91+(hairStyle%3)*0.055,1.42+(hairStyle%2)*0.12);
-    if(isMale){
-      // Variasi rambut pria: belah samping, quiff, crop, dan volume atas.
-      addPart(characterGeometries.body,palette.hair,0.02,2.18+(hairStyle%3)*0.025,-0.18,0.42+(hairStyle%2)*0.10,0.24+(hairStyle%3)*0.045,0.25);
-      if(hairStyle===0||hairStyle===3||hairStyle===6){
-        addPart(characterGeometries.body,palette.hair,-0.27,1.91,-0.02,0.30,0.38,0.29);
-      }else if(hairStyle===1||hairStyle===4){
-        addPart(characterGeometries.body,palette.hair,0.27,1.91,-0.02,0.30,0.38,0.29);
-      }else{
-        addPart(characterGeometries.body,palette.hair,0,1.91,0.035,0.34,0.30,0.27);
-      }
-      addPart(characterGeometries.body,palette.hair,-0.035+(hairStyle%3)*0.035,2.235,-0.235,0.30+(hairStyle%2)*0.09,0.16+(hairStyle%3)*0.035,0.13);
-      if(hairStyle===1||hairStyle===4||hairStyle===6)addPart(characterGeometries.body,palette.hair,-0.06,2.30,0.04,0.28,0.20,0.24);
-      if(hairStyle===2||hairStyle===5)addPart(characterGeometries.body,palette.hair,0.16,2.25,-0.12,0.18,0.24,0.17);
-    }else{
-      // Full, flowing hair silhouette with individual sculpted locks.
-      // Variasi panjang dan bentuk rambut wanita agar siluetnya tidak seragam.
-      const sideHairLength=[0.82,0.68,0.94,0.74,0.88,0.62,0.98][hairStyle];
-      const sideHairWidth=[0.27,0.23,0.29,0.25,0.28,0.22,0.30][hairStyle];
-      [-1,1].forEach(side=>{
-        addPart(characterGeometries.body,palette.hair,side*0.29,1.77+(hairStyle%3)*0.035,0.02,sideHairWidth,sideHairLength,0.29);
-        addPart(characterGeometries.body,palette.hair,side*0.20,1.60-(hairStyle%2)*0.07,-0.005,0.16,sideHairLength*0.64,0.20);
-      });
-      addPart(characterGeometries.body,palette.hair,hairStyle%2===0?-0.12:0.12,2.15+(hairStyle%3)*0.025,-0.19,0.42+(hairStyle%2)*0.12,0.22+(hairStyle%3)*0.035,0.22);
-      if(hairStyle===1||hairStyle===4||hairStyle===6){
-        addPart(characterGeometries.body,palette.hair,-0.34,1.94,0.10,0.17,0.42,0.18);
-      }
-      addPart(characterGeometries.body,palette.hair,-0.13,2.22,-0.24,0.31,0.20,0.12);
-      addPart(characterGeometries.body,palette.hair,0.12,2.18,-0.23,0.30,0.18,0.12);
-      if(hairStyle===2||hairStyle===4)addPart(characterGeometries.body,palette.hair,0.04,2.35,0.08,0.27,0.29,0.27);
-    }
-    // Layered sculpted strands: swept quiff for men and flowing waves for women.
-    for(let strand=0;strand<(isMale?5:7);strand++){
-      const side=isMale?(strand-2):(strand%2===0?-1:1);
-      if(isMale){
-        const lock=addPart(characterGeometries.body,palette.hair,side*0.105,2.16+((profile.id+strand)%3)*0.035,-0.205-(strand%2)*0.018,0.095,0.24+(strand%2)*0.035,0.105);
-        lock.rotation.z=side*0.24;
-      }else{
-        const row=Math.floor(strand/2);
-        const lock=addPart(characterGeometries.body,palette.hair,side*(0.275+row*0.018),1.88-row*0.16,-0.045+row*0.018,0.115,0.34,0.13);
-        lock.rotation.z=side*0.16;
-      }
-    }
-    if(!isMale){
-      [-1,1].forEach(side=>{
-        addPart(characterGeometries.pupil,0xf5f0e8,side*0.315,1.60,-0.13,0.78,0.78,0.78);
-        const highlight=addPart(characterGeometries.body,0x80605d,side*0.34,1.98,-0.16,0.018,0.20,0.025);
-        highlight.rotation.z=side*0.18;
-      });
-    }
-    // Large brown irises and bright catchlights.
-    [-0.145,0.145].forEach((ex)=>{
-      liveEyes.push(addPart(characterGeometries.eye,0xfffbf6,ex*1.13,1.81,-0.405,1.58*eyeShape,1.62*(2-eyeShape),0.94));
-      addPart(characterGeometries.pupil,eyeColor,ex*1.13,1.81,-0.445,1.55*eyeShape,1.58*(2-eyeShape),0.96);
-      addPart(characterGeometries.pupil,0xc88732,ex*1.13,1.77,-0.466,1.08,0.78,0.52);
-      addPart(characterGeometries.pupil,0x151b2a,ex*1.13,1.825,-0.478,0.92,1.02,0.56);
-      addPart(characterGeometries.pupil,0xffffff,ex*1.13-0.035,1.875,-0.495,0.40,0.40,0.40);
-      addPart(characterGeometries.body,palette.hair,ex*1.13,2.045,-0.405,0.38,0.05,0.045);
-      // Large glossy black round frames, matching the supplied character reference.
-      if(wearGlasses){
-        const rim=new THREE.Mesh(new THREE.TorusGeometry(0.145,styleIndex%2===0?0.018:0.012,12,40),characterMaterial(styleIndex%3===0?0x5a382b:0x171d29,0.22));
-        rim.position.set(ex*1.13,1.81,-0.505); rim.scale.set(styleIndex%2===0?1.30:1.18,1.18,1); group.add(rim);
-        const arm=addPart(characterGeometries.body,0x171d29,ex*0.285,1.82,-0.34,0.035,0.025,0.19);
-        arm.rotation.x=-0.20;
-      }
-      if(!isMale){
-        for(let lash=0;lash<3;lash++){
-          const eyelash=addPart(characterGeometries.body,0x211c22,ex*1.13+Math.sign(ex)*(0.095+lash*0.025),1.925+lash*0.012,-0.492,0.012,0.055,0.012);
-          eyelash.rotation.z=-Math.sign(ex)*0.48;
-        }
-      }
-    });
-    addPart(characterGeometries.body,0x171d29,0,1.82,-0.51,0.075,0.018,0.018);
-    // Refined chibi face: ears, shaped brows, soft nose, smile and layered cheek shading.
-    addPart(characterGeometries.body,palette.skin,-0.292,1.70,-0.015,0.22,0.30,0.20);
-    addPart(characterGeometries.body,palette.skin,0.292,1.70,-0.015,0.22,0.30,0.20);
-    addPart(characterGeometries.body,0xe99583,-0.302,1.68,-0.135,0.10,0.13,0.07);
-    addPart(characterGeometries.body,0xe99583,0.302,1.68,-0.135,0.10,0.13,0.07);
-    addPart(characterGeometries.body,0xefa58f,0,1.665,-0.475,0.085,0.075,0.085);
-    addPart(characterGeometries.body,cheekColor,-0.285,1.67,-0.405,0.18,0.105,0.04);
-    addPart(characterGeometries.body,cheekColor,0.285,1.67,-0.405,0.18,0.105,0.04);
-    [-1,1].forEach(side=>{
-      const brow=addPart(characterGeometries.body,palette.hair,side*0.17,2.015+(faceStyle-2)*0.006,-0.435,browWidth,0.032+(faceStyle%2)*0.006,0.03);
-      brow.rotation.z=side*0.10;
-    });
-    const smile=new THREE.Mesh(new THREE.TorusGeometry(0.058+(faceStyle%3)*0.006,0.009,10,32,Math.PI),characterMaterial(0x9a514d,0.42));
-    smile.position.set(0,1.57,-0.47); smile.rotation.z=Math.PI; group.add(smile);
-    addPart(characterGeometries.body,0xffd5cb,0,1.555,-0.465,0.052,0.014,0.014);
-    // Lengan, tangan, paha, betis, dan sepatu disusun sebagai rantai sendi.
-    [-1,1].forEach((side) => {
-      const arm=addLimb([side*(isMale?0.24:0.22),1.29,0.00],[side*0.29,1.08,-0.36],0.105,palette.outfit);
-      const hand=addPart(characterGeometries.hand,palette.skin,side*0.29,1.055,-0.38,0.78,0.78,0.78);
-      group.remove(hand);
-      hand.position.set(side*(0.29-(isMale?0.24:0.22)),1.055-1.29,-0.38);
-      arm.add(hand);
-      liveHands.push(hand);
 
-      const thigh=addLimb([side*0.14,0.82,0.10],[side*0.16,0.53,-0.34],0.12,palette.pants);
-      const shin=addLimb([side*0.16,0.53,-0.34],[side*0.16,0.22,-0.34],0.095,palette.pants,thigh);
-      const shoe=addPart(characterGeometries.shoe,shoeColor,side*0.16,0.15,-0.43,0.16,0.09,0.24);
-      group.remove(shoe);
-      shoe.position.set(0,-0.38,-0.09);
-      shin.add(shoe);
+    // MODEL BARU: ROBOT AI 3D — tanpa kulit, rambut, wajah atau pakaian manusia.
+    const robotBox = new THREE.BoxGeometry(1,1,1);
+    const robotSphere = new THREE.SphereGeometry(1,20,16);
+    const robotCylinder = new THREE.CylinderGeometry(1,1,1,16);
+    const robotDark = 0x182536;
+    const robotTrim = palette.outfit;
+    const robotGlow = new THREE.MeshStandardMaterial({color:palette.accent,emissive:palette.accent,emissiveIntensity:0.62,metalness:0.38,roughness:0.27});
+    const robotPart = (geometry,color,px,py,pz,sx,sy,sz,target=group,material=null) => {
+      const mesh=new THREE.Mesh(geometry,material||characterMaterial(color,0.3));
+      mesh.position.set(px,py,pz); mesh.scale.set(sx,sy,sz);
+      mesh.castShadow=!isMobile; mesh.receiveShadow=false; target.add(mesh); return mesh;
+    };
+    // Torso logam berlapis, panel dada, dan inti energi.
+    robotPart(robotBox,robotDark,0,1.08,0.02,0.52,0.60,0.31);
+    robotPart(robotBox,robotTrim,0,1.13,-0.035,0.47,0.48,0.34);
+    robotPart(robotBox,palette.pants,0,0.77,0.025,0.39,0.19,0.28);
+    robotPart(robotBox,robotDark,0,1.39,0.015,0.22,0.12,0.22);
+    robotPart(robotSphere,palette.accent,0,1.16,-0.222,0.105,0.105,0.055,group,robotGlow);
+    robotPart(robotBox,robotDark,-0.145,1.27,-0.215,0.105,0.13,0.025);
+    robotPart(robotBox,robotDark,0.145,1.27,-0.215,0.105,0.13,0.025);
+    robotPart(robotBox,palette.accent,0,0.96,-0.205,0.19,0.035,0.025,group,robotGlow);
+    // Helm robot dan visor bercahaya menggantikan kepala manusia.
+    const headPivot=new THREE.Group(); headPivot.position.set(0,1.83,-0.035); group.add(headPivot);
+    group.userData.liveHead=headPivot;
+    const helmetScale=[0.34,0.31,0.36,0.33,0.35,0.32][styleIndex];
+    robotPart(robotSphere,robotDark,0,0,0,helmetScale,0.34,0.29,headPivot);
+    robotPart(robotBox,robotTrim,0,-0.035,-0.205,0.49,0.25,0.105,headPivot);
+    robotPart(robotBox,0x071522,0,-0.005,-0.264,0.405,0.145,0.035,headPivot);
+    const eyeOffsets=styleIndex%2===0?[-0.105,0.105]:[-0.12,0.12];
+    eyeOffsets.forEach(ex=>liveEyes.push(robotPart(robotSphere,palette.accent,ex,0.005,-0.291,0.055,0.045,0.022,headPivot,robotGlow)));
+    [-1,1].forEach(side=>{
+      robotPart(robotSphere,robotTrim,side*0.31,-0.035,-0.005,0.075,0.13,0.13,headPivot);
+      robotPart(robotSphere,palette.accent,side*0.335,-0.035,-0.075,0.025,0.035,0.035,headPivot,robotGlow);
     });
-    // Tailored outfit details make both character designs read clearly at a glance.
-    if(isMale){
-      // White shirt, jacket lapels and a clear red tie like the male reference.
-      addPart(characterGeometries.body,0xf8f7f4,0,1.20,-0.235,0.17,0.24,0.035);
-      const tieColors=[0xc94b39,0x245a9b,0x6b3c83,0x2c765e,0x9a6a2d,0x343b4d];
-      addPart(characterGeometries.body,tieColors[(profile.id*5)%tieColors.length],0,1.20,-0.285,0.055,0.20,0.035);
-      addPart(characterGeometries.body,0xf8f7f4,-0.075,1.39,-0.27,0.08,0.10,0.035);
-      addPart(characterGeometries.body,0xf8f7f4,0.075,1.39,-0.27,0.08,0.10,0.035);
-      [-1,1].forEach(side=>{
-        const lapel=addPart(characterGeometries.body,palette.outfit,side*0.105,1.285,-0.265,0.075,0.22,0.045);
-        lapel.rotation.z=side*0.20;
-      });
+    if(styleIndex%3!==1){
+      robotPart(robotCylinder,robotDark,-0.08,0.36,0,0.025,0.17,0.025,headPivot);
+      robotPart(robotSphere,palette.accent,-0.08,0.45,0,0.055,0.055,0.055,headPivot,robotGlow);
     }else{
-      addPart(characterGeometries.body,0xf8f7f4,0,1.22,-0.235,0.18,0.23,0.035);
-      addPart(characterGeometries.body,palette.accent,0,1.31,-0.285,styleIndex%2===0?0.035:0.055,0.14,0.03);
-      addPart(characterGeometries.body,0xf8f7f4,-0.12,1.30,-0.27,0.075,0.15,0.035);
-      addPart(characterGeometries.body,0xf8f7f4,0.12,1.30,-0.27,0.075,0.15,0.035);
-      // Tailored fitted blazer fronts and a pencil-skirt silhouette.
-      addPart(characterGeometries.body,palette.outfit,-0.19,1.17,-0.19,0.17,0.29,0.105);
-      addPart(characterGeometries.body,palette.outfit,0.19,1.17,-0.19,0.17,0.29,0.105);
-      const skirt=new THREE.Mesh(new THREE.CylinderGeometry(0.205,0.245,0.40,24,1,false),characterMaterial(palette.pants,0.58));
-      skirt.position.set(0,0.77,0.02); skirt.castShadow=!isMobile; group.add(skirt);
-      addPart(characterGeometries.body,0x202735,0,0.99,-0.255,0.19,0.025,0.025);
-      // Small blue staff lanyard and ID badge.
-      const cord=new THREE.Mesh(new THREE.TorusGeometry(0.065,0.008,6,24,Math.PI),characterMaterial(0x2774c8,0.5));
-      cord.position.set(0,1.35,-0.31); cord.rotation.x=Math.PI; group.add(cord);
-      addPart(characterGeometries.body,0xeaf3ff,0,1.12,-0.31,0.075,0.085,0.025);
-      addPart(characterGeometries.body,accessoryColor,0,1.13,-0.342,0.026,0.034,0.012);
+      robotPart(robotBox,palette.accent,0,0.34,0,0.12,0.045,0.12,headPivot,robotGlow);
     }
-    // Personal accessories and silhouettes: ponytail, bun, side clip, earrings, watch or pocket pin.
-    if(!isMale){
-      if(styleIndex===0 || styleIndex===3){
-        const pony=addPart(characterGeometries.body,palette.hair,0.24,2.02,0.17,0.16,0.30,0.18);
-        pony.rotation.z=-0.35;
-      } else if(styleIndex===1 || styleIndex===4){
-        addPart(characterGeometries.body,palette.hair,0,2.31,0.015,0.19,0.16,0.19);
-      }
-      if(styleIndex===2 || styleIndex===5){
-        [-1,1].forEach(side=>addPart(characterGeometries.pupil,0xe8c987,side*0.32,1.66,-0.10,0.32,0.32,0.32));
-      }
-      if(styleIndex===1 || styleIndex===4){
-        addPart(characterGeometries.body,0x202735,0.29,1.05,-0.28,0.035,0.10,0.025);
-      }
-    } else {
-      if(styleIndex===1 || styleIndex===4){
-        addPart(characterGeometries.body,palette.hair,0,2.30,-0.10,0.27,0.12,0.20);
-      }
-      if(styleIndex===0 || styleIndex===3){
-        addPart(characterGeometries.pupil,accessoryColor,0.205,1.28,-0.29,0.30,0.30,0.30);
-      }
-      if(styleIndex===2 || styleIndex===5){
-        addPart(characterGeometries.body,accessoryColor,-0.19,1.08,-0.27,0.035,0.035,0.025);
-      }
-    }
-    if(isBoss){
-      // Distinct executive finish: gold lapel pin and dark navy suit details.
-      addPart(characterGeometries.pupil,0xd6ad62,-0.19,1.27,-0.30,0.34,0.34,0.34);
-    }
+    // Bahu armor, lengan mekanis, telapak, kaki piston dan sepatu robot.
+    [-1,1].forEach(side=>{
+      const armX=side*(isMale?0.24:0.22);
+      robotPart(robotSphere,robotDark,armX,1.31,0.015,0.145,0.15,0.15);
+      robotPart(robotSphere,robotTrim,armX,1.31,-0.055,0.115,0.12,0.12);
+      const arm=addLimb([armX,1.29,0.00],[side*0.31,1.075,-0.30],0.105,robotTrim);
+      const hand=robotPart(robotBox,robotDark,side*0.31,1.045,-0.33,0.13,0.12,0.12);
+      group.remove(hand);
+      hand.position.set(side*(0.31-(isMale?0.24:0.22)),1.045-1.29,-0.33);
+      arm.add(hand); liveHands.push(hand);
+      robotPart(robotSphere,palette.accent,side*0.31,1.045,-0.405,0.045,0.045,0.035,arm,robotGlow);
+      const hipX=side*0.14;
+      robotPart(robotSphere,robotDark,hipX,0.80,0.035,0.15,0.13,0.15);
+      const thigh=addLimb([side*0.14,0.82,0.10],[side*0.16,0.53,-0.25],0.12,robotDark);
+      robotPart(robotSphere,robotTrim,0,0,0,0.13,0.12,0.13,thigh);
+      const shin=addLimb([side*0.16,0.53,-0.25],[side*0.16,0.22,-0.25],0.095,robotTrim,thigh);
+      robotPart(robotSphere,robotDark,0,0,0,0.11,0.11,0.11,shin);
+      const foot=robotPart(robotBox,robotDark,side*0.16,0.15,-0.34,0.19,0.12,0.30);
+      group.remove(foot); foot.position.set(0,-0.38,-0.09); shin.add(foot);
+      robotPart(robotBox,palette.accent,0,-0.38,-0.19,0.12,0.025,0.025,shin,robotGlow);
+    });
     group.userData.styleIndex=styleIndex;
     group.userData.faceStyle=faceStyle;
     group.userData.eyeColor=eyeColor;
