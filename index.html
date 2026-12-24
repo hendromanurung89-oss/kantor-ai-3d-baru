@@ -35,7 +35,7 @@
         const script = document.createElement("script");
         script.src = sources[index];
         script.onload = function () {
-          const app = document.createElement("script"); app.src = "app.js?v=61";
+          const app = document.createElement("script"); app.src = "app.js?v=62";
           app.onload = function () { setTimeout(function () { if (!document.querySelector("#canvas-container canvas") && !status.textContent) show("File mesin 3D termuat, tetapi kanvas belum dibuat. Periksa dukungan WebGL pada Chrome Android."); }, 4000); };
           app.onerror = function () { show("File app.js tidak berhasil dimuat dari GitHub Pages."); };
           document.body.appendChild(app);
