@@ -1157,6 +1157,10 @@
     const browWidth = [0.19,0.17,0.21,0.18,0.20][faceStyle];
     const cheekColors = [0xf19b9b,0xe98f91,0xf2a6a0,0xe99583,0xf3a1aa];
     const cheekColor = cheekColors[profile.id % cheekColors.length];
+    const accessoryColors = [0xd6ad62,0x4d91c6,0x8a6ac8,0x3d9b83,0xc66b78,0x9a8054];
+    const accessoryColor = accessoryColors[(profile.id * 2) % accessoryColors.length];
+    const shoeColors = [0x253044,0x303847,0x4a3540,0x243c43,0x39334d];
+    const shoeColor = shoeColors[profile.id % shoeColors.length];
     const group = new THREE.Group();
     group.name = "Karakter AI " + String(profile.id).padStart(2,"0") + " — " + gender + " — " + profile.role;
     group.userData.gender = gender;
@@ -1279,7 +1283,7 @@
       liveHands.push(addPart(characterGeometries.hand,palette.skin,side*0.29,1.055,-0.38,0.78,0.78,0.78));
       addLimb([side*0.14,0.82,0.10],[side*0.16,0.53,-0.34],0.12,palette.pants);
       addLimb([side*0.16,0.53,-0.34],[side*0.16,0.22,-0.34],0.095,palette.pants);
-      addPart(characterGeometries.shoe,0x253044,side*0.16,0.15,-0.43,0.16,0.09,0.24);
+      addPart(characterGeometries.shoe,shoeColor,side*0.16,0.15,-0.43,0.16,0.09,0.24);
     });
     // Tailored outfit details make both character designs read clearly at a glance.
     if(isMale){
@@ -1308,7 +1312,7 @@
       const cord=new THREE.Mesh(new THREE.TorusGeometry(0.065,0.008,6,24,Math.PI),characterMaterial(0x2774c8,0.5));
       cord.position.set(0,1.35,-0.31); cord.rotation.x=Math.PI; group.add(cord);
       addPart(characterGeometries.body,0xeaf3ff,0,1.12,-0.31,0.075,0.085,0.025);
-      addPart(characterGeometries.body,0x2774c8,0,1.13,-0.342,0.026,0.034,0.012);
+      addPart(characterGeometries.body,accessoryColor,0,1.13,-0.342,0.026,0.034,0.012);
     }
     // Personal accessories and silhouettes: ponytail, bun, side clip, earrings, watch or pocket pin.
     if(!isMale){
@@ -1328,8 +1332,11 @@
       if(styleIndex===1 || styleIndex===4){
         addPart(characterGeometries.body,palette.hair,0,2.30,-0.10,0.27,0.12,0.20);
       }
+      if(styleIndex===0 || styleIndex===3){
+        addPart(characterGeometries.pupil,accessoryColor,0.205,1.28,-0.29,0.30,0.30,0.30);
+      }
       if(styleIndex===2 || styleIndex===5){
-        addPart(characterGeometries.body,0xc8a45c,-0.19,1.08,-0.27,0.035,0.035,0.025);
+        addPart(characterGeometries.body,accessoryColor,-0.19,1.08,-0.27,0.035,0.035,0.025);
       }
     }
     if(isBoss){
@@ -1339,6 +1346,7 @@
     group.userData.styleIndex=styleIndex;
     group.userData.faceStyle=faceStyle;
     group.userData.eyeColor=eyeColor;
+    group.userData.accessoryColor=accessoryColor;
     group.userData.wearGlasses=wearGlasses;
     group.userData.liveLimbs=liveLimbs; group.userData.liveHands=liveHands; group.userData.liveEyes=liveEyes;
     parent.add(group);
