@@ -1142,7 +1142,13 @@
     return characterMaterials.get(key);
   }
   function createAnimeOfficeCharacter(profile, x, z, paletteIndex, parent = root) {
-    const palette = characterPalette[paletteIndex % characterPalette.length];
+    const basePalette = characterPalette[paletteIndex % characterPalette.length];
+    const isBoss = profile.id === 1;
+    const palette = isBoss ? {...basePalette, outfit:0x263b5c, pants:0x182a43, accent:0xd6ad62, hair:0x171b25} : basePalette;
+    const styleIndex = (profile.id * 7 + paletteIndex) % 6;
+    const wearGlasses = [1,2,4,7,9,12,14].includes(profile.id);
+    const eyeColors = [0x4b2b20,0x315b76,0x5a3827,0x41634b,0x65452f,0x3b4c69];
+    const eyeColor = eyeColors[(profile.id * 3) % eyeColors.length];
     // Balanced roster: even-numbered staff are male; odd-numbered staff are female.
     const gender = profile.gender || (profile.id % 2 === 0 ? "Laki-laki" : "Perempuan");
     const isMale = gender === "Laki-laki";
@@ -1212,16 +1218,18 @@
     // Large brown irises and bright catchlights.
     [-0.145,0.145].forEach((ex)=>{
       liveEyes.push(addPart(characterGeometries.eye,0xfffbf6,ex*1.13,1.81,-0.405,1.58,1.62,0.94));
-      addPart(characterGeometries.pupil,0x4b2b20,ex*1.13,1.81,-0.445,1.55,1.58,0.96);
+      addPart(characterGeometries.pupil,eyeColor,ex*1.13,1.81,-0.445,1.55,1.58,0.96);
       addPart(characterGeometries.pupil,0xc88732,ex*1.13,1.77,-0.466,1.08,0.78,0.52);
       addPart(characterGeometries.pupil,0x151b2a,ex*1.13,1.825,-0.478,0.92,1.02,0.56);
       addPart(characterGeometries.pupil,0xffffff,ex*1.13-0.035,1.875,-0.495,0.40,0.40,0.40);
       addPart(characterGeometries.body,palette.hair,ex*1.13,2.045,-0.405,0.38,0.05,0.045);
       // Large glossy black round frames, matching the supplied character reference.
-      const rim=new THREE.Mesh(new THREE.TorusGeometry(0.145,0.018,12,40),characterMaterial(0x171d29,0.22));
-      rim.position.set(ex*1.13,1.81,-0.505); rim.scale.set(1.30,1.18,1); group.add(rim);
-      const arm=addPart(characterGeometries.body,0x171d29,ex*0.285,1.82,-0.34,0.035,0.025,0.19);
-      arm.rotation.x=-0.20;
+      if(wearGlasses){
+        const rim=new THREE.Mesh(new THREE.TorusGeometry(0.145,styleIndex%2===0?0.018:0.012,12,40),characterMaterial(styleIndex%3===0?0x5a382b:0x171d29,0.22));
+        rim.position.set(ex*1.13,1.81,-0.505); rim.scale.set(styleIndex%2===0?1.30:1.18,1.18,1); group.add(rim);
+        const arm=addPart(characterGeometries.body,0x171d29,ex*0.285,1.82,-0.34,0.035,0.025,0.19);
+        arm.rotation.x=-0.20;
+      }
       if(!isMale){
         for(let lash=0;lash<3;lash++){
           const eyelash=addPart(characterGeometries.body,0x211c22,ex*1.13+Math.sign(ex)*(0.095+lash*0.025),1.925+lash*0.012,-0.492,0.012,0.055,0.012);
@@ -1257,7 +1265,8 @@
     if(isMale){
       // White shirt, jacket lapels and a clear red tie like the male reference.
       addPart(characterGeometries.body,0xf8f7f4,0,1.20,-0.235,0.17,0.24,0.035);
-      addPart(characterGeometries.body,0xc94b39,0,1.20,-0.285,0.055,0.20,0.035);
+      const tieColors=[0xc94b39,0x245a9b,0x6b3c83,0x2c765e,0x9a6a2d,0x343b4d];
+      addPart(characterGeometries.body,tieColors[(profile.id*5)%tieColors.length],0,1.20,-0.285,0.055,0.20,0.035);
       addPart(characterGeometries.body,0xf8f7f4,-0.075,1.39,-0.27,0.08,0.10,0.035);
       addPart(characterGeometries.body,0xf8f7f4,0.075,1.39,-0.27,0.08,0.10,0.035);
       [-1,1].forEach(side=>{
@@ -1266,7 +1275,7 @@
       });
     }else{
       addPart(characterGeometries.body,0xf8f7f4,0,1.22,-0.235,0.18,0.23,0.035);
-      addPart(characterGeometries.body,palette.accent,0,1.31,-0.285,0.035,0.14,0.03);
+      addPart(characterGeometries.body,palette.accent,0,1.31,-0.285,styleIndex%2===0?0.035:0.055,0.14,0.03);
       addPart(characterGeometries.body,0xf8f7f4,-0.12,1.30,-0.27,0.075,0.15,0.035);
       addPart(characterGeometries.body,0xf8f7f4,0.12,1.30,-0.27,0.075,0.15,0.035);
       // Tailored fitted blazer fronts and a pencil-skirt silhouette.
@@ -1281,6 +1290,34 @@
       addPart(characterGeometries.body,0xeaf3ff,0,1.12,-0.31,0.075,0.085,0.025);
       addPart(characterGeometries.body,0x2774c8,0,1.13,-0.342,0.026,0.034,0.012);
     }
+    // Personal accessories and silhouettes: ponytail, bun, side clip, earrings, watch or pocket pin.
+    if(!isMale){
+      if(styleIndex===0 || styleIndex===3){
+        const pony=addPart(characterGeometries.body,palette.hair,0.24,2.02,0.17,0.16,0.30,0.18);
+        pony.rotation.z=-0.35;
+      } else if(styleIndex===1 || styleIndex===4){
+        addPart(characterGeometries.body,palette.hair,0,2.31,0.015,0.19,0.16,0.19);
+      }
+      if(styleIndex===2 || styleIndex===5){
+        [-1,1].forEach(side=>addPart(characterGeometries.pupil,0xe8c987,side*0.32,1.66,-0.10,0.32,0.32,0.32));
+      }
+      if(styleIndex===1 || styleIndex===4){
+        addPart(characterGeometries.body,0x202735,0.29,1.05,-0.28,0.035,0.10,0.025);
+      }
+    } else {
+      if(styleIndex===1 || styleIndex===4){
+        addPart(characterGeometries.body,palette.hair,0,2.30,-0.10,0.27,0.12,0.20);
+      }
+      if(styleIndex===2 || styleIndex===5){
+        addPart(characterGeometries.body,0xc8a45c,-0.19,1.08,-0.27,0.035,0.035,0.025);
+      }
+    }
+    if(isBoss){
+      // Distinct executive finish: gold lapel pin and dark navy suit details.
+      addPart(characterGeometries.pupil,0xd6ad62,-0.19,1.27,-0.30,0.34,0.34,0.34);
+    }
+    group.userData.styleIndex=styleIndex;
+    group.userData.wearGlasses=wearGlasses;
     group.userData.liveLimbs=liveLimbs; group.userData.liveHands=liveHands; group.userData.liveEyes=liveEyes;
     parent.add(group);
     return group;
