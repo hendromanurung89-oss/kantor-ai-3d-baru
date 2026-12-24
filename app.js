@@ -522,7 +522,7 @@
         const node = officeRouteGraph[key], p = agent.object.position;
         return Math.hypot(node.x - p.x, node.z - p.z) < Math.hypot(officeRouteGraph[best].x - p.x, officeRouteGraph[best].z - p.z) ? key : best;
       }, Object.keys(officeRouteGraph)[0]);
-      agent.route = findOfficeRoute(nearest, destination);
+      agent.route = findOfficeRouteAStar(nearest, destination);
       agent.routeIndex = agent.route.length > 1 ? 1 : 0;
       agent.state = agent.route.length > 1 ? "walking" : "idle";
       return agent.route.length > 0;
@@ -890,6 +890,25 @@
     { id: 9, role: "Desainer Visual" }, { id: 10, role: "Ilustrator" }, { id: 11, role: "Animator" },
     { id: 12, role: "Pengisi Suara AI" }, { id: 13, role: "Editor Video" }, { id: 14, role: "Pemeriksa Kualitas" }, { id: 15, role: "Spesialis Thumbnail & Judul" }
   ];
+  // Identitas, gender, dan sifat personal untuk seluruh 15 AI.
+  const AI_IDENTITY = {
+    1:{name:"Hendra",gender:"Laki-laki",traits:{social:0.8,tidy:1.0}},
+    2:{name:"Andi",gender:"Laki-laki",traits:{social:1.1,tidy:1.1}},
+    3:{name:"Rina",gender:"Perempuan",traits:{social:1.4,tidy:0.9}},
+    4:{name:"Nadia",gender:"Perempuan",traits:{social:1.0,tidy:1.2}},
+    5:{name:"Mira",gender:"Perempuan",traits:{social:1.5,tidy:1.0}},
+    6:{name:"Putri",gender:"Perempuan",traits:{social:1.3,tidy:1.1}},
+    7:{name:"Ayu",gender:"Perempuan",traits:{social:0.7,tidy:1.0}},
+    8:{name:"Budi",gender:"Laki-laki",traits:{social:0.6,tidy:1.0}},
+    9:{name:"Rizky",gender:"Laki-laki",traits:{social:1.0,tidy:1.0}},
+    10:{name:"Dimas",gender:"Laki-laki",traits:{social:1.5,tidy:0.9}},
+    11:{name:"Fajar",gender:"Laki-laki",traits:{social:0.8,tidy:1.2}},
+    12:{name:"Yoga",gender:"Laki-laki",traits:{social:0.9,tidy:1.0}},
+    13:{name:"Arga",gender:"Laki-laki",traits:{social:1.0,tidy:1.0}},
+    14:{name:"Dewi",gender:"Perempuan",traits:{social:0.8,tidy:1.3}},
+    15:{name:"Sari",gender:"Perempuan",traits:{social:1.2,tidy:1.0}}
+  };
+  workstationProfiles.forEach(profile => Object.assign(profile, AI_IDENTITY[profile.id] || {}));
   const workstationInstances = [];
   workstationGroups.forEach((group) => {
     const groupZ = 8.90;
@@ -1271,17 +1290,17 @@
     const profile = workstationProfiles.find((item) => item.id === desk.id);
     if (!profile) return;
     const character = createAnimeOfficeCharacter(profile,desk.x,desk.z+0.91,index);
-    officeCharacterRecords.push({id:profile.id,role:profile.role,gender:character.userData.gender,group:character,location:desk.group});
+    officeCharacterRecords.push({id:profile.id,name:profile.name,role:profile.role,gender:character.userData.gender,traits:profile.traits,group:character,location:desk.group});
   });
   const managerProfile = workstationProfiles.find((item) => item.id === 2);
   if (managerProfile) {
     const managerCharacter = createAnimeOfficeCharacter(managerProfile,9.78,19.40,13,managementSuite);
-    officeCharacterRecords.push({id:2,role:managerProfile.role,gender:managerCharacter.userData.gender,group:managerCharacter,location:"Ruang Manajemen"});
+    officeCharacterRecords.push({id:2,name:managerProfile.name,role:managerProfile.role,gender:managerCharacter.userData.gender,traits:managerProfile.traits,group:managerCharacter,location:"Ruang Manajemen"});
   }
-  const bossProfile={id:1,role:"Bos AI",gender:"Laki-laki"};
+  const bossProfile={id:1,role:"Bos AI",...AI_IDENTITY[1]};
   const bossCharacter=createAnimeOfficeCharacter(bossProfile,19.75,19.55,2,bossSuite);
   bossCharacter.name="Karakter Bos AI 01 — Laki-laki";
-  officeCharacterRecords.push({id:1,role:"Bos AI",gender:bossCharacter.userData.gender,group:bossCharacter,location:"Ruang Khusus Bos"});
+  officeCharacterRecords.push({id:1,name:bossProfile.name,role:"Bos AI",gender:bossCharacter.userData.gender,traits:bossProfile.traits,group:bossCharacter,location:"Ruang Khusus Bos"});
   // LIVE AI LIFE SYSTEM — subtle idle motion and expressive reaction bubbles for all 15 AI.
   const aiEmotionSet = [
     {key:"bicara",emoji:"💬",label:"Berbicara"},
@@ -1342,16 +1361,91 @@
     else if(p.state==="resting"&&now>=p.until)startActivityWalk(record,homeRoute(p),"returning");
     else if(p.state==="returning"&&now>=p.until){p.state="working";p.nextAt=now+42000+(record.id*791)%26000;activityMood(record,"kerja");}
   }
+  // SIMULASI KEHIDUPAN 15 AI: kebutuhan, memori, kebiasaan, dan aktivitas.
+  const AI_NEEDS=["hunger","energy","hygiene","happiness","social"];
+  const AI_NEED_DECAY={hunger:0.018,energy:0.014,hygiene:0.009,happiness:0.008,social:0.014};
+  const AI_NEED_LIMIT=64;
+  const AI_MEMORY_KEY="kantor-ai-3d-memory-v2";
+  let aiSavedMemory={};
+  try{aiSavedMemory=JSON.parse(localStorage.getItem(AI_MEMORY_KEY)||"{}")||{};}catch(e){aiSavedMemory={};}
+  const aiLife=new Map();
+  officeCharacterRecords.forEach(record=>{
+    const saved=aiSavedMemory[record.id]||{};
+    const needs={};
+    AI_NEEDS.forEach(k=>needs[k]=Number.isFinite(saved.needs?.[k])?Math.max(0,Math.min(100,saved.needs[k])):72+Math.random()*22);
+    aiLife.set(record.id,{needs,memory:saved.memory||{places:{},friends:{},log:[]},lastPlace:null,chatCooldown:8+record.id*2,workSeconds:0});
+  });
+  function aiRemember(record,place,reward,description){
+    const life=aiLife.get(record.id);if(!life)return;
+    const entry=life.memory.places[place]||(life.memory.places[place]={visits:0,score:0.5});
+    entry.visits++;entry.score=entry.score*0.7+Math.max(0,Math.min(1,reward))*0.3;
+    life.lastPlace=place;life.memory.log.unshift(description+" — "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}));
+    life.memory.log=life.memory.log.slice(0,12);
+  }
+  function saveAILife(){
+    const data={};aiLife.forEach((life,id)=>{data[id]={needs:life.needs,memory:life.memory};});
+    try{localStorage.setItem(AI_MEMORY_KEY,JSON.stringify(data));}catch(e){}
+  }
+  let aiLifeSaveAt=performance.now()+10000;
+  function updateAILife(dt,now){
+    aiLife.forEach((life,id)=>{
+      const plan=activityPlans.get(id),record=officeCharacterRecords.find(r=>r.id===id);if(!plan||!record)return;
+      const n=life.needs;
+      n.hunger=Math.max(0,n.hunger-AI_NEED_DECAY.hunger*dt);
+      n.energy=Math.max(0,n.energy-AI_NEED_DECAY.energy*dt*(plan.state==="walking"?1.55:1));
+      n.hygiene=Math.max(0,n.hygiene-AI_NEED_DECAY.hygiene*dt*(record.traits?.tidy||1));
+      n.happiness=Math.max(0,n.happiness-AI_NEED_DECAY.happiness*dt*(n.social<28?1.8:1));
+      n.social=Math.max(0,n.social-AI_NEED_DECAY.social*dt*(record.traits?.social||1));
+      if(plan.state==="working")life.workSeconds+=dt;
+      if(plan.state==="resting"){
+        if(plan.destination==="cafe"){n.hunger=Math.min(100,n.hunger+0.62*dt);n.social=Math.min(100,n.social+0.12*dt);}
+        else{n.energy=Math.min(100,n.energy+0.52*dt);n.happiness=Math.min(100,n.happiness+0.18*dt);}
+      }
+      if(plan.state==="working"&&now>=plan.nextAt){
+        const low=AI_NEEDS.reduce((best,k)=>n[k]<n[best]?k:best,AI_NEEDS[0]);
+        if(n[low]<AI_NEED_LIMIT){
+          plan.destination=(low==="hunger"||low==="social")?"cafe":"lounge";
+          plan.spotIndex=(id*3+Math.floor(now/1000))%activitySpots[plan.destination].length;
+          const route=routeToSharedArea(record,plan.destination,plan.spotIndex);
+          plan.home=route.home;startActivityWalk(record,route.path,"resting");
+          activityMood(record,low==="hunger"?"santai":"istirahat");
+          life.memory.log.unshift("Memilih "+(plan.destination==="cafe"?"kafe":"lounge")+" karena "+({hunger:"lapar",energy:"energi menurun",hygiene:"perlu jeda",happiness:"butuh suasana segar",social:"ingin berinteraksi"}[low]));
+          life.memory.log=life.memory.log.slice(0,12);
+        }
+      }
+      life.chatCooldown=Math.max(0,life.chatCooldown-dt);
+      if(now>=aiLifeSaveAt){/* saved once below */}
+    });
+    if(now>=aiLifeSaveAt){saveAILife();aiLifeSaveAt=now+10000;}
+  }
+  // A* pada graf jalur kantor: memilih rute berbiaya terendah dengan heuristik jarak.
+  function findOfficeRouteAStar(start,destination){
+    const open=[{key:start,g:0,f:Math.hypot(officeRouteGraph[start].x-officeRouteGraph[destination].x,officeRouteGraph[start].z-officeRouteGraph[destination].z)}];
+    const came=new Map(),cost=new Map([[start,0]]),closed=new Set();
+    while(open.length){
+      open.sort((a,b)=>a.f-b.f);const current=open.shift().key;
+      if(current===destination){const route=[current];while(came.has(route[0]))route.unshift(came.get(route[0]));return route;}
+      if(closed.has(current))continue;closed.add(current);
+      officeRouteGraph[current].links.forEach(next=>{
+        if(closed.has(next))return;
+        const a=officeRouteGraph[current],b=officeRouteGraph[next],g=cost.get(current)+Math.hypot(a.x-b.x,a.z-b.z);
+        if(g<(cost.get(next)??Infinity)){cost.set(next,g);came.set(next,current);const goal=officeRouteGraph[destination];open.push({key:next,g,f:g+Math.hypot(b.x-goal.x,b.z-goal.z)});}
+      });
+    }
+    return [];
+  }
+  // Rekam nama dan identitas lengkap pada objek 3D agar dapat dipakai dashboard.
+  officeCharacterRecords.forEach(record=>{record.group.userData.aiName=record.name;record.group.userData.aiRole=record.role;record.group.userData.needs=aiLife.get(record.id).needs;});
   window.officeActivitySystem={enabled:true,count:officeCharacterRecords.length,getStates:()=>officeCharacterRecords.map(r=>({id:r.id,state:activityPlans.get(r.id)?.state||"working"})),sendToBreak:(id,place="lounge")=>{const r=officeCharacterRecords.find(v=>v.id===Number(id)),p=activityPlans.get(Number(id));if(!r||!p||!activitySpots[place])return false;p.destination=place;p.spotIndex=Number(id)%activitySpots[place].length;const route=routeToSharedArea(r,place,p.spotIndex);p.home=route.home;startActivityWalk(r,route.path,"resting");return true;}};
   window.officeLiveAI={enabled:true,count:officeCharacterRecords.length,emotions:aiEmotionSet.map(e=>e.key).concat(activityBubbles.map(e=>e.key)),mode:"autonomous-work-walk-break-cafe-routine"};
 
   window.officeCharacters = {
     count: officeCharacterRecords.length,
-    style: "High-detail 3D chibi anime — enlarged sculpted face, glossy eyes, round glasses, layered hair",
+    style: "3D chibi anime sesuai referensi — kepala bulat besar, mata glossy, kacamata hitam bulat, rambut berlapis, pakaian kantor formal",
     renderQuality: "HD mobile-optimized high geometry",
     bossPendingDedicatedRoom: false,
     genderCounts: { male: officeCharacterRecords.filter((item) => item.gender === "Laki-laki").length, female: officeCharacterRecords.filter((item) => item.gender === "Perempuan").length },
-    characters: officeCharacterRecords.map((item) => ({id:item.id,role:item.role,gender:item.gender,location:item.location}))
+    characters: officeCharacterRecords.map((item) => ({id:item.id,name:item.name,role:item.role,gender:item.gender,location:item.location,needs:aiLife.get(item.id)?.needs,memory:aiLife.get(item.id)?.memory}))
   };
 
 
@@ -1367,7 +1461,7 @@
   // Every AI receives a clear floating name/role label above the character.
   officeCharacterRecords.forEach((record) => {
     const label = createFloatingOfficeLabel(
-      ["AI " + String(record.id).padStart(2,"0"),record.role],
+      ["AI " + String(record.id).padStart(2,"0") + " · " + record.name,record.role],
       1.62,0.43,[34,25]
     );
     label.position.set(0,2.42,-0.18);
@@ -1491,7 +1585,7 @@
     if (now - lastFrame < (isMobile ? 25 : 24)) return;
     lastFrame = now;
     if (st.rot && !st.drag) st.gTh += 0.0028;
-    // Update registered AI navigation at a capped, lightweight movement rate.
+    // Update registered AI navigation at a capped, lightweight movement rate.\n    updateAILife(agentDelta,now);
     const agentDelta = Math.min((now - (animate.lastAgentTime || now)) / 1000, 0.05);
     animate.lastAgentTime = now;
     officeAgents.forEach((agent, id) => {
