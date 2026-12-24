@@ -1194,114 +1194,93 @@
       return joint;
     };
 
-    // DESAIN UTAMA 15 ROBOT HUMANOID — mengikuti patokan gambar pengguna:
-    // proporsi ramping, armor organik melengkung, visor gelap, sendi mekanis dan siluet tiap robot yang jelas.
-    const robotSphere = new THREE.SphereGeometry(1,24,18);
-    const robotCylinder = new THREE.CylinderGeometry(1,1,1,16);
-    const robotDark = 0xaab8c8; // armor utama perak terang seperti patokan visual
-    const robotTrim = palette.outfit;
-    const robotGlow = new THREE.MeshStandardMaterial({color:palette.accent,emissive:palette.accent,emissiveIntensity:1.05,metalness:0.62,roughness:0.19});
-    const robotMaterialCache=new Map();
-    const getRobotMaterial=(color)=>{
-      const key=String(color);
-      if(!robotMaterialCache.has(key)) robotMaterialCache.set(key,new THREE.MeshStandardMaterial({color,metalness:0.72,roughness:0.26}));
-      return robotMaterialCache.get(key);
+    // MODEL ROBOT HUMANOID BERARMOR — siluet ramping dan panel melengkung.
+    const robotDark=0x172434, robotSilver=0xb8c8d6, robotTrim=palette.outfit;
+    const metal=(color,rough=0.24)=>new THREE.MeshStandardMaterial({color,metalness:0.78,roughness:rough});
+    const mDark=metal(robotDark,0.3), mSilver=metal(robotSilver,0.2), mTrim=metal(robotTrim,0.23);
+    const mAccent=new THREE.MeshStandardMaterial({color:palette.accent,emissive:palette.accent,emissiveIntensity:1.35,metalness:0.45,roughness:0.18});
+    const mVisor=new THREE.MeshPhysicalMaterial({color:0x06111d,metalness:0.72,roughness:0.09,clearcoat:1,clearcoatRoughness:0.06});
+    const sph=new THREE.SphereGeometry(1,32,24);
+    const part=(geo,mat,pos,scale,parent=group)=>{
+      const o=new THREE.Mesh(geo,mat); o.position.set(...pos); o.scale.set(...scale);
+      o.castShadow=!isMobile; o.receiveShadow=false; parent.add(o); return o;
     };
-    const robotPart=(geometry,color,px,py,pz,sx,sy,sz,target=group,material=null)=>{
-      const mesh=new THREE.Mesh(geometry,material||getRobotMaterial(color));
-      mesh.position.set(px,py,pz); mesh.scale.set(sx,sy,sz);
-      mesh.castShadow=!isMobile; mesh.receiveShadow=false; target.add(mesh); return mesh;
-    };
-    const shell=(color,px,py,pz,sx,sy,sz,target=group)=>robotPart(robotSphere,color,px,py,pz,sx,sy,sz,target);
-    const glow=(px,py,pz,sx,sy,sz,target=group)=>robotPart(robotSphere,palette.accent,px,py,pz,sx,sy,sz,target,robotGlow);
-    const dark=robotDark, trim=robotTrim, secondary=palette.pants;
-    // Torso berlapis seperti armor exosuit pada gambar: bahu lebar, pinggang ramping, dada berpanel.
-    shell(dark,0,1.10,0.025,0.285,0.50,0.185);
-    shell(trim,0,1.20,-0.055,0.285,0.39,0.18);
-    shell(trim,0,1.055,-0.12,0.265,0.22,0.115);
-    shell(secondary,0,0.835,0.025,0.18,0.19,0.14);
-    shell(dark,0,0.705,0.035,0.245,0.115,0.17);
-    // Dua pelat dada melengkung terpisah memberi bentuk anatomi armor, bukan balok.
+    const oval=(mat,pos,scale,parent=group)=>part(sph,mat,pos,scale,parent);
+    const limbMat=mDark;
+    // Torso memakai bentuk lathe berpinggang ramping dan bahu lebar, bukan kumpulan kubus.
+    const torsoProfile=[
+      new THREE.Vector2(0.13,-0.43),new THREE.Vector2(0.19,-0.38),new THREE.Vector2(0.22,-0.22),
+      new THREE.Vector2(0.17,-0.06),new THREE.Vector2(0.205,0.12),new THREE.Vector2(0.29,0.31),
+      new THREE.Vector2(0.30,0.40),new THREE.Vector2(0.23,0.46),new THREE.Vector2(0.12,0.44)
+    ];
+    const torsoGeo=new THREE.LatheGeometry(torsoProfile,32);
+    part(torsoGeo,mDark,[0,1.08,0],[1,1,0.72]);
+    oval(mSilver,[0,1.29,-0.105],[0.255,0.235,0.105]);
+    oval(mTrim,[0,1.18,-0.183],[0.225,0.19,0.035]);
     [-1,1].forEach(side=>{
-      shell(trim,side*0.135,1.285,-0.205,0.145,0.155,0.052);
-      shell(dark,side*0.135,1.285,-0.249,0.105,0.105,0.018);
-      glow(side*0.135,1.285,-0.269,0.045,0.025,0.012);
-      shell(dark,side*0.095,0.985,-0.165,0.075,0.095,0.035);
+      oval(mSilver,[side*0.13,1.31,-0.205],[0.12,0.13,0.045]);
+      oval(mDark,[side*0.13,1.31,-0.244],[0.085,0.09,0.018]);
+      oval(mAccent,[side*0.13,1.31,-0.262],[0.035,0.018,0.009]);
+      oval(mTrim,[side*0.19,1.12,-0.13],[0.055,0.13,0.045]);
     });
-    shell(dark,0,1.405,0.015,0.145,0.115,0.13);
-    shell(trim,0,1.405,-0.105,0.105,0.07,0.055);
-    glow(0,1.055,-0.222,0.075,0.075,0.025);
-    glow(0,0.91,-0.18,0.12,0.018,0.012);
-    // Kerah dan helm futuristik dengan visor kaca hitam melengkung.
-    shell(dark,0,1.53,0.025,0.105,0.12,0.10);
-    const headPivot=new THREE.Group(); headPivot.position.set(0,1.82,-0.035); group.add(headPivot);
-    group.userData.liveHead=headPivot;
-    const helmetScale=[0.285,0.278,0.292,0.286,0.282,0.28][styleIndex];
-    shell(dark,0,0,0,helmetScale,0.345,0.285,headPivot);
-    shell(trim,0,0.055,-0.115,helmetScale*0.88,0.235,0.205,headPivot);
-    shell(0x030b16,0,-0.015,-0.254,0.245,0.115,0.045,headPivot);
-    // Visor melengkung lebar dan dua mata LED tajam.
-    shell(0x061426,0,-0.005,-0.286,0.225,0.092,0.022,headPivot);
-    const eyeOffsets=styleIndex%2===0?[-0.112,0.112]:[-0.125,0.125];
-    eyeOffsets.forEach((ex,i)=>{
-      const eye=glow(ex,-0.005,-0.309,0.064,0.022,0.012,headPivot);
-      eye.rotation.z=(i===0?1:-1)*0.12; liveEyes.push(eye);
-    });
+    oval(mSilver,[0,0.79,0.015],[0.19,0.17,0.14]);
+    oval(mDark,[0,0.69,0.02],[0.22,0.09,0.14]);
+    oval(mAccent,[0,1.06,-0.215],[0.065,0.065,0.018]);
+    // Leher mekanis dan helm proporsional dengan visor lebar menyatu.
+    const neckGeo=new THREE.CylinderGeometry(0.075,0.105,0.17,20);
+    part(neckGeo,mDark,[0,1.54,0],[1,1,1]);
+    const headPivot=new THREE.Group(); headPivot.position.set(0,1.79,0); group.add(headPivot); group.userData.liveHead=headPivot;
+    const helmetScale=[1,0.96,1.04,0.98,1.02,0.95][styleIndex];
+    oval(mDark,[0,0,0],[0.255*helmetScale,0.30,0.245],headPivot);
+    oval(mSilver,[0,0.045,-0.075],[0.235*helmetScale,0.245,0.19],headPivot);
+    oval(mVisor,[0,-0.005,-0.235],[0.218*helmetScale,0.112,0.035],headPivot);
     [-1,1].forEach(side=>{
-      shell(dark,side*0.30,-0.035,0.005,0.09,0.145,0.13,headPivot);
-      shell(trim,side*0.325,-0.035,-0.045,0.055,0.09,0.08,headPivot);
-      glow(side*0.342,-0.035,-0.105,0.018,0.045,0.025,headPivot);
+      const eye=oval(mAccent,[side*0.105,-0.005,-0.267],[0.061,0.014,0.009],headPivot);
+      eye.rotation.z=side*0.08; liveEyes.push(eye);
+      oval(mDark,[side*0.258,-0.025,0.005],[0.065,0.13,0.12],headPivot);
+      oval(mTrim,[side*0.28,-0.025,-0.055],[0.035,0.075,0.07],headPivot);
     });
-    // Identitas helm berbeda-beda: sirip, antena, mahkota sensor, atau modul samping.
-    if(styleIndex%4===0){
-      shell(trim,-0.18,0.255,0.005,0.085,0.16,0.09,headPivot).rotation.z=-0.45;
-      shell(trim,0.18,0.255,0.005,0.085,0.16,0.09,headPivot).rotation.z=0.45;
-    }else if(styleIndex%4===1){
-      robotPart(robotCylinder,dark,-0.105,0.39,0,0.022,0.18,0.022,headPivot);
-      glow(-0.105,0.49,0,0.045,0.045,0.045,headPivot);
-    }else if(styleIndex%4===2){
-      shell(palette.accent,0,0.325,0.005,0.13,0.055,0.12,headPivot);
+    if(styleIndex%3===0){
+      oval(mTrim,[-0.17,0.23,0.01],[0.06,0.12,0.08],headPivot);
+      oval(mTrim,[0.17,0.23,0.01],[0.06,0.12,0.08],headPivot);
+    }else if(styleIndex%3===1){
+      const antenna=new THREE.CylinderGeometry(0.012,0.018,0.18,12);
+      part(antenna,mSilver,[-0.12,0.34,0], [1,1,1],headPivot);
+      oval(mAccent,[-0.12,0.435,0],[0.028,0.028,0.028],headPivot);
     }else{
-      shell(trim,0,0.285,0.015,0.18,0.06,0.10,headPivot);
-      glow(0,0.31,-0.075,0.065,0.018,0.018,headPivot);
+      oval(mTrim,[0,0.275,0.02],[0.14,0.055,0.09],headPivot);
+      oval(mAccent,[0,0.30,-0.065],[0.045,0.014,0.012],headPivot);
     }
-    // Lengan: bahu berlapis, upper-arm, siku, forearm gauntlet dan jari mekanis.
+    // Bahu, lengan atas, siku, forearm, telapak dan jari mekanis.
     [-1,1].forEach(side=>{
-      const shoulderX=side*(isMale?0.265:0.245);
-      shell(dark,shoulderX,1.385,0.005,0.17,0.17,0.16);
-      shell(trim,shoulderX,1.405,-0.065,0.145,0.125,0.115);
-      glow(shoulderX,1.405,-0.174,0.045,0.035,0.018);
-      const arm=addLimb([shoulderX,1.34,0.005],[side*0.345,1.075,-0.12],0.082,dark);
-      // Seluruh armor lengan memakai koordinat lokal pivot bahu agar tidak melayang.
-      const elbowX=side*(0.345-shoulderX);
-      shell(trim,elbowX*0.48,-0.105,-0.045,0.078,0.145,0.075,arm);
-      shell(dark,elbowX,-0.235,-0.105,0.082,0.105,0.075,arm);
-      shell(trim,elbowX,-0.292,-0.125,0.068,0.075,0.065,arm);
-      const hand=shell(dark,elbowX,-0.34,-0.15,0.065,0.075,0.06,arm);
-      liveHands.push(hand);
-      glow(elbowX,-0.34,-0.205,0.032,0.022,0.012,arm);
-      // Pelvis, paha berarmor, lutut bercahaya, tulang kering dan kaki berbentuk sepatu robot.
-      shell(dark,side*0.145,0.765,0.02,0.15,0.16,0.15);
-      const thigh=addLimb([side*0.145,0.78,0.055],[side*0.16,0.49,-0.11],0.095,dark);
-      shell(trim,0,0,0,0.125,0.205,0.115,thigh);
-      shell(trim,0,0.025,-0.082,0.092,0.14,0.045,thigh);
-      shell(dark,0,0.02,-0.125,0.07,0.10,0.025,thigh);
-      const shin=addLimb([side*0.16,0.49,-0.11],[side*0.16,0.19,-0.10],0.075,trim,thigh);
-      shell(dark,0,0,0,0.095,0.17,0.09,shin);
-      shell(trim,0,-0.10,-0.055,0.078,0.11,0.045,shin);
-      glow(0,-0.01,-0.095,0.035,0.045,0.015,shin);
-      const foot=shell(dark,0,-0.35,-0.105,0.105,0.07,0.19,shin);
-      foot.rotation.x=-0.08;
-      shell(trim,0,-0.36,-0.205,0.075,0.035,0.045,shin);
-      glow(0,-0.35,-0.247,0.04,0.018,0.012,shin);
-      // Ring sendi mekanis di siku, pergelangan, lutut, dan pergelangan kaki.
-      shell(0x7d91a7,side*0.345,1.075,-0.12,0.052,0.055,0.052,arm);
-      shell(0x7d91a7,0,0.02,0,0.065,0.06,0.065,thigh);
+      const sx=side*0.29;
+      oval(mSilver,[sx,1.39,0],[0.15,0.16,0.15]);
+      oval(mTrim,[sx,1.40,-0.08],[0.12,0.115,0.08]);
+      oval(mAccent,[sx,1.40,-0.15],[0.035,0.028,0.012]);
+      const arm=addLimb([sx,1.34,0],[side*0.39,1.02,-0.02],0.072,limbMat);
+      const elbowX=side*(0.39-sx);
+      oval(mSilver,[elbowX*0.5,-0.13,-0.025],[0.085,0.15,0.075],arm);
+      oval(mDark,[elbowX,-0.29,-0.025],[0.075,0.13,0.07],arm);
+      oval(mTrim,[elbowX,-0.32,-0.07],[0.065,0.095,0.055],arm);
+      const hand=oval(mSilver,[elbowX,-0.39,-0.07],[0.065,0.085,0.055],arm); liveHands.push(hand);
+      for(let finger=0;finger<3;finger++) oval(mDark,[elbowX+(finger-1)*0.035,-0.455,-0.085],[0.018,0.045,0.018],arm);
+      // Kaki berlapis: paha besar, lutut bulat, tulang kering ramping, sepatu armor.
+      oval(mDark,[side*0.14,0.75,0.015],[0.14,0.15,0.13]);
+      const thigh=addLimb([side*0.14,0.76,0.02],[side*0.16,0.46,-0.015],0.088,mDark);
+      oval(mSilver,[0,-0.14,-0.025],[0.105,0.17,0.09],thigh);
+      oval(mTrim,[0,-0.12,-0.105],[0.075,0.12,0.025],thigh);
+      const knee=oval(mSilver,[0,-0.30,-0.015],[0.09,0.085,0.085],thigh);
+      oval(mAccent,[0,-0.30,-0.095],[0.035,0.025,0.012],thigh);
+      const shin=addLimb([side*0.16,0.46,-0.015],[side*0.16,0.17,-0.02],0.067,mSilver,thigh);
+      oval(mDark,[0,-0.12,-0.015],[0.078,0.16,0.075],shin);
+      oval(mTrim,[0,-0.14,-0.075],[0.06,0.12,0.025],shin);
+      oval(mSilver,[0,-0.30,-0.08],[0.105,0.065,0.17],shin);
+      oval(mDark,[0,-0.33,-0.16],[0.085,0.035,0.07],shin);
     });
-    // Detail panel samping, ventilasi punggung, garis cahaya dan nomor unit.
+    // Punggung: dua modul energi dan garis aksen samping.
     [-1,1].forEach(side=>{
-      shell(dark,side*0.285,1.08,0.055,0.045,0.19,0.10);
-      glow(side*0.29,1.12,-0.045,0.018,0.085,0.012);
+      oval(mDark,[side*0.13,1.22,0.17],[0.075,0.23,0.09]);
+      oval(mAccent,[side*0.13,1.25,0.245],[0.018,0.12,0.012]);
     });
     group.scale.set(0.94,1.12,0.94);
     group.userData.styleIndex=styleIndex;
