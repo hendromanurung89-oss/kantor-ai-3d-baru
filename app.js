@@ -1399,7 +1399,7 @@
       if(plan.state==="working")life.workSeconds+=dt;
       if(plan.state==="resting"){
         if(plan.destination==="cafe"){n.hunger=Math.min(100,n.hunger+0.62*dt);n.social=Math.min(100,n.social+0.12*dt);}
-        else{n.energy=Math.min(100,n.energy+0.52*dt);n.happiness=Math.min(100,n.happiness+0.18*dt);}
+        else{n.energy=Math.min(100,n.energy+0.52*dt);n.happiness=Math.min(100,n.happiness+0.18*dt);n.hygiene=Math.min(100,n.hygiene+0.12*dt);}
       }
       if(plan.state==="working"&&now>=plan.nextAt){
         const low=AI_NEEDS.reduce((best,k)=>n[k]<n[best]?k:best,AI_NEEDS[0]);
