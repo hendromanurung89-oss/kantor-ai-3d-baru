@@ -1194,34 +1194,39 @@
       return joint;
     };
 
-    // MODEL BARU: ROBOT AI 3D — tanpa kulit, rambut, wajah atau pakaian manusia.
-    const robotBox = new THREE.BoxGeometry(1,1,1);
+    // MODEL ROBOT AI HUMANOID FUTURISTIK — armor organik membulat, tanpa bentuk balok — tanpa kulit, rambut, wajah atau pakaian manusia.
     const robotSphere = new THREE.SphereGeometry(1,20,16);
     const robotCylinder = new THREE.CylinderGeometry(1,1,1,16);
     const robotDark = 0x182536;
     const robotTrim = palette.outfit;
-    const robotGlow = new THREE.MeshStandardMaterial({color:palette.accent,emissive:palette.accent,emissiveIntensity:0.62,metalness:0.38,roughness:0.27});
+    const robotGlow = new THREE.MeshStandardMaterial({color:palette.accent,emissive:palette.accent,emissiveIntensity:0.82,metalness:0.58,roughness:0.2});
+    const robotMaterialCache=new Map();
+    const getRobotMaterial=(color)=>{
+      const key=String(color);
+      if(!robotMaterialCache.has(key)) robotMaterialCache.set(key,new THREE.MeshStandardMaterial({color,metalness:0.76,roughness:0.24}));
+      return robotMaterialCache.get(key);
+    };
     const robotPart = (geometry,color,px,py,pz,sx,sy,sz,target=group,material=null) => {
-      const mesh=new THREE.Mesh(geometry,material||characterMaterial(color,0.3));
+      const mesh=new THREE.Mesh(geometry,material||getRobotMaterial(color));
       mesh.position.set(px,py,pz); mesh.scale.set(sx,sy,sz);
       mesh.castShadow=!isMobile; mesh.receiveShadow=false; target.add(mesh); return mesh;
     };
-    // Torso logam berlapis, panel dada, dan inti energi.
-    robotPart(robotBox,robotDark,0,1.08,0.02,0.52,0.60,0.31);
-    robotPart(robotBox,robotTrim,0,1.13,-0.035,0.47,0.48,0.34);
-    robotPart(robotBox,palette.pants,0,0.77,0.025,0.39,0.19,0.28);
-    robotPart(robotBox,robotDark,0,1.39,0.015,0.22,0.12,0.22);
+    // Torso humanoid berlapis armor melengkung, panel dada oval, dan inti energi.
+    robotPart(robotSphere,robotDark,0,1.08,0.02,0.37,0.56,0.235);
+    robotPart(robotSphere,robotTrim,0,1.13,-0.035,0.34,0.43,0.245);
+    robotPart(robotSphere,palette.pants,0,0.77,0.025,0.30,0.15,0.22);
+    robotPart(robotSphere,robotDark,0,1.39,0.015,0.15,0.10,0.15);
     robotPart(robotSphere,palette.accent,0,1.16,-0.222,0.105,0.105,0.055,group,robotGlow);
-    robotPart(robotBox,robotDark,-0.145,1.27,-0.215,0.105,0.13,0.025);
-    robotPart(robotBox,robotDark,0.145,1.27,-0.215,0.105,0.13,0.025);
-    robotPart(robotBox,palette.accent,0,0.96,-0.205,0.19,0.035,0.025,group,robotGlow);
-    // Helm robot dan visor bercahaya menggantikan kepala manusia.
+    robotPart(robotSphere,robotDark,-0.145,1.27,-0.215,0.105,0.13,0.025);
+    robotPart(robotSphere,robotDark,0.145,1.27,-0.215,0.105,0.13,0.025);
+    robotPart(robotSphere,palette.accent,0,0.96,-0.205,0.19,0.035,0.025,group,robotGlow);
+    // Helm humanoid membulat dengan visor kaca lengkung menggantikan wajah manusia.
     const headPivot=new THREE.Group(); headPivot.position.set(0,1.83,-0.035); group.add(headPivot);
     group.userData.liveHead=headPivot;
     const helmetScale=[0.34,0.31,0.36,0.33,0.35,0.32][styleIndex];
     robotPart(robotSphere,robotDark,0,0,0,helmetScale,0.34,0.29,headPivot);
-    robotPart(robotBox,robotTrim,0,-0.035,-0.205,0.49,0.25,0.105,headPivot);
-    robotPart(robotBox,0x071522,0,-0.005,-0.264,0.405,0.145,0.035,headPivot);
+    robotPart(robotSphere,robotTrim,0,-0.035,-0.205,0.245,0.125,0.075,headPivot);
+    robotPart(robotSphere,0x071522,0,-0.005,-0.264,0.205,0.075,0.025,headPivot);
     const eyeOffsets=styleIndex%2===0?[-0.105,0.105]:[-0.12,0.12];
     eyeOffsets.forEach(ex=>liveEyes.push(robotPart(robotSphere,palette.accent,ex,0.005,-0.291,0.055,0.045,0.022,headPivot,robotGlow)));
     [-1,1].forEach(side=>{
@@ -1232,15 +1237,15 @@
       robotPart(robotCylinder,robotDark,-0.08,0.36,0,0.025,0.17,0.025,headPivot);
       robotPart(robotSphere,palette.accent,-0.08,0.45,0,0.055,0.055,0.055,headPivot,robotGlow);
     }else{
-      robotPart(robotBox,palette.accent,0,0.34,0,0.12,0.045,0.12,headPivot,robotGlow);
+      robotPart(robotSphere,palette.accent,0,0.34,0,0.12,0.045,0.12,headPivot,robotGlow);
     }
-    // Bahu armor, lengan mekanis, telapak, kaki piston dan sepatu robot.
+    // Bahu armor membulat, lengan mekanis silindris, telapak robot, kaki piston dan sepatu armor organik.
     [-1,1].forEach(side=>{
       const armX=side*(isMale?0.24:0.22);
       robotPart(robotSphere,robotDark,armX,1.31,0.015,0.145,0.15,0.15);
       robotPart(robotSphere,robotTrim,armX,1.31,-0.055,0.115,0.12,0.12);
       const arm=addLimb([armX,1.29,0.00],[side*0.31,1.075,-0.30],0.105,robotTrim);
-      const hand=robotPart(robotBox,robotDark,side*0.31,1.045,-0.33,0.13,0.12,0.12);
+      const hand=robotPart(robotSphere,robotDark,side*0.31,1.045,-0.33,0.085,0.09,0.075);
       group.remove(hand);
       hand.position.set(side*(0.31-(isMale?0.24:0.22)),1.045-1.29,-0.33);
       arm.add(hand); liveHands.push(hand);
@@ -1251,9 +1256,9 @@
       robotPart(robotSphere,robotTrim,0,0,0,0.13,0.12,0.13,thigh);
       const shin=addLimb([side*0.16,0.53,-0.25],[side*0.16,0.22,-0.25],0.095,robotTrim,thigh);
       robotPart(robotSphere,robotDark,0,0,0,0.11,0.11,0.11,shin);
-      const foot=robotPart(robotBox,robotDark,side*0.16,0.15,-0.34,0.19,0.12,0.30);
+      const foot=robotPart(robotSphere,robotDark,side*0.16,0.15,-0.34,0.12,0.075,0.20);
       group.remove(foot); foot.position.set(0,-0.38,-0.09); shin.add(foot);
-      robotPart(robotBox,palette.accent,0,-0.38,-0.19,0.12,0.025,0.025,shin,robotGlow);
+      robotPart(robotSphere,palette.accent,0,-0.38,-0.19,0.12,0.025,0.025,shin,robotGlow);
     });
     group.userData.styleIndex=styleIndex;
     group.userData.faceStyle=faceStyle;
