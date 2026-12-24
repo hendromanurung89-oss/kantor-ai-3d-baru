@@ -1182,17 +1182,31 @@
     addPart(characterGeometries.hair,palette.hair,0,2.08,0.015,hairCapScale,0.91+(hairStyle%3)*0.055,1.42+(hairStyle%2)*0.12);
     const hairStyle=profile.id%7; // Tujuh variasi siluet rambut per gender.
     if(isMale){
-      addPart(characterGeometries.body,palette.hair,0.02,2.18,-0.18,0.48,0.28,0.25);
-      addPart(characterGeometries.body,palette.hair,hairStyle%2===0?-0.27:0.27,1.91,-0.02,0.30,0.38,0.29);
-      addPart(characterGeometries.body,palette.hair,-0.035,2.235,-0.235,0.36,0.20,0.13);
-      if(hairStyle===1||hairStyle===4)addPart(characterGeometries.body,palette.hair,-0.06,2.30,0.04,0.28,0.20,0.24);
+      // Variasi rambut pria: belah samping, quiff, crop, dan volume atas.
+      addPart(characterGeometries.body,palette.hair,0.02,2.18+(hairStyle%3)*0.025,-0.18,0.42+(hairStyle%2)*0.10,0.24+(hairStyle%3)*0.045,0.25);
+      if(hairStyle===0||hairStyle===3||hairStyle===6){
+        addPart(characterGeometries.body,palette.hair,-0.27,1.91,-0.02,0.30,0.38,0.29);
+      }else if(hairStyle===1||hairStyle===4){
+        addPart(characterGeometries.body,palette.hair,0.27,1.91,-0.02,0.30,0.38,0.29);
+      }else{
+        addPart(characterGeometries.body,palette.hair,0,1.91,0.035,0.34,0.30,0.27);
+      }
+      addPart(characterGeometries.body,palette.hair,-0.035+(hairStyle%3)*0.035,2.235,-0.235,0.30+(hairStyle%2)*0.09,0.16+(hairStyle%3)*0.035,0.13);
+      if(hairStyle===1||hairStyle===4||hairStyle===6)addPart(characterGeometries.body,palette.hair,-0.06,2.30,0.04,0.28,0.20,0.24);
+      if(hairStyle===2||hairStyle===5)addPart(characterGeometries.body,palette.hair,0.16,2.25,-0.12,0.18,0.24,0.17);
     }else{
       // Full, flowing hair silhouette with individual sculpted locks.
-      addPart(characterGeometries.body,palette.hair,-0.29,1.77,0.02,0.27,0.82,0.29);
-      addPart(characterGeometries.body,palette.hair,0.29,1.77,0.02,0.27,0.82,0.29);
-      addPart(characterGeometries.body,palette.hair,-0.20,1.60,-0.005,0.16,0.52,0.20);
-      addPart(characterGeometries.body,palette.hair,0.20,1.60,-0.005,0.16,0.52,0.20);
-      addPart(characterGeometries.body,palette.hair,hairStyle%2===0?-0.12:0.12,2.15,-0.19,0.52,0.25,0.22);
+      // Variasi panjang dan bentuk rambut wanita agar siluetnya tidak seragam.
+      const sideHairLength=[0.82,0.68,0.94,0.74,0.88,0.62,0.98][hairStyle];
+      const sideHairWidth=[0.27,0.23,0.29,0.25,0.28,0.22,0.30][hairStyle];
+      [-1,1].forEach(side=>{
+        addPart(characterGeometries.body,palette.hair,side*0.29,1.77+(hairStyle%3)*0.035,0.02,sideHairWidth,sideHairLength,0.29);
+        addPart(characterGeometries.body,palette.hair,side*0.20,1.60-(hairStyle%2)*0.07,-0.005,0.16,sideHairLength*0.64,0.20);
+      });
+      addPart(characterGeometries.body,palette.hair,hairStyle%2===0?-0.12:0.12,2.15+(hairStyle%3)*0.025,-0.19,0.42+(hairStyle%2)*0.12,0.22+(hairStyle%3)*0.035,0.22);
+      if(hairStyle===1||hairStyle===4||hairStyle===6){
+        addPart(characterGeometries.body,palette.hair,-0.34,1.94,0.10,0.17,0.42,0.18);
+      }
       addPart(characterGeometries.body,palette.hair,-0.13,2.22,-0.24,0.31,0.20,0.12);
       addPart(characterGeometries.body,palette.hair,0.12,2.18,-0.23,0.30,0.18,0.12);
       if(hairStyle===2||hairStyle===4)addPart(characterGeometries.body,palette.hair,0.04,2.35,0.08,0.27,0.29,0.27);
