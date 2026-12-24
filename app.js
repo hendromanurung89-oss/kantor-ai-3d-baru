@@ -1172,19 +1172,24 @@
       group.add(mesh); return mesh;
     };
     const liveLimbs = [], liveHands = [], liveEyes = [];
-    const addLimb = (a,b,radius,color) => {
-      // Pivot di pangkal anggota tubuh agar ayunan terjadi pada sendi.
+    const addLimb = (a,b,radius,color,parentJoint=null) => {
+      // Setiap segmen punya pivot pada sendi asal; anak memakai koordinat lokal induknya.
       const start = new THREE.Vector3(a[0],a[1],a[2]), end = new THREE.Vector3(b[0],b[1],b[2]);
       const delta = new THREE.Vector3().subVectors(end,start);
       const joint = new THREE.Group();
-      joint.position.copy(start);
+      if(parentJoint){
+        joint.position.copy(start).sub(new THREE.Vector3(parentJoint.position.x,parentJoint.position.y,parentJoint.position.z));
+        parentJoint.add(joint);
+      }else{
+        joint.position.copy(start);
+        group.add(joint);
+      }
       const segment = new THREE.Mesh(characterGeometries.limb, characterMaterial(color));
       segment.position.y = delta.length() * 0.5;
       segment.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.clone().normalize());
       segment.scale.set(radius/0.08,delta.length(),radius/0.08);
       segment.castShadow = !isMobile;
       joint.add(segment);
-      group.add(joint);
       liveLimbs.push(joint);
       return joint;
     };
@@ -1284,13 +1289,21 @@
     const smile=new THREE.Mesh(new THREE.TorusGeometry(0.058+(faceStyle%3)*0.006,0.009,10,32,Math.PI),characterMaterial(0x9a514d,0.42));
     smile.position.set(0,1.57,-0.47); smile.rotation.z=Math.PI; group.add(smile);
     addPart(characterGeometries.body,0xffd5cb,0,1.555,-0.465,0.052,0.014,0.014);
-    // Shoulders, sleeves and hands reaching toward the keyboard.
+    // Lengan, tangan, paha, betis, dan sepatu disusun sebagai rantai sendi.
     [-1,1].forEach((side) => {
-      addLimb([side*(isMale?0.24:0.22),1.29,0.00],[side*0.29,1.08,-0.36],0.105,palette.outfit);
-      liveHands.push(addPart(characterGeometries.hand,palette.skin,side*0.29,1.055,-0.38,0.78,0.78,0.78));
-      addLimb([side*0.14,0.82,0.10],[side*0.16,0.53,-0.34],0.12,palette.pants);
-      addLimb([side*0.16,0.53,-0.34],[side*0.16,0.22,-0.34],0.095,palette.pants);
-      addPart(characterGeometries.shoe,shoeColor,side*0.16,0.15,-0.43,0.16,0.09,0.24);
+      const arm=addLimb([side*(isMale?0.24:0.22),1.29,0.00],[side*0.29,1.08,-0.36],0.105,palette.outfit);
+      const hand=addPart(characterGeometries.hand,palette.skin,side*0.29,1.055,-0.38,0.78,0.78,0.78);
+      group.remove(hand);
+      hand.position.set(side*(0.29-(isMale?0.24:0.22)),1.055-1.29,-0.38);
+      arm.add(hand);
+      liveHands.push(hand);
+
+      const thigh=addLimb([side*0.14,0.82,0.10],[side*0.16,0.53,-0.34],0.12,palette.pants);
+      const shin=addLimb([side*0.16,0.53,-0.34],[side*0.16,0.22,-0.34],0.095,palette.pants,thigh);
+      const shoe=addPart(characterGeometries.shoe,shoeColor,side*0.16,0.15,-0.43,0.16,0.09,0.24);
+      group.remove(shoe);
+      shoe.position.set(0,-0.38,-0.09);
+      shin.add(shoe);
     });
     // Tailored outfit details make both character designs read clearly at a glance.
     if(isMale){
@@ -1382,8 +1395,9 @@
     if (limbs[2]) limbs[2].rotation.x = walking ? Math.max(0, -step) * 0.58 : 0;
     if (limbs[4]) limbs[4].rotation.x = walking ? -stride : 0;
     if (limbs[5]) limbs[5].rotation.x = walking ? Math.max(0, step) * 0.58 : 0;
+    // Tangan ikut bergerak bersama pivot lengan; hanya ada lentur pergelangan kecil.
     hands.forEach((hand, i) => {
-      hand.position.y = 1.055 + (walking ? Math.max(0, Math.sin(phase + i * Math.PI)) * 0.035 : (talking && i === 1 ? Math.sin(t * 8) * 0.055 : Math.max(0, Math.sin(t * 8.5 + i * Math.PI) * 0.018)));
+      hand.rotation.x = walking ? Math.sin(phase + i * Math.PI) * 0.10 : (talking && i === 1 ? Math.sin(t * 8) * 0.12 : Math.sin(t * 8.5 + i * Math.PI) * 0.025);
     });
     if (H.userData.liveHead) {
       H.userData.liveHead.rotation.y = Math.sin(t * 0.9 + (H.userData.animationPhase || 0)) * (talking ? 0.19 : 0.11);
