@@ -1373,7 +1373,7 @@
     const saved=aiSavedMemory[record.id]||{};
     const needs={};
     AI_NEEDS.forEach(k=>needs[k]=Number.isFinite(saved.needs?.[k])?Math.max(0,Math.min(100,saved.needs[k])):72+Math.random()*22);
-    aiLife.set(record.id,{needs,memory:saved.memory||{places:{},friends:{},log:[]},lastPlace:null,chatCooldown:8+record.id*2,workSeconds:0});
+    aiLife.set(record.id,{needs,memory:saved.memory||{places:{},friends:{},log:[]},lastPlace:saved.lastPlace||null,chatCooldown:8+record.id*2,workSeconds:Number.isFinite(saved.workSeconds)?Math.max(0,saved.workSeconds):0});
   });
   function aiRemember(record,place,reward,description){
     const life=aiLife.get(record.id);if(!life)return;
@@ -1383,7 +1383,7 @@
     life.memory.log=life.memory.log.slice(0,12);
   }
   function saveAILife(){
-    const data={};aiLife.forEach((life,id)=>{data[id]={needs:life.needs,memory:life.memory};});
+    const data={};aiLife.forEach((life,id)=>{data[id]={needs:life.needs,memory:life.memory,lastPlace:life.lastPlace,workSeconds:life.workSeconds};});
     try{localStorage.setItem(AI_MEMORY_KEY,JSON.stringify(data));}catch(e){}
   }
   let aiLifeSaveAt=performance.now()+10000;
@@ -1652,7 +1652,7 @@
           const target=activityPlan.path[activityPlan.pathIndex];
           if(target){const dx=target.x-group.position.x,dz=target.z-group.position.z,dist=Math.hypot(dx,dz),step=1.48*agentDelta;
             if(dist<=Math.max(step,.075)){group.position.x=target.x;group.position.z=target.z;activityPlan.pathIndex++;
-              if(activityPlan.pathIndex>=activityPlan.path.length){activityPlan.state=activityPlan.afterState;activityPlan.until=now+(activityPlan.afterState==="resting"?18000+(record.id*1700)%16000:900);if(activityPlan.state==="resting")activityMood(record,activityPlan.destination==="cafe"?"santai":"istirahat");}
+              if(activityPlan.pathIndex>=activityPlan.path.length){activityPlan.state=activityPlan.afterState;activityPlan.until=now+(activityPlan.afterState==="resting"?18000+(record.id*1700)%16000:900);if(activityPlan.state==="resting"){activityMood(record,activityPlan.destination==="cafe"?"santai":"istirahat");aiRemember(record,activityPlan.destination,0.75,"Mengunjungi "+(activityPlan.destination==="cafe"?"kafe":"lounge"));}}
             }else if(dist>.0001){group.position.x+=(dx/dist)*step;group.position.z+=(dz/dist)*step;group.rotation.y=Math.atan2(-dx,-dz);}
           }
         }
