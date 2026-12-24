@@ -1198,13 +1198,13 @@
     // proporsi ramping, armor organik melengkung, visor gelap, sendi mekanis dan siluet tiap robot yang jelas.
     const robotSphere = new THREE.SphereGeometry(1,24,18);
     const robotCylinder = new THREE.CylinderGeometry(1,1,1,16);
-    const robotDark = 0x101b2b;
+    const robotDark = 0xaab8c8; // armor utama perak terang seperti patokan visual
     const robotTrim = palette.outfit;
     const robotGlow = new THREE.MeshStandardMaterial({color:palette.accent,emissive:palette.accent,emissiveIntensity:1.05,metalness:0.62,roughness:0.19});
     const robotMaterialCache=new Map();
     const getRobotMaterial=(color)=>{
       const key=String(color);
-      if(!robotMaterialCache.has(key)) robotMaterialCache.set(key,new THREE.MeshStandardMaterial({color,metalness:0.82,roughness:0.22}));
+      if(!robotMaterialCache.has(key)) robotMaterialCache.set(key,new THREE.MeshStandardMaterial({color,metalness:0.72,roughness:0.26}));
       return robotMaterialCache.get(key);
     };
     const robotPart=(geometry,color,px,py,pz,sx,sy,sz,target=group,material=null)=>{
@@ -1216,10 +1216,10 @@
     const glow=(px,py,pz,sx,sy,sz,target=group)=>robotPart(robotSphere,palette.accent,px,py,pz,sx,sy,sz,target,robotGlow);
     const dark=robotDark, trim=robotTrim, secondary=palette.pants;
     // Torso berlapis seperti armor exosuit pada gambar: bahu lebar, pinggang ramping, dada berpanel.
-    shell(dark,0,1.10,0.025,0.315,0.49,0.205);
-    shell(trim,0,1.20,-0.055,0.305,0.39,0.205);
+    shell(dark,0,1.10,0.025,0.285,0.50,0.185);
+    shell(trim,0,1.20,-0.055,0.285,0.39,0.18);
     shell(trim,0,1.055,-0.12,0.265,0.22,0.115);
-    shell(secondary,0,0.835,0.025,0.205,0.19,0.155);
+    shell(secondary,0,0.835,0.025,0.18,0.19,0.14);
     shell(dark,0,0.705,0.035,0.245,0.115,0.17);
     // Dua pelat dada melengkung terpisah memberi bentuk anatomi armor, bukan balok.
     [-1,1].forEach(side=>{
@@ -1236,7 +1236,7 @@
     shell(dark,0,1.53,0.025,0.105,0.12,0.10);
     const headPivot=new THREE.Group(); headPivot.position.set(0,1.82,-0.035); group.add(headPivot);
     group.userData.liveHead=headPivot;
-    const helmetScale=[0.325,0.31,0.34,0.33,0.32,0.315][styleIndex];
+    const helmetScale=[0.285,0.278,0.292,0.286,0.282,0.28][styleIndex];
     shell(dark,0,0,0,helmetScale,0.345,0.285,headPivot);
     shell(trim,0,0.055,-0.115,helmetScale*0.88,0.235,0.205,headPivot);
     shell(0x030b16,0,-0.015,-0.254,0.245,0.115,0.045,headPivot);
@@ -1303,7 +1303,7 @@
       shell(dark,side*0.285,1.08,0.055,0.045,0.19,0.10);
       glow(side*0.29,1.12,-0.045,0.018,0.085,0.012);
     });
-    group.userData.styleIndex=styleIndex;
+    group.scale.set(0.94,1.12,0.94);\n    group.userData.styleIndex=styleIndex;
     group.userData.faceStyle=faceStyle;
     group.userData.eyeColor=eyeColor;
     group.userData.accessoryColor=accessoryColor;
