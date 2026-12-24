@@ -1416,7 +1416,8 @@
       life.chatCooldown=Math.max(0,life.chatCooldown-dt);
       if(now>=aiLifeSaveAt){/* saved once below */}
     });
-    updateAISocial(now);\n    if(now>=aiLifeSaveAt){saveAILife();aiLifeSaveAt=now+10000;}
+    updateAISocial(now);
+    if(now>=aiLifeSaveAt){saveAILife();aiLifeSaveAt=now+10000;}
   }
   // A* pada graf jalur kantor: memilih rute berbiaya terendah dengan heuristik jarak.
   function findOfficeRouteAStar(start,destination){
@@ -1616,8 +1617,9 @@
     if (now - lastFrame < (isMobile ? 25 : 24)) return;
     lastFrame = now;
     if (st.rot && !st.drag) st.gTh += 0.0028;
-    // Update registered AI navigation at a capped, lightweight movement rate.\n    updateAILife(agentDelta,now);
+    // Update registered AI navigation at a capped, lightweight movement rate.
     const agentDelta = Math.min((now - (animate.lastAgentTime || now)) / 1000, 0.05);
+    updateAILife(agentDelta, now);
     animate.lastAgentTime = now;
     officeAgents.forEach((agent, id) => {
       if (agent.state === "walking" && agent.routeIndex < agent.route.length) {
