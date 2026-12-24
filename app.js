@@ -1171,16 +1171,24 @@
       addPart(characterGeometries.body,palette.hair,0.12,2.18,-0.23,0.30,0.18,0.12);
       if(hairStyle===2||hairStyle===4)addPart(characterGeometries.body,palette.hair,0.04,2.35,0.08,0.27,0.29,0.27);
     }
-    // Individual sculpted locks create fuller, less repetitive hairstyles across the roster.
-    for(let strand=0;strand<3;strand++){
-      const side=strand-1;
+    // Layered sculpted strands: swept quiff for men and flowing waves for women.
+    for(let strand=0;strand<(isMale?5:7);strand++){
+      const side=isMale?(strand-2):(strand%2===0?-1:1);
       if(isMale){
-        const lock=addPart(characterGeometries.body,palette.hair,side*0.16,2.16+((profile.id+strand)%2)*0.045,-0.205,0.105,0.22,0.12);
-        lock.rotation.z=side*0.28;
+        const lock=addPart(characterGeometries.body,palette.hair,side*0.105,2.16+((profile.id+strand)%3)*0.035,-0.205-(strand%2)*0.018,0.095,0.24+(strand%2)*0.035,0.105);
+        lock.rotation.z=side*0.24;
       }else{
-        const lock=addPart(characterGeometries.body,palette.hair,side*0.30,1.82,-0.055,0.12,0.48,0.13);
-        lock.rotation.z=side*0.12;
+        const row=Math.floor(strand/2);
+        const lock=addPart(characterGeometries.body,palette.hair,side*(0.275+row*0.018),1.88-row*0.16,-0.045+row*0.018,0.115,0.34,0.13);
+        lock.rotation.z=side*0.16;
       }
+    }
+    if(!isMale){
+      [-1,1].forEach(side=>{
+        addPart(characterGeometries.pupil,0xf5f0e8,side*0.315,1.60,-0.13,0.78,0.78,0.78);
+        const highlight=addPart(characterGeometries.body,0x80605d,side*0.34,1.98,-0.16,0.018,0.20,0.025);
+        highlight.rotation.z=side*0.18;
+      });
     }
     // Large brown irises and bright catchlights.
     [-0.145,0.145].forEach((ex)=>{
@@ -1190,10 +1198,19 @@
       addPart(characterGeometries.pupil,0x151b2a,ex*1.13,1.825,-0.478,0.92,1.02,0.56);
       addPart(characterGeometries.pupil,0xffffff,ex*1.13-0.035,1.875,-0.495,0.40,0.40,0.40);
       addPart(characterGeometries.body,palette.hair,ex*1.13,2.045,-0.405,0.38,0.05,0.045);
-      // Thick round eyeglass rims and bridge.
-      const rim=new THREE.Mesh(new THREE.TorusGeometry(0.145,0.018,10,32),characterMaterial(0x202735,0.24));
-      rim.position.set(ex*1.13,1.81,-0.505); rim.scale.set(1.24,1.20,1); group.add(rim);
+      // Large glossy black round frames, matching the supplied character reference.
+      const rim=new THREE.Mesh(new THREE.TorusGeometry(0.145,0.018,12,40),characterMaterial(0x171d29,0.22));
+      rim.position.set(ex*1.13,1.81,-0.505); rim.scale.set(1.30,1.18,1); group.add(rim);
+      const arm=addPart(characterGeometries.body,0x171d29,ex*0.285,1.82,-0.34,0.035,0.025,0.19);
+      arm.rotation.x=-0.20;
+      if(!isMale){
+        for(let lash=0;lash<3;lash++){
+          const eyelash=addPart(characterGeometries.body,0x211c22,ex*1.13+Math.sign(ex)*(0.095+lash*0.025),1.925+lash*0.012,-0.492,0.012,0.055,0.012);
+          eyelash.rotation.z=-Math.sign(ex)*0.48;
+        }
+      }
     });
+    addPart(characterGeometries.body,0x171d29,0,1.82,-0.51,0.075,0.018,0.018);
     // Refined chibi face: ears, shaped brows, soft nose, smile and layered cheek shading.
     addPart(characterGeometries.body,palette.skin,-0.292,1.70,-0.015,0.22,0.30,0.20);
     addPart(characterGeometries.body,palette.skin,0.292,1.70,-0.015,0.22,0.30,0.20);
@@ -1224,6 +1241,10 @@
       addPart(characterGeometries.body,0xc94b39,0,1.20,-0.285,0.055,0.20,0.035);
       addPart(characterGeometries.body,0xf8f7f4,-0.075,1.39,-0.27,0.08,0.10,0.035);
       addPart(characterGeometries.body,0xf8f7f4,0.075,1.39,-0.27,0.08,0.10,0.035);
+      [-1,1].forEach(side=>{
+        const lapel=addPart(characterGeometries.body,0x263d59,side*0.105,1.285,-0.265,0.075,0.22,0.045);
+        lapel.rotation.z=side*0.20;
+      });
     }else{
       addPart(characterGeometries.body,0xf8f7f4,0,1.22,-0.235,0.18,0.23,0.035);
       addPart(characterGeometries.body,palette.accent,0,1.31,-0.285,0.035,0.14,0.03);
