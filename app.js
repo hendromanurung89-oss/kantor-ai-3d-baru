@@ -1303,7 +1303,8 @@
       shell(dark,side*0.285,1.08,0.055,0.045,0.19,0.10);
       glow(side*0.29,1.12,-0.045,0.018,0.085,0.012);
     });
-    group.scale.set(0.94,1.12,0.94);\n    group.userData.styleIndex=styleIndex;
+    group.scale.set(0.94,1.12,0.94);
+    group.userData.styleIndex=styleIndex;
     group.userData.faceStyle=faceStyle;
     group.userData.eyeColor=eyeColor;
     group.userData.accessoryColor=accessoryColor;
